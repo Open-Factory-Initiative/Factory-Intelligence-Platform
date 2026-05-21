@@ -2,12 +2,13 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
+from typing import Literal
 
 from factory_ingestion.storage import JsonlEventStore
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from process_sentinel.storage import SentinelStateStore
+from process_sentinel.storage import InvalidRecommendationTransitionError, SentinelStateStore
 from pydantic import BaseModel, Field
 
 from factory_api.domain import DomainData, build_demo_domain_data
@@ -18,9 +19,24 @@ DEFAULT_CORS_ORIGINS = (
     "http://127.0.0.1:3001",
     "http://localhost:3001",
 )
+RecommendationStatusQuery = Literal[
+    "draft",
+    "proposed",
+    "needs_review",
+    "approved",
+    "rejected",
+    "deferred",
+    "closed",
+]
 
 
 class ApiNotFoundError(Exception):
+    def __init__(self, code: str, message: str) -> None:
+        self.code = code
+        self.message = message
+
+
+class ApiConflictError(Exception):
     def __init__(self, code: str, message: str) -> None:
         self.code = code
         self.message = message
@@ -63,6 +79,13 @@ def create_app(
     def not_found_handler(_request: object, exc: ApiNotFoundError) -> JSONResponse:
         return JSONResponse(
             status_code=404,
+            content={"error": {"code": exc.code, "message": exc.message}},
+        )
+
+    @app.exception_handler(ApiConflictError)
+    def conflict_handler(_request: object, exc: ApiConflictError) -> JSONResponse:
+        return JSONResponse(
+            status_code=409,
             content={"error": {"code": exc.code, "message": exc.message}},
         )
 
@@ -251,8 +274,11 @@ def create_app(
         ]
 
     @app.get("/recommendations")
-    def list_recommendations() -> list[dict]:
-        return [item.model_dump(mode="json") for item in sentinel_store().list_recommendations()]
+    def list_recommendations(status: RecommendationStatusQuery | None = None) -> list[dict]:
+        return [
+            item.model_dump(mode="json")
+            for item in sentinel_store().list_recommendations(status=status)
+        ]
 
     @app.get("/recommendations/{recommendation_id}")
     def get_recommendation(recommendation_id: str) -> dict:
@@ -262,6 +288,28 @@ def create_app(
                 "recommendation_not_found", f"Recommendation not found: {recommendation_id}"
             )
         return recommendation.model_dump(mode="json")
+
+    @app.get("/recommendations/{recommendation_id}/decisions")
+    def list_recommendation_decisions(recommendation_id: str) -> list[dict]:
+        if sentinel_store().get_recommendation(recommendation_id) is None:
+            raise_not_found(
+                "recommendation_not_found", f"Recommendation not found: {recommendation_id}"
+            )
+        return [
+            serialize_approval_decision(item)
+            for item in sentinel_store().list_approval_decisions(recommendation_id)
+        ]
+
+    @app.get("/recommendations/{recommendation_id}/audit")
+    def list_recommendation_audit(recommendation_id: str) -> list[dict]:
+        if sentinel_store().get_recommendation(recommendation_id) is None:
+            raise_not_found(
+                "recommendation_not_found", f"Recommendation not found: {recommendation_id}"
+            )
+        return [
+            item.model_dump(mode="json")
+            for item in sentinel_store().list_audit_events(recommendation_id)
+        ]
 
     @app.post("/recommendations/{recommendation_id}/approve")
     def approve_recommendation(
@@ -302,15 +350,25 @@ def create_app(
             raise_not_found(
                 "recommendation_not_found", f"Recommendation not found: {recommendation_id}"
             )
-        response = approval.model_dump(mode="json")
-        response["timestamp"] = response["created_at"]
-        return response
+        except InvalidRecommendationTransitionError as exc:
+            raise_conflict("invalid_recommendation_transition", str(exc))
+        return serialize_approval_decision(approval)
 
     return app
 
 
 def raise_not_found(code: str, message: str) -> None:
     raise ApiNotFoundError(code, message)
+
+
+def raise_conflict(code: str, message: str) -> None:
+    raise ApiConflictError(code, message)
+
+
+def serialize_approval_decision(approval) -> dict:
+    response = approval.model_dump(mode="json")
+    response["timestamp"] = response["created_at"]
+    return response
 
 
 def configured_cors_origins() -> list[str]:

@@ -5,6 +5,17 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+RecommendationStatus = Literal[
+    "draft",
+    "proposed",
+    "needs_review",
+    "approved",
+    "rejected",
+    "deferred",
+    "closed",
+]
+ApprovalDecisionValue = Literal["approved", "rejected", "deferred", "needs_more_evidence"]
+
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -49,7 +60,7 @@ class EvidenceItem(StrictModel):
 class Recommendation(StrictModel):
     recommendation_id: str
     detection_id: str
-    status: Literal["draft", "proposed", "needs_review", "approved", "rejected", "deferred"]
+    status: RecommendationStatus
     recommended_action: str
     rationale: str
     risk_level: Literal["low", "medium", "high"]
@@ -62,7 +73,7 @@ class ApprovalDecision(StrictModel):
     approval_id: str
     recommendation_id: str
     reviewer: str
-    decision: Literal["approved", "rejected", "deferred", "needs_more_evidence"]
+    decision: ApprovalDecisionValue
     reason: str
     created_at: datetime
 

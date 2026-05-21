@@ -297,6 +297,78 @@ def test_recommendation_review_actions_return_ui_confirmation_fields(
         assert updated["status"] == expected_decision
 
 
+def test_recommendation_lifecycle_exposes_pending_completed_decisions_and_audit(
+    tmp_path: Path,
+) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+    recommendation = client.get("/recommendations?status=needs_review").json()[0]
+
+    decision_response = client.post(
+        f"/recommendations/{recommendation['recommendation_id']}/approve",
+        json={
+            "reviewer": "quality_engineer",
+            "reason": "Evidence links the recommendation to the drift finding.",
+        },
+    )
+    pending_response = client.get("/recommendations?status=needs_review")
+    completed_response = client.get("/recommendations?status=approved")
+    decisions_response = client.get(
+        f"/recommendations/{recommendation['recommendation_id']}/decisions"
+    )
+    audit_response = client.get(f"/recommendations/{recommendation['recommendation_id']}/audit")
+
+    assert decision_response.status_code == 200
+    assert pending_response.status_code == 200
+    assert completed_response.status_code == 200
+    assert decisions_response.status_code == 200
+    assert audit_response.status_code == 200
+    assert pending_response.json() == []
+    assert [item["recommendation_id"] for item in completed_response.json()] == [
+        recommendation["recommendation_id"]
+    ]
+    assert decisions_response.json() == [decision_response.json()]
+    assert len(audit_response.json()) == 1
+    audit_event = audit_response.json()[0]
+    assert audit_event["actor"] == "quality_engineer"
+    assert audit_event["action"] == "recommendation.approved"
+    assert audit_event["entity_type"] == "recommendation"
+    assert audit_event["entity_id"] == recommendation["recommendation_id"]
+    assert audit_event["details"] == {
+        "reason": "Evidence links the recommendation to the drift finding.",
+        "previous_status": "needs_review",
+        "new_status": "approved",
+    }
+
+
+def test_recommendation_terminal_state_blocks_second_decision(tmp_path: Path) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+    recommendation = client.get("/recommendations").json()[0]
+
+    first_response = client.post(
+        f"/recommendations/{recommendation['recommendation_id']}/defer",
+        json={"reviewer": "quality_engineer", "reason": "Needs more review."},
+    )
+    second_response = client.post(
+        f"/recommendations/{recommendation['recommendation_id']}/approve",
+        json={"reviewer": "quality_manager", "reason": "Second decision should fail."},
+    )
+    decisions_response = client.get(
+        f"/recommendations/{recommendation['recommendation_id']}/decisions"
+    )
+
+    assert first_response.status_code == 200
+    assert second_response.status_code == 409
+    assert second_response.json()["error"]["code"] == "invalid_recommendation_transition"
+    assert "already deferred" in second_response.json()["error"]["message"]
+    assert len(decisions_response.json()) == 1
+
+
 def test_local_web_origin_can_post_recommendation_decisions(tmp_path: Path) -> None:
     events_store_path, state_dir = seed_state(tmp_path)
     client = TestClient(
