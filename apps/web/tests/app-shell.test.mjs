@@ -42,6 +42,7 @@ test("overview page contains manufacturer demo dashboard content", () => {
 test("detections pages contain list and detail content", () => {
   const list = readFileSync(join(root, "app/detections/page.tsx"), "utf8");
   const detail = readFileSync(join(root, "app/detections/[detectionId]/page.tsx"), "utf8");
+  const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
   const styles = readFileSync(join(root, "app/globals.css"), "utf8");
 
@@ -68,8 +69,19 @@ test("detections pages contain list and detail content", () => {
   assert.match(detail, /sortEvidenceChronologically/);
   assert.match(detail, /What this means/);
   assert.match(detail, /No evidence available/);
+  assert.match(detail, /item\.severity/);
   assert.match(detail, /Score \/ relevance/);
+  assert.match(detail, /Related assets/);
+  assert.match(detail, /Related batches/);
+  assert.match(detail, /Related work orders/);
   assert.match(detail, /Source event IDs/);
+  assert.match(detail, /related_asset_ids/);
+  assert.match(detail, /related_batch_ids/);
+  assert.match(detail, /related_work_order_ids/);
+  assert.match(client, /severity: "low" \| "medium" \| "high"/);
+  assert.match(client, /related_asset_ids: string\[\]/);
+  assert.match(client, /related_batch_ids: string\[\]/);
+  assert.match(client, /related_work_order_ids: string\[\]/);
   assert.match(styles, /evidence-process-signal/);
   assert.match(styles, /evidence-quality-result/);
   assert.match(styles, /evidence-correlation-window/);
@@ -161,6 +173,31 @@ test("app shell documents configurable API base URL", () => {
   assert.match(client, /apiBaseUrl/);
   assert.match(config, /http:\/\/127\.0\.0\.1:8000/);
   assert.match(readme, /NEXT_PUBLIC_API_BASE_URL/);
+});
+
+test("operations workbench docs link to the demo runbook", async () => {
+  const rootReadme = readFileSync(join(root, "..", "..", "README.md"), "utf8");
+  const appReadme = readFileSync(join(root, "README.md"), "utf8");
+  const manufacturerRunbook = readFileSync(
+    join(root, "..", "..", "docs/demo/MANUFACTURER_DEMO_RUNBOOK.md"),
+    "utf8",
+  );
+  const operationsRunbookPath = join(
+    root,
+    "..",
+    "..",
+    "docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md",
+  );
+  const operationsRunbook = readFileSync(operationsRunbookPath, "utf8");
+
+  await access(operationsRunbookPath);
+  assert.match(rootReadme, /docs\/demo\/OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
+  assert.match(appReadme, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
+  assert.match(manufacturerRunbook, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
+  assert.match(operationsRunbook, /Simulator-backed demo data/);
+  assert.match(operationsRunbook, /BATCH-DEMO-1007/);
+  assert.match(operationsRunbook, /governed recommendation/);
+  assert.match(operationsRunbook, /not production data/);
 });
 
 test("demo polish keeps pages readable without raw JSON panels", () => {

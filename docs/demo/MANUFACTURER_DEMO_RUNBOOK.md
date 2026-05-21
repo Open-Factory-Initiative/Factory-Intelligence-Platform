@@ -302,6 +302,9 @@ frontend API connection issues, stale local state, missing dependencies, empty
 RCA/CAPA drafts, and recommendation decision feedback, see
 `docs/demo/TROUBLESHOOTING.md`.
 
+For the Workbench-only browser checklist, including each screen to confirm
+during the local demo, see `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`.
+
 ### No detection appears
 
 Run a clean deterministic setup:

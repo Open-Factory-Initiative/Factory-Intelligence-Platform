@@ -1,0 +1,93 @@
+# Operations Workbench Demo Runbook
+
+## Purpose
+
+This runbook is the Workbench-focused checklist for the simulator-backed
+Process Sentinel demo. It covers the local browser flow that lets a reviewer see
+factory context, inspect a detection, read the evidence timeline, review a
+governed recommendation, record a human decision, and preview an RCA/CAPA draft.
+
+All content is simulator-backed demo data. The visible Workbench label is
+`Simulator-backed demo data`. It is not production data, a validated audit
+record, an electronic signature, or an industrial writeback workflow.
+
+## Start The Demo
+
+From the repository root, prepare deterministic demo state:
+
+```bash
+make demo
+```
+
+Start the API:
+
+```bash
+make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
+```
+
+Start the Workbench:
+
+```bash
+cd apps/web
+npm run dev
+```
+
+Open:
+
+```text
+http://127.0.0.1:3000
+```
+
+## Browser Flow
+
+1. Open the overview page and confirm it is labeled `Simulator-backed demo
+   data`.
+2. Confirm the overview shows Greenville Demo Site, current factory context,
+   active detections, pending recommendations, and the primary detection CTA.
+3. Open `/detections` and confirm the Process Sentinel detection list renders
+   from the local API.
+4. Open `/detections/det_fill_weight_gradual_drift`.
+5. Confirm the detection detail shows severity, confidence, status, time
+   window, work order, and related assets.
+6. Inspect the evidence timeline and confirm each item shows a readable title,
+   timestamp, severity, relevance score, related asset, related batch, related
+   work order, and source event IDs.
+7. Open the recommendation review page from the detection detail.
+8. Enter a demo reviewer and reason, then approve, reject, or defer the
+   recommendation.
+9. Confirm the decision feedback shows reviewer, decision, reason, timestamp,
+   recommendation ID, and updated status.
+10. Open the RCA/CAPA draft preview and confirm the problem statement,
+    evidence summary, recommended containment, CAPA placeholder, and human
+    review requirement are visible.
+
+## Expected Demo IDs
+
+```text
+Detection: det_fill_weight_gradual_drift
+Recommendation: rec_fill_weight_gradual_drift
+Work order: WO-DEMO-1007
+Batch: BATCH-DEMO-1007
+Primary asset: filler_f_201
+```
+
+## Safety Language
+
+Use these phrases while showing the Workbench:
+
+- simulator-backed demo data
+- advisory Process Sentinel finding
+- human-reviewed decision support
+- governed recommendation
+- local demo audit feedback
+- RCA/CAPA draft preview for human review
+
+Do not claim that the Workbench is production ready, validated for GxP use,
+connected to real plant systems, or executing autonomous industrial actions.
+
+## Related Runbooks
+
+- `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md` - full 8-10 minute manufacturer talk
+  track and pre-call framing.
+- `docs/demo/PRE_DEMO_CHECKLIST.md` - final call-prep checklist.
+- `docs/demo/TROUBLESHOOTING.md` - local demo failure recovery.
