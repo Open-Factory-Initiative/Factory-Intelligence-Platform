@@ -224,12 +224,30 @@ function EvidenceTimeline({ evidenceItems }: { evidenceItems: EvidenceItem[] }) 
                 <p>{item.description}</p>
                 <dl className="evidence-meta">
                   <div>
+                    <dt>Severity</dt>
+                    <dd>
+                      <StatusBadge tone={severityTone(item.severity)} value={item.severity} />
+                    </dd>
+                  </div>
+                  <div>
                     <dt>Score / relevance</dt>
                     <dd>{Math.round(item.score * 100)}%</dd>
                   </div>
                   <div>
+                    <dt>Related assets</dt>
+                    <dd>{formatIdList(item.related_asset_ids, "No assets linked")}</dd>
+                  </div>
+                  <div>
+                    <dt>Related batches</dt>
+                    <dd>{formatIdList(item.related_batch_ids, "No batches linked")}</dd>
+                  </div>
+                  <div>
+                    <dt>Related work orders</dt>
+                    <dd>{formatIdList(item.related_work_order_ids, "No work orders linked")}</dd>
+                  </div>
+                  <div>
                     <dt>Source event IDs</dt>
-                    <dd>{formatSourceEventIds(item.source_event_ids)}</dd>
+                    <dd>{formatIdList(item.source_event_ids, "No source events linked")}</dd>
                   </div>
                 </dl>
               </article>
@@ -298,8 +316,8 @@ function formatAssets(assetIds: string[]): string {
   return assetIds.length > 0 ? assetIds.join(", ") : "No assets linked";
 }
 
-function formatSourceEventIds(eventIds: string[]): string {
-  return eventIds.length > 0 ? eventIds.join(", ") : "No source events linked";
+function formatIdList(ids: string[], emptyText: string): string {
+  return ids.length > 0 ? ids.join(", ") : emptyText;
 }
 
 function formatEnum(value: string): string {

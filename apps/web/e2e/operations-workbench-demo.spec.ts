@@ -28,6 +28,11 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("heading", { name: "Evidence timeline" })).toBeVisible();
   await expect(page.getByText("Recent fill weight average is higher than baseline")).toBeVisible();
   await expect(page.getByText("Recent quality checks are near the upper spec limit")).toBeVisible();
+  await expect(page.getByText("Related batches").first()).toBeVisible();
+  await expect(page.getByText("BATCH-DEMO-1007").first()).toBeVisible();
+  await expect(page.getByText("Related work orders").first()).toBeVisible();
+  await expect(page.getByText("WO-DEMO-1007").first()).toBeVisible();
+  await expect(page.getByText("checkweigher_cw_201")).toBeVisible();
 
   await page.getByRole("link", { name: "Recommendation review" }).click();
   await expect(page.getByRole("heading", { name: "Recommendation review" })).toBeVisible();

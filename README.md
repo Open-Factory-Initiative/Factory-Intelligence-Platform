@@ -283,8 +283,9 @@ Post-demo work is still separate from this local demo:
 
 The demo commands write only generated files under `.local/`, which is ignored
 by Git. See `docs/DEMO_RUNBOOK.md` for the technical demo flow,
-`docs/demo/MANUFACTURER_DEMO_RUNBOOK.md` for the manufacturer pre-call
-checklist, talk track, demo boundaries, and post-demo feedback prompts,
+`docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md` for the Workbench browser
+checklist, `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md` for the manufacturer
+pre-call checklist, talk track, demo boundaries, and post-demo feedback prompts,
 `docs/demo/PRE_DEMO_CHECKLIST.md` for the final call-prep checklist, and
 `docs/demo/TROUBLESHOOTING.md` for local demo failure recovery.
 

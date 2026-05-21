@@ -22,6 +22,61 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-21 - Operations Workbench evidence context
+
+### What changed
+
+Updated the Operations Workbench evidence timeline to display evidence severity,
+related assets, related batches, related work orders, relevance score, and
+source event IDs. Added a Workbench-specific demo runbook and linked it from
+the root README, web README, and manufacturer demo runbook.
+
+### Why it matters
+
+The Workbench is the visible manufacturer demo surface. Showing the factory
+context on each evidence item helps reviewers understand what asset, batch, and
+work order the finding touches without leaving the detection detail page.
+
+### How it works
+
+The frontend API client now models the evidence context fields returned by the
+FastAPI backend. The detection detail page renders those fields inside each
+timeline item, while the new runbook gives contributors a screen-by-screen
+browser checklist for the local simulator-backed demo.
+
+### How to run it
+
+```bash
+make demo
+make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+cd ../..
+make test-e2e
+```
+
+### Key files
+
+- `apps/web/app/detections/[detectionId]/page.tsx`
+- `apps/web/lib/api-client.ts`
+- `apps/web/tests/app-shell.test.mjs`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+- `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`
+
+### What to learn next
+
+Use the displayed source event IDs as the basis for a future drilldown from
+evidence timeline rows to the raw unified factory events.
+
 ## 2026-05-20 - Evidence timeline context indicators
 
 ### What changed

@@ -73,7 +73,8 @@ message instead of failing silently.
   confidence, status, time window, work order, related assets, and detail links
 - `/detections/{detection_id}` - Read-only Process Sentinel detection detail
   with a plain-English `Why this was flagged` explanation, API-backed evidence
-  timeline, recommendation review link, and RCA/CAPA draft link
+  timeline, evidence severity/context fields, recommendation review link, and
+  RCA/CAPA draft link
 - `/recommendations` - Governed recommendation review panel with reviewer,
   reason, approve/reject/defer controls, and decision feedback
 - `/recommendations?detection_id={detection_id}` - Recommendation review scoped
@@ -131,8 +132,10 @@ npm run dev
 
 Then open `http://127.0.0.1:3000` and verify Overview, Detections,
 Recommendations, and RCA/CAPA Draft render against the configured API base URL.
-For the manufacturer-facing 8-10 minute checklist, talk track, demo boundaries,
-and feedback prompts, see `../../docs/demo/MANUFACTURER_DEMO_RUNBOOK.md`.
+For the Workbench-focused browser checklist, see
+`../../docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`. For the
+manufacturer-facing 8-10 minute checklist, talk track, demo boundaries, and
+feedback prompts, see `../../docs/demo/MANUFACTURER_DEMO_RUNBOOK.md`.
 For local demo failure recovery, see
 `../../docs/demo/TROUBLESHOOTING.md`.
 

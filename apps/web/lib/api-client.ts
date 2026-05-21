@@ -63,10 +63,14 @@ export type EvidenceItem = {
   evidence_id: string;
   detection_id: string;
   evidence_type: "process_signal" | "quality_result" | "correlation_window";
+  severity: "low" | "medium" | "high";
   timestamp: string;
   title: string;
   description: string;
   source_event_ids: string[];
+  related_asset_ids: string[];
+  related_batch_ids: string[];
+  related_work_order_ids: string[];
   score: number;
 };
 
