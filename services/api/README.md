@@ -9,6 +9,8 @@ The API currently exposes:
   signals, batches, quality results, deviations, alerts, and investigations.
 - Process Sentinel detections, evidence, recommendations, and RCA/CAPA draft
   endpoints over local demo state.
+- Governed recommendation review endpoints, including status-filtered
+  recommendation lists, decision history, and local audit events.
 
 ## Local Web CORS
 

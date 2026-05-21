@@ -22,6 +22,58 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-21 - Governed recommendation lifecycle
+
+### What changed
+
+Added terminal-state protection for governed recommendation decisions, status
+filtering for recommendation lists, and API-readable decision and audit records.
+The API can now show pending recommendations with `status=needs_review`,
+completed recommendations with terminal statuses such as `approved`, and the
+local decision/audit history for a selected recommendation.
+
+### Why it matters
+
+The governed recommendation workflow should be human-reviewed and auditable.
+Blocking repeat decisions keeps the MVP demo trail clear: one reviewer decision
+updates recommendation state and writes exactly one local approval decision plus
+one local audit event.
+
+### How it works
+
+Process Sentinel still creates `needs_review` recommendations linked to evidence
+IDs. The state store updates a recommendation only if it is not already in a
+terminal state, appends an approval decision, and appends an audit event with
+before/after status and reason details. FastAPI exposes filtered
+recommendations, decision history, and audit history.
+
+### How to run it
+
+```bash
+make demo
+make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/process-sentinel/tests/test_governed_recommendations.py services/api/tests/test_api.py
+```
+
+### Key files
+
+- `services/process-sentinel/process_sentinel/models.py`
+- `services/process-sentinel/process_sentinel/storage.py`
+- `services/process-sentinel/tests/test_governed_recommendations.py`
+- `services/api/factory_api/main.py`
+- `services/api/tests/test_api.py`
+- `docs/GOVERNED_ACTIONS.md`
+
+### What to learn next
+
+Use the audit read endpoint in the Workbench so decision feedback can be
+reloaded from persisted local state instead of only from the POST response.
+
 ## 2026-05-21 - Operations Workbench evidence context
 
 ### What changed

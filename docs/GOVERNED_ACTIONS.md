@@ -73,7 +73,11 @@ The simulator-backed demo exposes a human review workflow through the API:
 
 ```text
 GET /recommendations
+GET /recommendations?status=needs_review
+GET /recommendations?status=approved
 GET /recommendations/{recommendation_id}
+GET /recommendations/{recommendation_id}/decisions
+GET /recommendations/{recommendation_id}/audit
 POST /recommendations/{recommendation_id}/approve
 POST /recommendations/{recommendation_id}/reject
 POST /recommendations/{recommendation_id}/defer
@@ -105,6 +109,27 @@ Decision responses include the fields needed for a UI confirmation:
 The demo decision updates local Sentinel state and records an audit event. It
 does not execute industrial writeback, create external QMS/MES records, or claim
 electronic signature behavior.
+
+Decision endpoints are terminal for the MVP demo. Once a recommendation is
+`approved`, `rejected`, or `deferred`, a second decision is rejected with
+`409 invalid_recommendation_transition` so the local audit trail remains
+unambiguous.
+
+Decision history can be read from:
+
+```text
+GET /recommendations/{recommendation_id}/decisions
+```
+
+Audit events can be read from:
+
+```text
+GET /recommendations/{recommendation_id}/audit
+```
+
+These endpoints expose the local simulator-backed decision and audit records for
+demo review. They are not validated production audit records, electronic
+signatures, or compliance exports.
 
 ## Approval States
 

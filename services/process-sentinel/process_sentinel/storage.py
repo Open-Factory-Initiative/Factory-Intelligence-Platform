@@ -5,13 +5,27 @@ from pathlib import Path
 
 from process_sentinel.models import (
     ApprovalDecision,
+    ApprovalDecisionValue,
     AuditEvent,
     Detection,
     EvidenceItem,
     RcaCapaDraft,
     Recommendation,
+    RecommendationStatus,
     SentinelRunResult,
 )
+
+TERMINAL_RECOMMENDATION_STATUSES: set[RecommendationStatus] = {
+    "approved",
+    "rejected",
+    "deferred",
+    "closed",
+}
+DECISION_STATUSES: set[ApprovalDecisionValue] = {"approved", "rejected", "deferred"}
+
+
+class InvalidRecommendationTransitionError(ValueError):
+    pass
 
 
 class SentinelStateStore:
@@ -47,8 +61,17 @@ class SentinelStateStore:
             evidence = [item for item in evidence if item.detection_id == detection_id]
         return sorted(evidence, key=lambda item: item.timestamp)
 
-    def list_recommendations(self) -> list[Recommendation]:
-        return self._read_models("recommendations.json", Recommendation)
+    def list_recommendations(
+        self, status: RecommendationStatus | None = None
+    ) -> list[Recommendation]:
+        recommendations = self._read_models("recommendations.json", Recommendation)
+        if status is not None:
+            recommendations = [
+                recommendation
+                for recommendation in recommendations
+                if recommendation.status == status
+            ]
+        return recommendations
 
     def get_recommendation(self, recommendation_id: str) -> Recommendation | None:
         return next(
@@ -61,9 +84,18 @@ class SentinelStateStore:
         )
 
     def record_decision(
-        self, *, recommendation_id: str, decision: str, reviewer: str, reason: str
+        self,
+        *,
+        recommendation_id: str,
+        decision: ApprovalDecisionValue,
+        reviewer: str,
+        reason: str,
     ) -> ApprovalDecision:
         from datetime import UTC, datetime
+
+        if decision not in DECISION_STATUSES:
+            msg = f"unsupported recommendation decision: {decision}"
+            raise InvalidRecommendationTransitionError(msg)
 
         recommendations = self.list_recommendations()
         recommendation = next(
@@ -72,6 +104,12 @@ class SentinelStateStore:
         if recommendation is None:
             msg = f"recommendation not found: {recommendation_id}"
             raise KeyError(msg)
+        if recommendation.status in TERMINAL_RECOMMENDATION_STATUSES:
+            msg = (
+                f"recommendation {recommendation_id} is already {recommendation.status} "
+                "and cannot receive another decision"
+            )
+            raise InvalidRecommendationTransitionError(msg)
 
         now = datetime.now(UTC)
         updated = recommendation.model_copy(update={"status": decision})
@@ -110,6 +148,29 @@ class SentinelStateStore:
         audit_events.append(audit_event)
         self._write_models("audit_events.json", audit_events)
         return approval
+
+    def list_approval_decisions(
+        self, recommendation_id: str | None = None
+    ) -> list[ApprovalDecision]:
+        approvals = self._read_models("approval_decisions.json", ApprovalDecision)
+        if recommendation_id is not None:
+            approvals = [
+                approval
+                for approval in approvals
+                if approval.recommendation_id == recommendation_id
+            ]
+        return sorted(approvals, key=lambda approval: approval.created_at)
+
+    def list_audit_events(self, recommendation_id: str | None = None) -> list[AuditEvent]:
+        audit_events = self._read_models("audit_events.json", AuditEvent)
+        if recommendation_id is not None:
+            audit_events = [
+                audit_event
+                for audit_event in audit_events
+                if audit_event.entity_type == "recommendation"
+                and audit_event.entity_id == recommendation_id
+            ]
+        return sorted(audit_events, key=lambda audit_event: audit_event.timestamp)
 
     def build_rca_capa_draft(self, detection_id: str) -> RcaCapaDraft | None:
         detection = self.get_detection(detection_id)
