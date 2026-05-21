@@ -22,6 +22,58 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-21 - Recommendation audit read support
+
+### What changed
+
+Added issue-specific coverage and Workbench client support for reading a
+recommendation's stored decision history and local audit events. The web API
+client now exposes typed decision and audit read methods, and the docs describe
+the read endpoints as a simulator-backed demo audit trail.
+
+### Why it matters
+
+The Workbench should be able to show persisted governed decision evidence later
+without relying only on the immediate POST response. Keeping this explicitly
+demo-scoped avoids implying production validation, electronic signatures, or
+external QMS/MES writeback.
+
+### How it works
+
+FastAPI serves `GET /recommendations/{recommendation_id}/decisions` and
+`GET /recommendations/{recommendation_id}/audit` from the local Sentinel state
+store. The tests now cover empty history, found history with reviewer, decision,
+reason, timestamp, recommendation ID, and audit metadata, and missing
+recommendation errors.
+
+### How to run it
+
+```bash
+make demo
+make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_api.py
+cd apps/web
+npm test
+```
+
+### Key files
+
+- `services/api/tests/test_api.py`
+- `apps/web/lib/api-client.ts`
+- `apps/web/tests/api-client.test.mjs`
+- `services/api/README.md`
+- `apps/web/README.md`
+
+### What to learn next
+
+Use the read endpoints in the recommendation review page so the UI can reload
+decision and audit history from persisted local demo state.
+
 ## 2026-05-21 - Governed recommendation lifecycle
 
 ### What changed

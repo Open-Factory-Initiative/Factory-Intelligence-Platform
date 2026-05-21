@@ -57,6 +57,8 @@ The API client currently covers:
 - `GET /sentinel/detections/{detection_id}/evidence`
 - `GET /recommendations`
 - `GET /recommendations/{recommendation_id}`
+- `GET /recommendations/{recommendation_id}/decisions`
+- `GET /recommendations/{recommendation_id}/audit`
 - `POST /recommendations/{recommendation_id}/approve`
 - `POST /recommendations/{recommendation_id}/reject`
 - `POST /recommendations/{recommendation_id}/defer`
@@ -94,10 +96,11 @@ recommendation status without requiring a page refresh. This feedback is a demo
 audit trail from the decision POST response, not a validated production audit
 record, electronic signature, or external QMS/MES writeback.
 
-The backend currently records local approval decisions and audit events, but it
-does not expose a read endpoint for recommendation audit history. Follow-up
-backend issue #159 tracks adding that API so the Workbench can later reload
-decision history from the server instead of relying only on the POST response.
+The backend also exposes simulator-backed read endpoints for a recommendation's
+local decision history and local audit events. The current page still uses the
+POST response for immediate feedback, but future Workbench updates can reload
+the persisted demo audit trail from the API without changing the governed
+decision workflow.
 
 ## RCA/CAPA Draft Preview
 

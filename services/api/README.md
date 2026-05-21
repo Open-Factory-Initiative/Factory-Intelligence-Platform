@@ -12,6 +12,22 @@ The API currently exposes:
 - Governed recommendation review endpoints, including status-filtered
   recommendation lists, decision history, and local audit events.
 
+## Governed Recommendation Audit Reads
+
+The simulator-backed demo API records local governed recommendation decisions
+and local audit events when a reviewer approves, rejects, or defers a
+recommendation. These endpoints expose that local demo trail:
+
+- `GET /recommendations?status=needs_review` - list pending review items.
+- `GET /recommendations/{recommendation_id}/decisions` - read reviewer,
+  decision, reason, timestamp, and recommendation ID for stored decisions.
+- `GET /recommendations/{recommendation_id}/audit` - read local audit event
+  metadata and before/after decision details for the recommendation.
+
+These records are useful for the Process Sentinel Workbench demo, but they are
+not a validated production audit record, electronic signature, or QMS/MES
+integration.
+
 ## Local Web CORS
 
 The API enables local Workbench browser calls from these default origins:

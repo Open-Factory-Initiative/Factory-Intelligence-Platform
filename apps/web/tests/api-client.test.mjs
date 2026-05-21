@@ -19,6 +19,8 @@ const requiredEndpoints = [
   "/sentinel/detections/${encodeURIComponent(detectionId)}/evidence",
   "/recommendations",
   "/recommendations/${encodeURIComponent(recommendationId)}",
+  "/recommendations/${encodeURIComponent(recommendationId)}/decisions",
+  "/recommendations/${encodeURIComponent(recommendationId)}/audit",
   "/recommendations/${encodeURIComponent(recommendationId)}/${decision}",
   "/reports/rca-capa-drafts/${encodeURIComponent(detectionId)}",
 ];
@@ -38,10 +40,14 @@ test("typed workbench API client covers demo endpoints", () => {
   assert.match(client, /listDetectionEvidence/);
   assert.match(client, /listRecommendations/);
   assert.match(client, /getRecommendation/);
+  assert.match(client, /listRecommendationDecisions/);
+  assert.match(client, /listRecommendationAudit/);
   assert.match(client, /approveRecommendation/);
   assert.match(client, /rejectRecommendation/);
   assert.match(client, /deferRecommendation/);
   assert.match(client, /getRcaCapaDraft/);
+  assert.match(client, /export type AuditEvent/);
+  assert.match(client, /details: Record<string, unknown>/);
 });
 
 test("API client posts governed recommendation decisions as JSON", () => {

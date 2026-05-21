@@ -77,7 +77,14 @@ export type EvidenceItem = {
 export type Recommendation = {
   recommendation_id: string;
   detection_id: string;
-  status: "draft" | "proposed" | "needs_review" | "approved" | "rejected" | "deferred";
+  status:
+    | "draft"
+    | "proposed"
+    | "needs_review"
+    | "approved"
+    | "rejected"
+    | "deferred"
+    | "closed";
   recommended_action: string;
   rationale: string;
   risk_level: "low" | "medium" | "high";
@@ -99,6 +106,16 @@ export type ApprovalDecision = {
   reason: string;
   created_at: string;
   timestamp: string;
+};
+
+export type AuditEvent = {
+  audit_event_id: string;
+  timestamp: string;
+  actor: string;
+  action: string;
+  entity_type: string;
+  entity_id: string;
+  details: Record<string, unknown>;
 };
 
 export type RcaCapaDraft = {
@@ -145,6 +162,12 @@ export const workbenchApi = {
   listRecommendations: () => requestJson<Recommendation[]>("/recommendations"),
   getRecommendation: (recommendationId: string) =>
     requestJson<Recommendation>(`/recommendations/${encodeURIComponent(recommendationId)}`),
+  listRecommendationDecisions: (recommendationId: string) =>
+    requestJson<ApprovalDecision[]>(
+      `/recommendations/${encodeURIComponent(recommendationId)}/decisions`,
+    ),
+  listRecommendationAudit: (recommendationId: string) =>
+    requestJson<AuditEvent[]>(`/recommendations/${encodeURIComponent(recommendationId)}/audit`),
   approveRecommendation: (recommendationId: string, request: RecommendationDecisionRequest) =>
     postDecision(recommendationId, "approve", request),
   rejectRecommendation: (recommendationId: string, request: RecommendationDecisionRequest) =>
