@@ -22,6 +22,57 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-22 - Manufacturer demo user journey
+
+### What changed
+
+Added a screen-by-screen manufacturer demo user journey for the Operations
+Workbench. The document maps the demo from Overview through RCA/CAPA Draft and
+the closing manufacturer summary, with user goals, required components, API
+data, safety language, risks to avoid, and success criteria for each step.
+
+### Why it matters
+
+The manufacturer demo should stay focused on the Process Sentinel vertical
+slice. A journey map gives contributors and presenters a shared reference for
+what each screen must prove without expanding into auth/RBAC, real plant
+integrations, production validation, or AI/model platform work.
+
+### How it works
+
+The new doc lives under `docs/demo/` and links from the existing manufacturer
+and Workbench runbooks. A documentation regression test verifies that the screen
+map exists, is linked, covers the required screens, names the relevant
+components and API dependencies, and preserves the simulator-backed,
+human-reviewed safety boundaries.
+
+### How to run it
+
+```bash
+make demo
+make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_manufacturer_demo_user_journey_docs.py
+```
+
+### Key files
+
+- `docs/demo/MANUFACTURER_DEMO_USER_JOURNEY.md`
+- `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md`
+- `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`
+- `services/simulator/tests/test_manufacturer_demo_user_journey_docs.py`
+
+### What to learn next
+
+Use the screen map to review upcoming Workbench IA, copy, loading/error state,
+and accessibility issues without changing the demo-critical MVP boundary.
+
 ## 2026-05-21 - Recommendation audit read support
 
 ### What changed
