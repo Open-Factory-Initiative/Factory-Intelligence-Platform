@@ -312,6 +312,9 @@ For the intentionally small OPC UA-style demo namespace and mapping from demo
 tags to FactoryEvent process and quality events, see
 `docs/demo/OPC_UA_DEMO_NAMESPACE.md`.
 
+For the Dockerized OPC UA demo simulator endpoint, startup command, and tag
+list, see `services/simulator/README.md`.
+
 For the screen-by-screen user goal, component, data dependency, safety language,
 risk, and success-criteria map, see
 `docs/demo/MANUFACTURER_DEMO_USER_JOURNEY.md`.

@@ -16,6 +16,18 @@ services:
       timeout: 5s
       retries: 10
 
+  opcua-simulator:
+    build:
+      context: ../..
+      dockerfile: infra/docker/opcua-simulator.Dockerfile
+    environment:
+      OPCUA_DEMO_HOST: 0.0.0.0
+      OPCUA_DEMO_PORT: "4840"
+      OPCUA_DEMO_ENDPOINT_PATH: /ofi/demo
+      OPCUA_DEMO_SCENARIO: fill_weight_drift_demo
+      OPCUA_DEMO_DRIFT_ACTIVE: "false"
+    ports:
+      - "4840:4840"
+
 volumes:
   factory_postgres_data:
-
