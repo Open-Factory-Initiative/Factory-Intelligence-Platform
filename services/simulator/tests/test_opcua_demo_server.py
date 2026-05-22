@@ -10,6 +10,7 @@ import pytest
 from factory_simulator.opcua_demo import (
     DEFAULT_SCENARIO,
     DEMO_OPC_UA_NODES,
+    DRIFT_SCENARIO,
     NAMESPACE_URI,
 )
 from factory_simulator.opcua_server import run_server
@@ -70,7 +71,6 @@ def test_opcua_demo_compose_service_is_documented_and_demo_scoped() -> None:
         "infra/docker/opcua-simulator.Dockerfile",
         "4840:4840",
         "OPCUA_DEMO_SCENARIO: fill_weight_drift_demo",
-        "OPCUA_DEMO_DRIFT_ACTIVE: \"false\"",
     ]
     for term in required_terms:
         assert term in compose
@@ -145,4 +145,95 @@ def test_opcua_demo_server_serves_normal_mode_values(caplog: pytest.LogCaptureFi
     asyncio.run(exercise_server())
     assert "simulator-backed demo infrastructure" in caplog.text
     assert "OPC UA demo simulator listening endpoint=opc.tcp://127.0.0.1:" in caplog.text
-    assert "scenario=fill_weight_drift_demo drift_active=False" in caplog.text
+    assert "scenario=fill_weight_drift_demo" in caplog.text
+
+
+def test_opcua_demo_server_start_drift_is_idempotent_and_reset_returns_to_normal() -> None:
+    pytest.importorskip("asyncua")
+
+    async def exercise_server() -> None:
+        from asyncua import Client, ua
+
+        port = next(_free_port())
+        ready = asyncio.Event()
+        stop = asyncio.Event()
+        task = asyncio.create_task(
+            run_server(
+                host="127.0.0.1",
+                port=port,
+                endpoint_path="/ofi/demo-drift-test",
+                ready_event=ready,
+                stop_event=stop,
+            )
+        )
+
+        fill_weight_node = (
+            "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.FillerF201.FillWeight"
+        )
+        pressure_node = (
+            "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.FillerF201.NozzlePressure"
+        )
+        quality_node = (
+            "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.CheckweigherCW201.FinalFillWeight"
+        )
+        scenario_node = "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.Scenario"
+        drift_active_node = "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.DriftActive"
+        state_node_id = "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State"
+
+        try:
+            await asyncio.wait_for(ready.wait(), timeout=5)
+            async with Client(f"opc.tcp://127.0.0.1:{port}/ofi/demo-drift-test") as client:
+                assert await client.get_node(fill_weight_node).read_value() == 500.12
+                assert await client.get_node(drift_active_node).read_value() is False
+                assert await client.get_node(scenario_node).read_value() == DEFAULT_SCENARIO
+
+                state_node = client.get_node(state_node_id)
+                assert (
+                    await state_node.call_method(
+                        ua.NodeId(
+                            "OFI.Demo.Greenville.Packaging.Line2.State.StartDrift",
+                            2,
+                        )
+                    )
+                    == "drift_started"
+                )
+                assert (
+                    await state_node.call_method(
+                        ua.NodeId(
+                            "OFI.Demo.Greenville.Packaging.Line2.State.StartDrift",
+                            2,
+                        )
+                    )
+                    == "already_active"
+                )
+                assert await client.get_node(drift_active_node).read_value() is True
+                assert await client.get_node(scenario_node).read_value() == DRIFT_SCENARIO
+
+                await asyncio.sleep(2.2)
+                drift_fill_weight = await client.get_node(fill_weight_node).read_value()
+                drift_pressure = await client.get_node(pressure_node).read_value()
+                drift_quality = await client.get_node(quality_node).read_value()
+
+                assert drift_fill_weight > 500.12
+                assert drift_pressure > 2.1
+                assert drift_quality > 500.2
+
+                assert (
+                    await state_node.call_method(
+                        ua.NodeId(
+                            "OFI.Demo.Greenville.Packaging.Line2.State.ResetDemo",
+                            2,
+                        )
+                    )
+                    == "reset_to_normal"
+                )
+                assert await client.get_node(fill_weight_node).read_value() == 500.12
+                assert await client.get_node(pressure_node).read_value() == 2.1
+                assert await client.get_node(quality_node).read_value() == 500.2
+                assert await client.get_node(drift_active_node).read_value() is False
+                assert await client.get_node(scenario_node).read_value() == DEFAULT_SCENARIO
+        finally:
+            stop.set()
+            await asyncio.wait_for(task, timeout=5)
+
+    asyncio.run(exercise_server())

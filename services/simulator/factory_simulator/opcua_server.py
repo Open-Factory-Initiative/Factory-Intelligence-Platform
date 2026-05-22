@@ -5,13 +5,17 @@ import asyncio
 import logging
 import os
 from collections.abc import Sequence
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 from factory_simulator.opcua_demo import (
-    DEFAULT_DRIFT_ACTIVE,
     DEFAULT_ENDPOINT_PATH,
     DEFAULT_SCENARIO,
     DEMO_OPC_UA_NODES,
+    DRIFT_FILL_WEIGHT_STEP,
+    DRIFT_FINAL_FILL_WEIGHT_OFFSET,
+    DRIFT_NOZZLE_PRESSURE_STEP,
+    DRIFT_SCENARIO,
+    DRIFT_UPDATE_SECONDS,
     NAMESPACE_URI,
     OpcUaDemoNode,
 )
@@ -19,10 +23,78 @@ from factory_simulator.opcua_demo import (
 LOGGER = logging.getLogger("factory_simulator.opcua_server")
 
 
-def _bool_from_env(value: str | None, *, default: bool) -> bool:
-    if value is None:
-        return default
-    return value.strip().lower() in {"1", "true", "yes", "on"}
+@dataclass(frozen=True)
+class DemoOpcUaServer:
+    server: object
+    controller: DemoDriftController
+
+
+class DemoDriftController:
+    def __init__(self, variables: dict[str, object]) -> None:
+        self._variables = variables
+        self._lock = asyncio.Lock()
+        self._drift_active = False
+        self._drift_step = 0
+        self._normal_values = {node.tag_name: node.value for node in DEMO_OPC_UA_NODES}
+
+    async def start_drift(self) -> str:
+        async with self._lock:
+            if self._drift_active:
+                LOGGER.info("StartDrift ignored because drift is already active")
+                return "already_active"
+            self._drift_active = True
+            self._drift_step = 0
+            await self._write("drift_active", True)
+            await self._write("scenario", DRIFT_SCENARIO)
+            LOGGER.info("StartDrift accepted; drift_active=True scenario=%s", DRIFT_SCENARIO)
+            return "drift_started"
+
+    async def reset(self) -> str:
+        async with self._lock:
+            self._drift_active = False
+            self._drift_step = 0
+            for tag_name, value in self._normal_values.items():
+                await self._write(tag_name, value)
+            LOGGER.info("ResetDemo completed; drift_active=False scenario=%s", DEFAULT_SCENARIO)
+            return "reset_to_normal"
+
+    async def run(self, stop_event: asyncio.Event) -> None:
+        while not stop_event.is_set():
+            try:
+                await asyncio.wait_for(stop_event.wait(), timeout=DRIFT_UPDATE_SECONDS)
+            except TimeoutError:
+                await self._tick()
+
+    async def _tick(self) -> None:
+        async with self._lock:
+            if not self._drift_active:
+                return
+            self._drift_step += 1
+            fill_weight = round(
+                float(self._normal_values["filler_f_201.fill_weight"])
+                + (self._drift_step * DRIFT_FILL_WEIGHT_STEP),
+                3,
+            )
+            nozzle_pressure = round(
+                float(self._normal_values["filler_f_201.filler_nozzle_pressure"])
+                + (self._drift_step * DRIFT_NOZZLE_PRESSURE_STEP),
+                3,
+            )
+            final_fill_weight = round(fill_weight + DRIFT_FINAL_FILL_WEIGHT_OFFSET, 3)
+
+            await self._write("filler_f_201.fill_weight", fill_weight)
+            await self._write("filler_f_201.filler_nozzle_pressure", nozzle_pressure)
+            await self._write("checkweigher_cw_201.final_fill_weight", final_fill_weight)
+            LOGGER.info(
+                "drift tick step=%s fill_weight=%s nozzle_pressure=%s final_fill_weight=%s",
+                self._drift_step,
+                fill_weight,
+                nozzle_pressure,
+                final_fill_weight,
+            )
+
+    async def _write(self, tag_name: str, value: float | bool | str) -> None:
+        await self._variables[tag_name].write_value(value)
 
 
 def _endpoint(host: str, port: int, path: str) -> str:
@@ -63,9 +135,9 @@ async def build_server(
     port: int,
     endpoint_path: str,
     scenario: str,
-    drift_active: bool,
 ):
     from asyncua import Server, ua
+    from asyncua.common.methods import uamethod
 
     server = Server()
     await server.init()
@@ -81,7 +153,10 @@ async def build_server(
     line = await area.add_folder(namespace_index, "Line2")
     filler = await line.add_folder(namespace_index, "FillerF201")
     checkweigher = await line.add_folder(namespace_index, "CheckweigherCW201")
-    state = await line.add_folder(namespace_index, "State")
+    state = await line.add_folder(
+        ua.NodeId("OFI.Demo.Greenville.Packaging.Line2.State", namespace_index),
+        "State",
+    )
     context = await line.add_folder(namespace_index, "Context")
 
     parents = {
@@ -95,13 +170,15 @@ async def build_server(
         "line_2": line,
     }
 
-    for node in _configured_nodes(scenario=scenario, drift_active=drift_active):
+    variables: dict[str, object] = {}
+    for node in _configured_nodes(scenario=scenario, drift_active=False):
         parent = process_asset_parents.get(node.asset_id, parents[node.category])
         variable = await parent.add_variable(
             ua.NodeId(node.node_id, namespace_index),
             node.browse_name,
             node.value,
         )
+        variables[node.tag_name] = variable
         await _add_properties(variable, namespace_index, node)
         LOGGER.info(
             "exposed demo OPC UA node node_id=ns=%s;s=%s tag_name=%s value=%r",
@@ -111,7 +188,39 @@ async def build_server(
             node.value,
         )
 
-    return server
+    controller = DemoDriftController(variables)
+
+    @uamethod
+    async def start_drift(parent) -> str:
+        return await controller.start_drift()
+
+    @uamethod
+    async def reset_demo(parent) -> str:
+        return await controller.reset()
+
+    await state.add_method(
+        ua.NodeId("OFI.Demo.Greenville.Packaging.Line2.State.StartDrift", namespace_index),
+        "StartDrift",
+        start_drift,
+        [],
+        [ua.VariantType.String],
+    )
+    await state.add_method(
+        ua.NodeId("OFI.Demo.Greenville.Packaging.Line2.State.ResetDemo", namespace_index),
+        "ResetDemo",
+        reset_demo,
+        [],
+        [ua.VariantType.String],
+    )
+    LOGGER.info(
+        "exposed demo OPC UA controls start_drift=ns=%s;s=%s reset=ns=%s;s=%s",
+        namespace_index,
+        "OFI.Demo.Greenville.Packaging.Line2.State.StartDrift",
+        namespace_index,
+        "OFI.Demo.Greenville.Packaging.Line2.State.ResetDemo",
+    )
+
+    return DemoOpcUaServer(server=server, controller=controller)
 
 
 async def run_server(
@@ -120,7 +229,6 @@ async def run_server(
     port: int = 4840,
     endpoint_path: str = DEFAULT_ENDPOINT_PATH,
     scenario: str = DEFAULT_SCENARIO,
-    drift_active: bool = DEFAULT_DRIFT_ACTIVE,
     ready_event: asyncio.Event | None = None,
     stop_event: asyncio.Event | None = None,
 ) -> None:
@@ -130,20 +238,18 @@ async def run_server(
         "not a production OPC UA connector."
     )
     LOGGER.info(
-        "starting OPC UA demo simulator endpoint=%s namespace_uri=%s scenario=%s "
-        "drift_active=%s",
+        "starting OPC UA demo simulator endpoint=%s namespace_uri=%s scenario=%s",
         endpoint,
         NAMESPACE_URI,
         scenario,
-        drift_active,
     )
-    server = await build_server(
+    demo_server = await build_server(
         host=host,
         port=port,
         endpoint_path=endpoint_path,
         scenario=scenario,
-        drift_active=drift_active,
     )
+    server = demo_server.server
 
     async with server:
         LOGGER.info("OPC UA demo simulator listening endpoint=%s", endpoint)
@@ -151,7 +257,11 @@ async def run_server(
             ready_event.set()
         if stop_event is None:
             stop_event = asyncio.Event()
-        await stop_event.wait()
+        controller_task = asyncio.create_task(demo_server.controller.run(stop_event))
+        try:
+            await stop_event.wait()
+        finally:
+            await asyncio.wait_for(controller_task, timeout=5)
 
 
 def main(argv: Sequence[str] | None = None) -> None:
@@ -163,11 +273,6 @@ def main(argv: Sequence[str] | None = None) -> None:
         default=os.getenv("OPCUA_DEMO_ENDPOINT_PATH", DEFAULT_ENDPOINT_PATH),
     )
     parser.add_argument("--scenario", default=os.getenv("OPCUA_DEMO_SCENARIO", DEFAULT_SCENARIO))
-    parser.add_argument(
-        "--drift-active",
-        action="store_true",
-        default=_bool_from_env(os.getenv("OPCUA_DEMO_DRIFT_ACTIVE"), default=False),
-    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
@@ -178,7 +283,6 @@ def main(argv: Sequence[str] | None = None) -> None:
                 port=args.port,
                 endpoint_path=args.endpoint_path,
                 scenario=args.scenario,
-                drift_active=args.drift_active,
             )
         )
     except KeyboardInterrupt:

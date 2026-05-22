@@ -65,6 +65,22 @@ these state tags:
 | `scenario` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.Scenario` | `fill_weight_drift_demo` | Identifies the deterministic manufacturer demo scenario. |
 | `drift_active` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.DriftActive` | `false` | Confirms the OPC UA server starts in normal mode before any future drift behavior is enabled. |
 
+## Demo Control Methods
+
+The demo server exposes explicit control methods on the State object. These are
+demo-only controls, not a production OPC UA command model and not arbitrary tag
+writes.
+
+| Method | Node ID | Result |
+| --- | --- | --- |
+| `StartDrift` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.StartDrift` | Starts deterministic gradual fill-weight drift, sets `scenario=fill_weight_drift_demo_gradual_drift`, and sets `drift_active=true`. Repeated calls return `already_active` without resetting the drift clock. |
+| `ResetDemo` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.ResetDemo` | Restores normal-mode process and quality values, sets `scenario=fill_weight_drift_demo`, and sets `drift_active=false`. |
+
+Drift is compressed for the 8-10 minute manufacturer demo. After `StartDrift`,
+the server updates once per second; fill weight increases by `0.45 g` per
+update and filler nozzle pressure increases by `0.015 bar` per update. No drift
+is applied before the start method is called.
+
 ## Mapping Rules
 
 1. OPC UA source values are normalized into existing `FactoryEvent` envelopes.
