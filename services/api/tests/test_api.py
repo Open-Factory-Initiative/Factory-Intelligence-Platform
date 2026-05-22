@@ -330,8 +330,16 @@ def test_recommendation_lifecycle_exposes_pending_completed_decisions_and_audit(
         recommendation["recommendation_id"]
     ]
     assert decisions_response.json() == [decision_response.json()]
+    decision = decisions_response.json()[0]
+    assert decision["recommendation_id"] == recommendation["recommendation_id"]
+    assert decision["reviewer"] == "quality_engineer"
+    assert decision["decision"] == "approved"
+    assert decision["reason"] == "Evidence links the recommendation to the drift finding."
+    assert decision["timestamp"] == decision["created_at"]
     assert len(audit_response.json()) == 1
     audit_event = audit_response.json()[0]
+    assert audit_event["audit_event_id"]
+    assert audit_event["timestamp"]
     assert audit_event["actor"] == "quality_engineer"
     assert audit_event["action"] == "recommendation.approved"
     assert audit_event["entity_type"] == "recommendation"
@@ -341,6 +349,47 @@ def test_recommendation_lifecycle_exposes_pending_completed_decisions_and_audit(
         "previous_status": "needs_review",
         "new_status": "approved",
     }
+
+
+def test_recommendation_decision_and_audit_history_start_empty(tmp_path: Path) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+    recommendation = client.get("/recommendations").json()[0]
+
+    decisions_response = client.get(
+        f"/recommendations/{recommendation['recommendation_id']}/decisions"
+    )
+    audit_response = client.get(f"/recommendations/{recommendation['recommendation_id']}/audit")
+
+    assert decisions_response.status_code == 200
+    assert audit_response.status_code == 200
+    assert decisions_response.json() == []
+    assert audit_response.json() == []
+
+
+def test_recommendation_decision_and_audit_history_return_not_found_for_missing_recommendation(
+    tmp_path: Path,
+) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+
+    decisions_response = client.get("/recommendations/rec_missing/decisions")
+    audit_response = client.get("/recommendations/rec_missing/audit")
+
+    expected = {
+        "error": {
+            "code": "recommendation_not_found",
+            "message": "Recommendation not found: rec_missing",
+        }
+    }
+    assert decisions_response.status_code == 404
+    assert audit_response.status_code == 404
+    assert decisions_response.json() == expected
+    assert audit_response.json() == expected
 
 
 def test_recommendation_terminal_state_blocks_second_decision(tmp_path: Path) -> None:
