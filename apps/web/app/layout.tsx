@@ -22,6 +22,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en">
       <body>
         <div className="shell">
+          <a className="skip-link" href="#main-content">
+            Skip to main content
+          </a>
           <header className="site-header">
             <div className="header-inner">
               <Link className="brand" href="/">
@@ -38,7 +41,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <DemoDataBadge />
             </div>
           </header>
-          <main className="page-shell">{children}</main>
+          <main className="page-shell" id="main-content" tabIndex={-1}>
+            {children}
+          </main>
         </div>
       </body>
     </html>

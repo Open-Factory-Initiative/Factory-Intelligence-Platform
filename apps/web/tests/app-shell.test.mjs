@@ -22,6 +22,8 @@ test("workbench placeholder routes exist", async () => {
 test("navigation includes the required demo routes", () => {
   const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
 
+  assert.match(layout, /Skip to main content/);
+  assert.match(layout, /id="main-content"/);
   assert.match(layout, /Overview/);
   assert.match(layout, /Detections/);
   assert.match(layout, /Recommendations/);
@@ -219,6 +221,52 @@ test("workbench state panels distinguish local demo data gaps from API failures"
   assert.match(styles, /min-height: 260px/);
 });
 
+test("accessibility baseline covers landmarks, focus, forms, badges, and timeline order", () => {
+  const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
+  const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
+  const detail = readFileSync(join(root, "app/detections/[detectionId]/page.tsx"), "utf8");
+  const panel = readFileSync(
+    join(root, "app/recommendations/recommendation-review-panel.tsx"),
+    "utf8",
+  );
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+
+  assert.match(layout, /className="skip-link"/);
+  assert.match(layout, /<main className="page-shell" id="main-content"/);
+  assert.match(layout, /nav aria-label="Primary navigation"/);
+  assert.match(demoState, /status-badge-label/);
+  assert.match(detail, /aria-label="Evidence timeline ordered oldest to newest"/);
+  assert.match(detail, /<ol/);
+  assert.match(detail, /<time dateTime=/);
+  assert.match(detail, /className="sr-only"/);
+  assert.match(panel, /aria-busy=\{isSubmitting\}/);
+  assert.match(panel, /aria-describedby="decision-form-help decision-submit-status"/);
+  assert.match(panel, /id="decision-form-help"/);
+  assert.match(panel, /id="decision-submit-status"/);
+  assert.match(panel, /Decision actions are disabled until reviewer and reason are entered/);
+  assert.match(styles, /\.skip-link/);
+  assert.match(styles, /:focus-visible/);
+  assert.match(styles, /\.sr-only/);
+  assert.match(styles, /outline: 3px solid #cfe7db/);
+
+  const contrastPairs = [
+    ["#18201c", "#ffffff", "body text on cards"],
+    ["#607066", "#ffffff", "muted text on cards"],
+    ["#0f4d3b", "#e8f5ee", "success badge"],
+    ["#8b5a10", "#fff8e7", "warning badge"],
+    ["#9f2d35", "#fff0f1", "danger badge"],
+    ["#315f9f", "#eef4ff", "info badge"],
+    ["#ffffff", "#176b52", "primary action"],
+  ];
+
+  for (const [foreground, background, label] of contrastPairs) {
+    assert.ok(
+      contrastRatio(foreground, background) >= 4.5,
+      `${label} contrast should be at least 4.5:1`,
+    );
+  }
+});
+
 test("operations workbench docs link to the demo runbook", async () => {
   const rootReadme = readFileSync(join(root, "..", "..", "README.md"), "utf8");
   const appReadme = readFileSync(join(root, "README.md"), "utf8");
@@ -266,3 +314,28 @@ test("demo polish keeps pages readable without raw JSON panels", () => {
   assert.match(styles, /max-width: 1240px/);
   assert.match(styles, /metric-grid/);
 });
+
+function contrastRatio(foreground, background) {
+  const fg = relativeLuminance(hexToRgb(foreground));
+  const bg = relativeLuminance(hexToRgb(background));
+  const lighter = Math.max(fg, bg);
+  const darker = Math.min(fg, bg);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function hexToRgb(value) {
+  const normalized = value.replace("#", "");
+  return [0, 2, 4].map((offset) =>
+    Number.parseInt(normalized.slice(offset, offset + 2), 16),
+  );
+}
+
+function relativeLuminance(rgb) {
+  const [red, green, blue] = rgb.map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.03928
+      ? normalized / 12.92
+      : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+}

@@ -41,6 +41,25 @@ a {
   min-height: 100vh;
 }
 
+.skip-link {
+  position: absolute;
+  z-index: 20;
+  top: 10px;
+  left: 10px;
+  transform: translateY(-140%);
+  border: 2px solid var(--accent-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--accent-strong);
+  font-weight: 760;
+  padding: 10px 12px;
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+  outline: 3px solid #cfe7db;
+}
+
 .site-header {
   border-bottom: 1px solid var(--border);
   background: rgb(255 255 255 / 92%);
@@ -59,6 +78,12 @@ a {
 .brand {
   display: grid;
   gap: 2px;
+  border-radius: 7px;
+}
+
+.brand:focus-visible {
+  outline: 3px solid #cfe7db;
+  outline-offset: 4px;
 }
 
 .brand-name {
@@ -93,13 +118,31 @@ a {
 .nav-link:focus-visible {
   border-color: var(--border);
   background: var(--surface-muted);
-  outline: none;
+  outline: 3px solid #cfe7db;
+  outline-offset: 2px;
 }
 
 .page-shell {
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto;
   padding: 28px 0 48px;
+}
+
+.page-shell:focus-visible {
+  outline: 3px solid #cfe7db;
+  outline-offset: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  padding: 0;
 }
 
 .hero {
@@ -339,7 +382,8 @@ h3 {
 .primary-action:hover,
 .primary-action:focus-visible {
   background: var(--accent-strong);
-  outline: none;
+  outline: 3px solid #cfe7db;
+  outline-offset: 2px;
 }
 
 .secondary-action {
@@ -350,7 +394,8 @@ h3 {
 .secondary-action:hover,
 .secondary-action:focus-visible {
   background: #edf6f1;
-  outline: none;
+  outline: 3px solid #cfe7db;
+  outline-offset: 2px;
 }
 
 .overview-grid {
@@ -547,7 +592,8 @@ h3 {
 .back-link:hover,
 .back-link:focus-visible {
   color: var(--accent-strong);
-  outline: none;
+  outline: 3px solid #cfe7db;
+  outline-offset: 3px;
 }
 
 .content-panel {
@@ -899,6 +945,13 @@ h3 {
   gap: 14px;
 }
 
+.form-help {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
 .review-form div {
   display: grid;
   gap: 7px;
@@ -926,7 +979,8 @@ h3 {
 .review-form input:focus,
 .review-form textarea:focus {
   border-color: var(--accent);
-  outline: 3px solid #dceee6;
+  outline: 3px solid #cfe7db;
+  outline-offset: 1px;
 }
 
 .review-actions {
@@ -963,7 +1017,22 @@ h3 {
 }
 
 .review-actions button:focus-visible {
-  outline: 3px solid #dceee6;
+  outline: 3px solid #cfe7db;
+  outline-offset: 2px;
+}
+
+.submit-status {
+  min-height: 1.25em;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.draft-copy button:focus-visible,
+.review-actions button:focus-visible {
+  outline: 3px solid #cfe7db;
+  outline-offset: 2px;
 }
 
 .decision-result {

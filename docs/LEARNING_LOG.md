@@ -3418,3 +3418,50 @@ make test-e2e
 
 During rehearsal, intentionally visit a stale detection URL and confirm the
 presenter can recover from the visible `Next step:` text without opening docs.
+
+## 2026-05-22 - Workbench accessibility baseline
+
+### What changed
+
+Added a focused accessibility baseline for issue #179. The Workbench now has a
+skip link, a named main content target, stronger visible focus styling, form
+helper/status text for governed recommendation decisions, and clearer semantic
+ordering for the evidence timeline.
+
+### Why it was built that way
+
+The issue asks for a practical demo baseline, not a full design system or WCAG
+certification effort. The change stays in the existing Workbench shell,
+components, styles, smoke test, and runbook so the manufacturer demo remains
+small, keyboard navigable, and understandable.
+
+### How data flows through it
+
+The data flow is unchanged. Process Sentinel detections, evidence,
+recommendations, and RCA/CAPA draft data still come from the local FastAPI demo
+API. The accessibility changes improve how existing states and controls are
+announced and reached.
+
+### How to run it
+
+```bash
+make demo
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+make test-e2e
+```
+
+### What to learn next
+
+Before the external demo, walk the route flow with only the keyboard and record
+any remaining non-blocking accessibility debt in the runbook.
