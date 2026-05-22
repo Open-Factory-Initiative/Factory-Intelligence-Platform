@@ -216,8 +216,11 @@ function EvidenceTimeline({ evidenceItems }: { evidenceItems: EvidenceItem[] }) 
           title="No evidence available"
         />
       ) : (
-        <ol className="timeline-list">
-          {evidenceItems.map((item) => (
+        <ol
+          aria-label="Evidence timeline ordered oldest to newest"
+          className="timeline-list"
+        >
+          {evidenceItems.map((item, index) => (
             <li
               className={`timeline-item ${evidenceTypeClass(item.evidence_type)}`}
               key={item.evidence_id}
@@ -231,6 +234,10 @@ function EvidenceTimeline({ evidenceItems }: { evidenceItems: EvidenceItem[] }) 
                   </div>
                   <time dateTime={item.timestamp}>{formatTimestamp(item.timestamp)}</time>
                 </div>
+                <p className="sr-only">
+                  Evidence item {index + 1} of {evidenceItems.length}, ordered
+                  by timestamp.
+                </p>
                 <p>{item.description}</p>
                 <dl className="evidence-meta">
                   <div>

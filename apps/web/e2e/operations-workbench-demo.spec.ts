@@ -10,6 +10,10 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   resetDemoState();
 
   await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#main-content")).toBeFocused();
   await expect(page.getByText("Simulator-backed demo data").first()).toBeVisible();
   await expect(page.getByText("Synthetic local scenario; not real plant data.").first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Local API connection state" })).toBeVisible();
@@ -76,13 +80,19 @@ async function recordDecision(
   action: "Approve" | "Reject" | "Defer",
   expectedDecision: "approved" | "rejected" | "deferred",
 ) {
+  await expect(page.getByRole("button", { name: action })).toBeDisabled();
   await page.getByLabel("Reviewer name").fill(`quality_engineer_${expectedDecision}`);
   await page
     .getByLabel("Decision reason")
     .fill(`Playwright smoke test recorded a ${expectedDecision} demo decision.`);
-  await page.getByRole("button", { name: action }).click();
+  await expect(page.getByRole("button", { name: action })).toBeEnabled();
+  await expect(page.locator("#decision-submit-status")).toContainText(
+    "Decision actions are available.",
+  );
+  await page.getByRole("button", { name: action }).focus();
+  await page.keyboard.press("Enter");
 
-  const feedback = page.getByRole("status");
+  const feedback = page.locator(".decision-result");
   await expect(feedback).toContainText(`Demo audit feedback: ${expectedDecision}`);
   await expect(feedback).toContainText(`Reviewer: quality_engineer_${expectedDecision}`);
   await expect(feedback).toContainText(`Updated status: ${expectedDecision}`);

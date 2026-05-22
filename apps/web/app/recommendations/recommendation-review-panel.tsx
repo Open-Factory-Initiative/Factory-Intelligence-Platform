@@ -33,6 +33,7 @@ export function RecommendationReviewPanel({
 
   const canSubmit =
     reviewer.trim().length > 0 && reason.trim().length > 0 && submittingAction === null;
+  const isSubmitting = submittingAction !== null;
 
   async function submitDecision(action: DecisionAction) {
     setSubmittingAction(action);
@@ -96,10 +97,20 @@ export function RecommendationReviewPanel({
           <dd>{formatEvidenceIds(recommendation.evidence_ids)}</dd>
         </div>
       </dl>
-      <form className="review-form" onSubmit={handleSubmit}>
+      <form
+        aria-busy={isSubmitting}
+        aria-describedby="decision-form-help decision-submit-status"
+        className="review-form"
+        onSubmit={handleSubmit}
+      >
+        <p className="form-help" id="decision-form-help">
+          Enter a reviewer and decision reason before approving, rejecting, or
+          deferring this simulator-backed recommendation.
+        </p>
         <div>
           <label htmlFor="reviewer">Reviewer name</label>
           <input
+            aria-describedby="decision-form-help"
             id="reviewer"
             name="reviewer"
             onChange={(event) => setReviewer(event.target.value)}
@@ -111,6 +122,7 @@ export function RecommendationReviewPanel({
         <div>
           <label htmlFor="reason">Decision reason</label>
           <textarea
+            aria-describedby="decision-form-help"
             id="reason"
             name="reason"
             onChange={(event) => setReason(event.target.value)}
@@ -121,6 +133,7 @@ export function RecommendationReviewPanel({
         </div>
         <div className="review-actions" aria-label="Recommendation decision actions">
           <button
+            aria-describedby="decision-submit-status"
             disabled={!canSubmit}
             onClick={() => submitDecision("approve")}
             type="button"
@@ -128,6 +141,7 @@ export function RecommendationReviewPanel({
             {submittingAction === "approve" ? "Approving..." : "Approve"}
           </button>
           <button
+            aria-describedby="decision-submit-status"
             disabled={!canSubmit}
             onClick={() => submitDecision("reject")}
             type="button"
@@ -135,12 +149,24 @@ export function RecommendationReviewPanel({
             {submittingAction === "reject" ? "Rejecting..." : "Reject"}
           </button>
           <button
+            aria-describedby="decision-submit-status"
             disabled={!canSubmit}
             onClick={() => submitDecision("defer")}
             type="button"
           >
             {submittingAction === "defer" ? "Deferring..." : "Defer"}
           </button>
+        </div>
+        <div
+          className="submit-status"
+          id="decision-submit-status"
+          role="status"
+        >
+          {isSubmitting
+            ? `Recording ${submittingAction} decision...`
+            : canSubmit
+              ? "Decision actions are available."
+              : "Decision actions are disabled until reviewer and reason are entered."}
         </div>
       </form>
       {errorMessage !== null ? (

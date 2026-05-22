@@ -64,6 +64,24 @@ http://127.0.0.1:3000
     evidence summary, recommended containment, CAPA placeholder, and human
     review requirement are visible.
 
+## Accessibility Baseline
+
+During rehearsal, do a quick keyboard and screen-reader semantics check:
+
+1. Press Tab on the overview page and confirm `Skip to main content` appears.
+2. Use Tab to reach primary navigation, `Open detection`, evidence workflow
+   links, recommendation decision controls, and RCA/CAPA draft actions.
+3. Confirm the recommendation decision buttons remain disabled until reviewer
+   and reason fields are filled, then can be triggered from the keyboard.
+4. Confirm status, severity, and risk badges include visible text and are not
+   explained by color alone.
+5. Confirm the evidence timeline reads oldest to newest and each item exposes a
+   timestamp, title, description, and related IDs.
+
+Remaining non-blocking accessibility debt: this MVP does not claim WCAG
+certification, does not include a full automated accessibility suite, and has
+not gone through formal assistive-technology testing across browsers.
+
 ## API Recovery Check
 
 If the API is stopped or `NEXT_PUBLIC_API_BASE_URL` points at the wrong port,
