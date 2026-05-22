@@ -178,6 +178,48 @@ The expected demo detection lookup is:
 det_fill_weight_gradual_drift
 ```
 
+## Dockerized OPC UA Demo Simulator
+
+The local Docker Compose stack includes a small OPC UA demo simulator for the
+manufacturer demo. It exposes normal-mode demo tags for one site, one line, one
+filler asset, and one checkweigher asset. It is simulator-backed demo
+infrastructure, not a production OPC UA connector.
+
+Start only the OPC UA demo server:
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator
+```
+
+Endpoint from the host:
+
+```text
+opc.tcp://localhost:4840/ofi/demo
+```
+
+The service starts in normal operation mode:
+
+- `scenario`: `fill_weight_drift_demo`
+- `drift_active`: `false`
+
+Required demo process tags:
+
+| Tag | Node ID | Normal value | Unit |
+| --- | --- | --- | --- |
+| `filler_f_201.fill_weight` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.FillerF201.FillWeight` | `500.12` | `g` |
+| `filler_f_201.filler_nozzle_pressure` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.FillerF201.NozzlePressure` | `2.1` | `bar` |
+| `line_2.line_speed` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.LineSpeed` | `120.0` | `bottles_per_min` |
+
+Required demo state tags:
+
+| Tag | Node ID | Startup value |
+| --- | --- | --- |
+| `scenario` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.Scenario` | `fill_weight_drift_demo` |
+| `drift_active` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.DriftActive` | `false` |
+
+Startup logs include the endpoint, namespace URI, scenario name, drift flag, and
+a warning that the service is simulator-backed demo infrastructure.
+
 ## Connect Simulator Output To Ingestion
 
 After generating JSONL, pass the same path to ingestion:

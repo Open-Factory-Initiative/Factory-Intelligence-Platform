@@ -22,6 +22,54 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-22 - Dockerized OPC UA demo simulator
+
+### What changed
+
+Added a Docker Compose service for a local OPC UA demo simulator. The service
+starts in normal mode and exposes the manufacturer-demo site, line,
+filler/checkweigher assets, process tags, and demo state tags.
+
+### Why it matters
+
+The manufacturer demo can now show an OPC UA-style local source without
+connecting to a real plant or implying production connector readiness.
+
+### How it works
+
+The simulator uses a small static namespace for `fill_weight`,
+`filler_nozzle_pressure`, `line_speed`, `scenario`, and `drift_active`.
+Docker Compose builds the service from the repo and exposes
+`opc.tcp://localhost:4840/ofi/demo`.
+
+### How to run it
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_opcua_demo_server.py
+docker compose -f infra/docker/docker-compose.yml config
+```
+
+### Key files
+
+- `services/simulator/factory_simulator/opcua_demo.py`
+- `services/simulator/factory_simulator/opcua_server.py`
+- `infra/docker/docker-compose.yml`
+- `infra/docker/opcua-simulator.Dockerfile`
+- `services/simulator/tests/test_opcua_demo_server.py`
+- `services/simulator/README.md`
+
+### What to learn next
+
+Use this read-only demo server as the source for a future ingestion adapter or
+smoke test, keeping production security, certificates, and connector framework
+work in separate issues.
+
 ## 2026-05-22 - OPC UA demo namespace contract
 
 ### What changed

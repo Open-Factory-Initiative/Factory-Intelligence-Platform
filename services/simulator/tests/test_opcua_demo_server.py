@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import asyncio
+import logging
+import socket
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+from factory_simulator.opcua_demo import (
+    DEFAULT_SCENARIO,
+    DEMO_OPC_UA_NODES,
+    NAMESPACE_URI,
+)
+from factory_simulator.opcua_server import run_server
+
+REPO_ROOT = Path(__file__).resolve().parents[3]
+COMPOSE_FILE = REPO_ROOT / "infra" / "docker" / "docker-compose.yml"
+DOCKERFILE = REPO_ROOT / "infra" / "docker" / "opcua-simulator.Dockerfile"
+SIMULATOR_README = REPO_ROOT / "services" / "simulator" / "README.md"
+NAMESPACE_DOC = REPO_ROOT / "docs" / "demo" / "OPC_UA_DEMO_NAMESPACE.md"
+
+
+def _free_port() -> Iterator[int]:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        sock.bind(("127.0.0.1", 0))
+        yield sock.getsockname()[1]
+
+
+def _node_ids() -> set[str]:
+    return {node.node_id for node in DEMO_OPC_UA_NODES}
+
+
+def test_opcua_demo_metadata_covers_required_normal_mode_namespace() -> None:
+    node_ids = _node_ids()
+    tag_names = {node.tag_name for node in DEMO_OPC_UA_NODES}
+    values = {node.tag_name: node.value for node in DEMO_OPC_UA_NODES}
+
+    assert NAMESPACE_URI == "urn:open-factory-initiative:factory-intelligence-platform:demo"
+    assert "OFI.Demo.Greenville.Packaging.Line2.FillerF201.FillWeight" in node_ids
+    assert "OFI.Demo.Greenville.Packaging.Line2.FillerF201.NozzlePressure" in node_ids
+    assert "OFI.Demo.Greenville.Packaging.Line2.LineSpeed" in node_ids
+    assert "OFI.Demo.Greenville.Packaging.Line2.CheckweigherCW201.FinalFillWeight" in node_ids
+    assert "OFI.Demo.Greenville.Packaging.Line2.State.Scenario" in node_ids
+    assert "OFI.Demo.Greenville.Packaging.Line2.State.DriftActive" in node_ids
+
+    assert {
+        "filler_f_201.fill_weight",
+        "filler_f_201.filler_nozzle_pressure",
+        "line_2.line_speed",
+        "checkweigher_cw_201.final_fill_weight",
+        "scenario",
+        "drift_active",
+    }.issubset(tag_names)
+    assert values["filler_f_201.fill_weight"] == 500.12
+    assert values["filler_f_201.filler_nozzle_pressure"] == 2.1
+    assert values["line_2.line_speed"] == 120.0
+    assert values["scenario"] == DEFAULT_SCENARIO
+    assert values["drift_active"] is False
+
+
+def test_opcua_demo_compose_service_is_documented_and_demo_scoped() -> None:
+    compose = COMPOSE_FILE.read_text(encoding="utf-8")
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    readme = SIMULATOR_README.read_text(encoding="utf-8")
+    namespace_doc = NAMESPACE_DOC.read_text(encoding="utf-8")
+
+    required_terms = [
+        "opcua-simulator",
+        "infra/docker/opcua-simulator.Dockerfile",
+        "4840:4840",
+        "OPCUA_DEMO_SCENARIO: fill_weight_drift_demo",
+        "OPCUA_DEMO_DRIFT_ACTIVE: \"false\"",
+    ]
+    for term in required_terms:
+        assert term in compose
+
+    assert '"python", "-m", "factory_simulator.opcua_server"' in dockerfile
+    assert "docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator" in readme
+    assert "opc.tcp://localhost:4840/ofi/demo" in readme
+    assert "simulator-backed demo" in readme
+    assert "not a production OPC UA connector" in readme
+
+    for term in [
+        "line_2.line_speed",
+        "drift_active",
+        "scenario",
+        "normal operation mode",
+    ]:
+        assert term in namespace_doc
+
+
+def test_opcua_demo_server_serves_normal_mode_values(caplog: pytest.LogCaptureFixture) -> None:
+    pytest.importorskip("asyncua")
+    caplog.set_level(logging.INFO, logger="factory_simulator.opcua_server")
+
+    async def exercise_server() -> None:
+        from asyncua import Client
+
+        port = next(_free_port())
+        ready = asyncio.Event()
+        stop = asyncio.Event()
+        task = asyncio.create_task(
+            run_server(
+                host="127.0.0.1",
+                port=port,
+                endpoint_path="/ofi/demo-test",
+                ready_event=ready,
+                stop_event=stop,
+            )
+        )
+
+        try:
+            await asyncio.wait_for(ready.wait(), timeout=5)
+            async with Client(f"opc.tcp://127.0.0.1:{port}/ofi/demo-test") as client:
+                values = {
+                    "fill_weight": await client.get_node(
+                        "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.FillerF201.FillWeight"
+                    ).read_value(),
+                    "nozzle_pressure": await client.get_node(
+                        "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.FillerF201.NozzlePressure"
+                    ).read_value(),
+                    "line_speed": await client.get_node(
+                        "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.LineSpeed"
+                    ).read_value(),
+                    "scenario": await client.get_node(
+                        "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.Scenario"
+                    ).read_value(),
+                    "drift_active": await client.get_node(
+                        "ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.DriftActive"
+                    ).read_value(),
+                }
+        finally:
+            stop.set()
+            await asyncio.wait_for(task, timeout=5)
+
+        assert values == {
+            "fill_weight": 500.12,
+            "nozzle_pressure": 2.1,
+            "line_speed": 120.0,
+            "scenario": DEFAULT_SCENARIO,
+            "drift_active": False,
+        }
+
+    asyncio.run(exercise_server())
+    assert "simulator-backed demo infrastructure" in caplog.text
+    assert "OPC UA demo simulator listening endpoint=opc.tcp://127.0.0.1:" in caplog.text
+    assert "scenario=fill_weight_drift_demo drift_active=False" in caplog.text
