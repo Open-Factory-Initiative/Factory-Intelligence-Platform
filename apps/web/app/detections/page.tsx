@@ -26,7 +26,8 @@ export default async function DetectionsPage() {
       {!result.ok ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && result.detections.length === 0 ? (
         <EmptyState
-          text="Run make demo-data, make demo-ingest, and make demo-sentinel-run, then start the API to populate this list."
+          nextStep="Run make demo from the repository root, start the local API, then refresh this page."
+          text="The local API is reachable, but it did not return any Process Sentinel detections for the current simulator-backed demo state."
           title="No detections returned"
         />
       ) : null}

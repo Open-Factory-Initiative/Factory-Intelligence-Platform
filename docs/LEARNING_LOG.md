@@ -3370,3 +3370,51 @@ npm run typecheck
 
 Practice the demo with the API intentionally stopped once, then confirm the
 presenter can recover using only the visible target and recovery guidance.
+
+## 2026-05-22 - Workbench empty and error state audit
+
+### What changed
+
+Tightened the Operations Workbench loading, empty, missing-data, and API-error
+states for issue #177. Empty and missing demo-data panels now use status
+semantics and short `Next step:` recovery copy, while API connection failures
+remain alert panels with local API guidance.
+
+### Why it was built that way
+
+The Workbench already had the required routes and most state panels, so the
+smallest useful change was to refine existing components and route copy instead
+of adding a global error boundary or production monitoring feature. Missing demo
+data is separated from API connectivity to keep local rehearsal issues from
+looking like product failures.
+
+### How data flows through it
+
+Each route still calls the existing local FastAPI endpoints. Empty arrays and
+404-style missing IDs render local demo recovery panels. Network/API failures
+flow through `ApiErrorPanel`, preserving `role="alert"` and the configured API
+target guidance.
+
+### How to run it
+
+```bash
+make demo
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+make test-e2e
+```
+
+### What to learn next
+
+During rehearsal, intentionally visit a stale detection URL and confirm the
+presenter can recover from the visible `Next step:` text without opening docs.

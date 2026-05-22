@@ -1,6 +1,11 @@
 import Link from "next/link";
 
-import { ApiErrorPanel, EmptyState, StatusBadge } from "../components/demo-state";
+import {
+  ApiErrorPanel,
+  EmptyState,
+  MissingDataPanel,
+  StatusBadge,
+} from "../components/demo-state";
 import {
   ApiClientError,
   type RcaCapaDraft,
@@ -36,19 +41,23 @@ export default async function RcaCapaDraftPage({
         </p>
       </div>
       {!result.ok && result.notFound ? (
-        <div className="state-panel error-panel" role="alert">
-          <strong>Draft not found</strong>
-          <span>
+        <MissingDataPanel
+          nextStep="Open a current demo detection and use its RCA/CAPA draft link, or rerun make demo if local state was reset."
+          text={
+            <>
             The simulator-backed API did not return an RCA/CAPA draft for{" "}
             <code>{result.detectionId}</code>. Open a current demo detection and
             use its RCA/CAPA draft link.
-          </span>
-        </div>
+            </>
+          }
+          title="Draft not found"
+        />
       ) : null}
       {!result.ok && !result.notFound ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && !result.draft ? (
         <EmptyState
-          text="Run the demo state setup and Process Sentinel before previewing the draft."
+          nextStep="Run make demo, then open the draft from a current detection detail page."
+          text="The local API is reachable, but no demo detection is available for draft preview."
           title="No detection available for draft preview"
         />
       ) : null}

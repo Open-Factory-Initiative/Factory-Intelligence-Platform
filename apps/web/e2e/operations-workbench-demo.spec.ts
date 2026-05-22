@@ -63,6 +63,12 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("heading", { name: "CAPA placeholder" })).toBeVisible();
   await expect(page.getByText("Human review", { exact: true })).toBeVisible();
   await expect(page.getByText("Required", { exact: true })).toBeVisible();
+
+  await page.goto("/detections/not-a-current-demo-detection");
+  await expect(page.getByRole("heading", { name: "Detection detail" })).toBeVisible();
+  await expect(page.getByRole("status")).toContainText("Detection not found");
+  await expect(page.getByRole("status")).toContainText("Next step:");
+  await expect(page.getByRole("status")).toContainText("rerun make demo");
 });
 
 async function recordDecision(

@@ -94,7 +94,9 @@ is running on a non-default port.
 
 The shell labels all demo content as simulator-backed data and states that the
 scenario is synthetic local data, not real plant data. The pages include loading
-states, empty states, and simple user-readable API error states.
+states, empty states, and simple user-readable API error states. Empty and
+missing demo-data states show a short `Next step:` line so a presenter can
+recover without treating local setup drift as a product failure.
 
 ## Governance Decision Feedback
 

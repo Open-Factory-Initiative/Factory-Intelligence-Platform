@@ -36,12 +36,14 @@ export default async function RecommendationsPage({
       {!result.ok ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && result.recommendations.length === 0 ? (
         <EmptyState
-          text="Run Process Sentinel against the simulator-backed demo state to populate recommendations."
+          nextStep="Run make demo so Process Sentinel can create the demo recommendation, then refresh this page."
+          text="The local API is reachable, but it did not return any governed recommendations for the current simulator-backed demo state."
           title="No recommendations returned"
         />
       ) : null}
       {result.ok && result.recommendations.length > 0 && !result.selected ? (
         <EmptyState
+          nextStep="Return to the detection list and choose a detection from the current demo run."
           text={`No recommendation is linked to detection ${detectionId}. Return to the detection list and choose a current demo detection.`}
           title="No linked recommendation found"
         />
