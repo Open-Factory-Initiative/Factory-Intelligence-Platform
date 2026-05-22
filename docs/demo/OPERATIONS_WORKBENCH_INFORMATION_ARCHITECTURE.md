@@ -77,6 +77,9 @@ search, or enterprise settings.
 | RCA/CAPA Draft | Preview draft investigation language generated from the demo detection and recommendation. | Copy or review the draft language. | Return to the linked detection or recommendation. | `GET /reports/rca-capa-drafts/{detection_id}`, fallback detection list from `GET /sentinel/detections`. | Explain that no draft exists for the selected detection and suggest opening from a detection detail page. | Use `LoadingState` for the draft preview. | Show draft-not-found or local API recovery guidance. | Use "draft investigation language" and "requires human review." | Draft sections need headings and the copy control needs a clear accessible name. |
 | Demo Runbook/Help | Give presenters setup, rehearsal, screen map, and troubleshooting guidance outside the app. | Open documentation before or during rehearsal. | Use troubleshooting and pre-demo checklist docs. | No app API dependency. | Not applicable. | Not applicable. | Not applicable. | Use docs language that keeps the demo simulator-backed and not production validated. | Documentation should use headings, lists, and copyable commands. |
 
+For approved terms, claims to avoid, and sample microcopy, use
+`docs/demo/DEMO_SAFE_COPY_GUIDELINES.md`.
+
 ## Demo-Critical Scope Rejections
 
 The following are intentionally not part of the demo-critical IA:

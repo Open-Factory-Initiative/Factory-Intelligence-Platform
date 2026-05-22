@@ -165,6 +165,12 @@ The UI must make it clear that:
 - The action state is tracked.
 - Simulator/demo behavior is labeled.
 
+Workbench UI copy for governed recommendations, decision feedback, and
+RCA/CAPA draft language should follow
+`docs/demo/DEMO_SAFE_COPY_GUIDELINES.md` so the demo remains advisory,
+human-reviewed, and clear that local audit feedback is not a validated
+production audit record or electronic signature.
+
 ## Future Action Dispatcher
 
 A future production-grade action dispatcher must support:
