@@ -305,6 +305,10 @@ RCA/CAPA drafts, and recommendation decision feedback, see
 For the Workbench-only browser checklist, including each screen to confirm
 during the local demo, see `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`.
 
+For the screen-by-screen user goal, component, data dependency, safety language,
+risk, and success-criteria map, see
+`docs/demo/MANUFACTURER_DEMO_USER_JOURNEY.md`.
+
 ### No detection appears
 
 Run a clean deterministic setup:

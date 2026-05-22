@@ -87,6 +87,8 @@ connected to real plant systems, or executing autonomous industrial actions.
 
 ## Related Runbooks
 
+- `docs/demo/MANUFACTURER_DEMO_USER_JOURNEY.md` - screen-by-screen user
+  journey, data dependencies, safety language, risks, and success criteria.
 - `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md` - full 8-10 minute manufacturer talk
   track and pre-call framing.
 - `docs/demo/PRE_DEMO_CHECKLIST.md` - final call-prep checklist.
