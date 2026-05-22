@@ -189,6 +189,9 @@ export function formatApiError(error: unknown): string {
     const status = error.status ? ` (${error.status})` : "";
     return `${error.message}${status}`;
   }
+  if (error instanceof TypeError) {
+    return "The Workbench could not reach the configured FastAPI demo backend.";
+  }
   if (error instanceof Error) {
     return error.message;
   }

@@ -64,8 +64,15 @@ The API client currently covers:
 - `POST /recommendations/{recommendation_id}/defer`
 - `GET /reports/rca-capa-drafts/{detection_id}`
 
+The Overview page shows the configured API target, `/health` status, and
+simulator-backed demo source so a presenter can confirm the browser is reading
+from the expected local backend.
+
 When the backend is unavailable, the demo pages render a readable API connection
-message instead of failing silently.
+message instead of failing silently. The recovery panel shows the configured
+target and prompts the presenter to run `make demo`, start the API with
+`make api`, and restart the Workbench with `NEXT_PUBLIC_API_BASE_URL` if the API
+is running on a non-default port.
 
 ## Routes
 
@@ -85,8 +92,9 @@ message instead of failing silently.
 - `/rca-capa-draft?detection_id={detection_id}` - RCA/CAPA draft preview
   scoped to the selected Process Sentinel detection
 
-The shell labels all demo content as simulator-backed data. The pages include
-loading states, empty states, and simple user-readable API error states.
+The shell labels all demo content as simulator-backed data and states that the
+scenario is synthetic local data, not real plant data. The pages include loading
+states, empty states, and simple user-readable API error states.
 
 ## Governance Decision Feedback
 

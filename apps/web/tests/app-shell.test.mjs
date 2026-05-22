@@ -26,10 +26,12 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /Detections/);
   assert.match(layout, /Recommendations/);
   assert.match(layout, /RCA\/CAPA Draft/);
+  assert.match(layout, /DemoDataBadge/);
 });
 
 test("overview page contains manufacturer demo dashboard content", () => {
   const overview = readFileSync(join(root, "app/page.tsx"), "utf8");
+  const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
 
   assert.match(overview, /Current demo context/);
   assert.match(overview, /Active detections/);
@@ -37,6 +39,12 @@ test("overview page contains manufacturer demo dashboard content", () => {
   assert.match(overview, /Most important detection/);
   assert.match(overview, /Open detection/);
   assert.match(overview, /selectImportantDetection/);
+  assert.match(overview, /ApiConnectionBanner/);
+  assert.match(overview, /API base URL/);
+  assert.match(overview, /API health/);
+  assert.match(demoState, /Local API connected/);
+  assert.match(demoState, /API target/);
+  assert.match(demoState, /Simulator-backed demo API/);
 });
 
 test("detections pages contain list and detail content", () => {
@@ -167,11 +175,17 @@ test("RCA CAPA page contains selected detection draft preview", () => {
 test("app shell documents configurable API base URL", () => {
   const config = readFileSync(join(root, "lib/api-config.ts"), "utf8");
   const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
+  const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
   const readme = readFileSync(join(root, "README.md"), "utf8");
 
   assert.match(config, /NEXT_PUBLIC_API_BASE_URL/);
   assert.match(client, /apiBaseUrl/);
+  assert.match(client, /configured FastAPI demo backend/);
   assert.match(config, /http:\/\/127\.0\.0\.1:8000/);
+  assert.match(demoState, /make demo/);
+  assert.match(demoState, /make api/);
+  assert.match(demoState, /NEXT_PUBLIC_API_BASE_URL/);
+  assert.match(demoState, /Synthetic local scenario; not real plant data/);
   assert.match(readme, /NEXT_PUBLIC_API_BASE_URL/);
 });
 

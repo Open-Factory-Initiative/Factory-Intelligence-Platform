@@ -1,6 +1,11 @@
 import Link from "next/link";
 
-import { ApiErrorPanel, StatusBadge } from "./components/demo-state";
+import {
+  ApiConnectionBanner,
+  ApiErrorPanel,
+  DemoDataBadge,
+  StatusBadge,
+} from "./components/demo-state";
 import {
   type Area,
   type Batch,
@@ -35,7 +40,7 @@ export default async function OverviewPage() {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <span className="demo-label">Simulator-backed demo data</span>
+          <DemoDataBadge />
           <h1>{overview.ok ? overview.context.siteName : "Operations Workbench"}</h1>
           <p className="lead">
             {overview.ok
@@ -72,6 +77,10 @@ export default async function OverviewPage() {
           </div>
         </aside>
       </section>
+
+      {overview.ok ? (
+        <ApiConnectionBanner apiBaseUrl={getApiBaseUrl()} health={overview.health} />
+      ) : null}
 
       {!overview.ok ? <ApiErrorPanel message={overview.message} /> : null}
 

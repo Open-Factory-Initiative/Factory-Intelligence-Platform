@@ -1,5 +1,18 @@
+import type { HealthResponse } from "../../lib/api-client";
+import { getApiBaseUrl } from "../../lib/api-client";
+
 type ApiErrorPanelProps = {
+  apiBaseUrl?: string;
   message: string;
+};
+
+type ApiConnectionBannerProps = {
+  apiBaseUrl?: string;
+  health?: HealthResponse;
+};
+
+type DemoDataBadgeProps = {
+  label?: string;
 };
 
 type EmptyStateProps = {
@@ -23,12 +36,73 @@ type StatusBadgeProps = {
   value: string;
 };
 
-export function ApiErrorPanel({ message }: ApiErrorPanelProps) {
+export function ApiConnectionBanner({
+  apiBaseUrl = getApiBaseUrl(),
+  health,
+}: ApiConnectionBannerProps) {
+  return (
+    <section className="api-connection-banner" aria-label="Local API connection state">
+      <div>
+        <strong>Local API connected</strong>
+        <span>
+          Workbench data is coming from the configured FastAPI target for this
+          simulator-backed demo.
+        </span>
+      </div>
+      <dl className="api-connection-details">
+        <div>
+          <dt>API target</dt>
+          <dd>{apiBaseUrl}</dd>
+        </div>
+        <div>
+          <dt>Health</dt>
+          <dd>{health?.status ?? "Not checked"}</dd>
+        </div>
+        <div>
+          <dt>Source</dt>
+          <dd>
+            {health?.simulator_backed
+              ? "Simulator-backed demo API"
+              : "Simulator-backed demo API expected"}
+          </dd>
+        </div>
+      </dl>
+    </section>
+  );
+}
+
+export function ApiErrorPanel({
+  apiBaseUrl = getApiBaseUrl(),
+  message,
+}: ApiErrorPanelProps) {
   return (
     <div className="state-panel error-panel" role="alert">
       <strong>API connection issue</strong>
-      <span>{message}</span>
+      <span>
+        The Workbench could not reach the local simulator-backed API at{" "}
+        <code>{apiBaseUrl}</code>.
+      </span>
+      <span>
+        Start the demo state with <code>make demo</code>, start the API with{" "}
+        <code>make api</code>, then refresh this page. If the API is using a
+        different port, restart the Workbench with{" "}
+        <code>NEXT_PUBLIC_API_BASE_URL</code> set to that target.
+      </span>
+      <span>Details: {message}</span>
     </div>
+  );
+}
+
+export function DemoDataBadge({
+  label = "Simulator-backed demo data",
+}: DemoDataBadgeProps) {
+  return (
+    <span className="demo-notice">
+      <span className="demo-notice-label">{label}</span>
+      <span className="demo-notice-copy">
+        Synthetic local scenario; not real plant data.
+      </span>
+    </span>
   );
 }
 
@@ -44,7 +118,7 @@ export function EmptyState({ title, text }: EmptyStateProps) {
 export function LoadingState({ title = "Loading simulator-backed demo data" }: LoadingStateProps) {
   return (
     <section className="content-panel" aria-busy="true">
-      <span className="demo-label">Simulator-backed demo data</span>
+      <DemoDataBadge />
       <div className="state-panel">
         <strong>{title}</strong>
         <span>Connecting to the local FastAPI demo backend.</span>
