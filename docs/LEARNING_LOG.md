@@ -22,6 +22,53 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-22 - OPC UA demo namespace contract
+
+### What changed
+
+Added an intentionally small OPC UA-style namespace and data-contract reference
+for the manufacturer demo. The doc defines context nodes, process and quality
+tag names, node IDs, units, normal ranges, drift behavior, and example mapped
+FactoryEvent payloads for the fill-weight drift scenario.
+
+### Why it matters
+
+The demo now has a clear bridge between future OPC UA simulator tags and the
+existing FactoryEvent contracts without expanding into production namespace
+browsing, connector configuration, or autonomous factory actions.
+
+### How it works
+
+The namespace mirrors the existing `fill_weight_drift_demo` scenario:
+`filler_f_201.fill_weight` and `filler_f_201.filler_nozzle_pressure` map to
+process measurement events, while `checkweigher_cw_201.final_fill_weight` maps
+to the inline quality marker. Context nodes provide site, line, work order,
+batch, and product identifiers for Process Sentinel and the demo talk track.
+
+### How to run it
+
+```bash
+make demo
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_opc_ua_demo_namespace_docs.py
+```
+
+### Key files
+
+- `docs/demo/OPC_UA_DEMO_NAMESPACE.md`
+- `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md`
+- `services/simulator/tests/test_opc_ua_demo_namespace_docs.py`
+
+### What to learn next
+
+Use this namespace as the source for the future demo OPC UA simulator or adapter
+issue, keeping the first implementation read-only and aligned with the current
+FactoryEvent payloads.
+
 ## 2026-05-22 - Demo-safe copy guidelines
 
 ### What changed
