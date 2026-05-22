@@ -11,6 +11,11 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
 
   await page.goto("/");
   await expect(page.getByText("Simulator-backed demo data").first()).toBeVisible();
+  await expect(page.getByText("Synthetic local scenario; not real plant data.").first()).toBeVisible();
+  await expect(page.getByRole("region", { name: "Local API connection state" })).toBeVisible();
+  await expect(page.getByText("API target").first()).toBeVisible();
+  await expect(page.getByText("Health", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Simulator-backed demo API")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Greenville Demo Site" })).toBeVisible();
   await expect(page.getByText("Active detections")).toBeVisible();
   await expect(page.getByText("Pending recommendations")).toBeVisible();

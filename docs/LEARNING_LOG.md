@@ -3323,3 +3323,50 @@ make test
 Use the current deterministic rules as the baseline before adding any new
 process or quality drift modes, and require each new rule to document its
 threshold assumptions and evidence references.
+
+## 2026-05-22 - Workbench demo API connection notice
+
+### What changed
+
+Added a reusable Workbench demo notice and a local API connection banner for
+issue #176. The Overview page now shows the configured FastAPI target, health
+state, and simulator-backed API source, and API failures show presenter-friendly
+recovery steps instead of a terse fetch error.
+
+### Why it was built that way
+
+The issue is a demo-readiness UI task, so the change stays in the existing
+Workbench shell, demo-state components, tests, and runbook. It does not add
+production observability, retry infrastructure, an environment switcher, or any
+new backend behavior.
+
+### How data flows through it
+
+The Overview page still calls `GET /health` through the existing typed API
+client. A successful response feeds the API connection banner. A failed request
+is converted into safe recovery copy that shows the configured
+`NEXT_PUBLIC_API_BASE_URL` target and tells the presenter how to restart the
+local simulator-backed demo.
+
+### How to run it
+
+```bash
+make demo
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+```
+
+### What to learn next
+
+Practice the demo with the API intentionally stopped once, then confirm the
+presenter can recover using only the visible target and recovery guidance.

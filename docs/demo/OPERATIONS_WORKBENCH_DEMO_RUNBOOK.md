@@ -8,8 +8,9 @@ factory context, inspect a detection, read the evidence timeline, review a
 governed recommendation, record a human decision, and preview an RCA/CAPA draft.
 
 All content is simulator-backed demo data. The visible Workbench label is
-`Simulator-backed demo data`. It is not production data, a validated audit
-record, an electronic signature, or an industrial writeback workflow.
+`Simulator-backed demo data`, with supporting copy that this is a synthetic
+local scenario and not real plant data. It is not production data, a validated
+audit record, an electronic signature, or an industrial writeback workflow.
 
 ## Start The Demo
 
@@ -42,24 +43,40 @@ http://127.0.0.1:3000
 
 1. Open the overview page and confirm it is labeled `Simulator-backed demo
    data`.
-2. Confirm the overview shows Greenville Demo Site, current factory context,
+2. Confirm the overview shows the configured API target, `/health` status, and
+   simulator-backed demo API source.
+3. Confirm the overview shows Greenville Demo Site, current factory context,
    active detections, pending recommendations, and the primary detection CTA.
-3. Open `/detections` and confirm the Process Sentinel detection list renders
+4. Open `/detections` and confirm the Process Sentinel detection list renders
    from the local API.
-4. Open `/detections/det_fill_weight_gradual_drift`.
-5. Confirm the detection detail shows severity, confidence, status, time
+5. Open `/detections/det_fill_weight_gradual_drift`.
+6. Confirm the detection detail shows severity, confidence, status, time
    window, work order, and related assets.
-6. Inspect the evidence timeline and confirm each item shows a readable title,
+7. Inspect the evidence timeline and confirm each item shows a readable title,
    timestamp, severity, relevance score, related asset, related batch, related
    work order, and source event IDs.
-7. Open the recommendation review page from the detection detail.
-8. Enter a demo reviewer and reason, then approve, reject, or defer the
+8. Open the recommendation review page from the detection detail.
+9. Enter a demo reviewer and reason, then approve, reject, or defer the
    recommendation.
-9. Confirm the decision feedback shows reviewer, decision, reason, timestamp,
+10. Confirm the decision feedback shows reviewer, decision, reason, timestamp,
    recommendation ID, and updated status.
-10. Open the RCA/CAPA draft preview and confirm the problem statement,
+11. Open the RCA/CAPA draft preview and confirm the problem statement,
     evidence summary, recommended containment, CAPA placeholder, and human
     review requirement are visible.
+
+## API Recovery Check
+
+If the API is stopped or `NEXT_PUBLIC_API_BASE_URL` points at the wrong port,
+the Workbench should show an API connection issue panel rather than raw stack
+output. Use the panel to confirm the configured target, then run:
+
+```bash
+make demo
+make api
+```
+
+Restart the Workbench with `NEXT_PUBLIC_API_BASE_URL` only when the API is
+intentionally running on a non-default local port.
 
 ## Expected Demo IDs
 
