@@ -22,6 +22,59 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-22 - Operations Workbench information architecture
+
+### What changed
+
+Added a minimum Operations Workbench information architecture document for the
+manufacturer-facing Process Sentinel demo. It defines the route/page structure,
+page purpose, primary and secondary actions, API/data dependencies, page states,
+demo copy, and accessibility considerations for the current Workbench flow.
+
+### Why it matters
+
+The Workbench should support the 8-10 minute investigation talk track without
+turning into a production enterprise product. The IA document confirms that the
+Evidence Timeline stays embedded in Detection Detail, Demo Runbook/Help remains
+documentation-only, and production IA, auth/RBAC, integration configuration, and
+AI/model platform screens stay out of demo-critical scope.
+
+### How it works
+
+The new doc lives under `docs/demo/` and links from the Workbench runbook and
+manufacturer journey map. A documentation regression test verifies the IA doc is
+linked, matches the current app route labels, covers the required pages and page
+states, records the embedded-evidence and docs-only-help decisions, and rejects
+non-demo-critical scope.
+
+### How to run it
+
+```bash
+make demo
+make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_operations_workbench_ia_docs.py
+```
+
+### Key files
+
+- `docs/demo/OPERATIONS_WORKBENCH_INFORMATION_ARCHITECTURE.md`
+- `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`
+- `docs/demo/MANUFACTURER_DEMO_USER_JOURNEY.md`
+- `services/simulator/tests/test_operations_workbench_ia_docs.py`
+
+### What to learn next
+
+Use the IA document as the source for small follow-up UI issues around page
+labels, accessibility, state handling, or optional help panels without adding
+new API scope silently.
+
 ## 2026-05-22 - Manufacturer demo user journey
 
 ### What changed
