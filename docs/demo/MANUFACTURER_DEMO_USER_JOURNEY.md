@@ -91,6 +91,9 @@ Expected demo IDs:
 
 ## Copy Requirements
 
+For the canonical terminology list, wording to avoid, and sample microcopy, use
+`docs/demo/DEMO_SAFE_COPY_GUIDELINES.md`.
+
 Use these phrases in the demo UI and talk track:
 
 - "simulator-backed demo data"

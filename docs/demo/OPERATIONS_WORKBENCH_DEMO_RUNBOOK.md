@@ -87,6 +87,8 @@ connected to real plant systems, or executing autonomous industrial actions.
 
 ## Related Runbooks
 
+- `docs/demo/DEMO_SAFE_COPY_GUIDELINES.md` - approved demo terminology,
+  wording to avoid, and sample microcopy for Workbench UI states.
 - `docs/demo/OPERATIONS_WORKBENCH_INFORMATION_ARCHITECTURE.md` - minimum
   Workbench route/page structure, embedded evidence decision, docs-only help
   decision, and page-state requirements.

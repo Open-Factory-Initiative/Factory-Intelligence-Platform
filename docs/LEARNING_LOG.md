@@ -22,6 +22,61 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-22 - Demo-safe copy guidelines
+
+### What changed
+
+Added durable demo-safe terminology and UI copy guidelines for the Operations
+Workbench and manufacturer demo. The guidelines define approved terms, claims
+to avoid, recommendation copy rules, evidence/causality rules, compliance
+language boundaries, and sample microcopy for key Workbench states.
+
+### Why it matters
+
+The simulator-backed demo needs to be credible to quality, process,
+manufacturing, plant, and controls stakeholders without overclaiming root cause,
+production readiness, autonomous action, real plant integration, or compliance
+status. A shared copy reference keeps UI, runbooks, and governed action language
+aligned as contributors polish the demo.
+
+### How it works
+
+The new doc lives under `docs/demo/` and is linked from the manufacturer
+runbook, Workbench runbook, user journey, information architecture doc, and
+governed actions doc. A regression test verifies the approved terminology,
+claims to avoid, sample microcopy coverage, alignment links, and key safe-copy
+phrases in the current Workbench UI files.
+
+### How to run it
+
+```bash
+make demo
+make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_demo_safe_copy_guidelines_docs.py
+```
+
+### Key files
+
+- `docs/demo/DEMO_SAFE_COPY_GUIDELINES.md`
+- `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md`
+- `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`
+- `docs/demo/MANUFACTURER_DEMO_USER_JOURNEY.md`
+- `docs/demo/OPERATIONS_WORKBENCH_INFORMATION_ARCHITECTURE.md`
+- `docs/GOVERNED_ACTIONS.md`
+- `services/simulator/tests/test_demo_safe_copy_guidelines_docs.py`
+
+### What to learn next
+
+Use the guidelines when reviewing empty states, error states, recommendation
+copy, RCA/CAPA draft language, and any future API-presented demo strings.
+
 ## 2026-05-22 - Operations Workbench information architecture
 
 ### What changed
