@@ -189,6 +189,36 @@ test("app shell documents configurable API base URL", () => {
   assert.match(readme, /NEXT_PUBLIC_API_BASE_URL/);
 });
 
+test("workbench state panels distinguish local demo data gaps from API failures", () => {
+  const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
+  const overview = readFileSync(join(root, "app/page.tsx"), "utf8");
+  const detections = readFileSync(join(root, "app/detections/page.tsx"), "utf8");
+  const detail = readFileSync(join(root, "app/detections/[detectionId]/page.tsx"), "utf8");
+  const recommendations = readFileSync(join(root, "app/recommendations/page.tsx"), "utf8");
+  const draft = readFileSync(join(root, "app/rca-capa-draft/page.tsx"), "utf8");
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+
+  assert.match(demoState, /role="alert"/);
+  assert.match(demoState, /role="status"/);
+  assert.match(demoState, /aria-busy="true"/);
+  assert.match(demoState, /MissingDataPanel/);
+  assert.match(demoState, /loading-panel/);
+  assert.match(overview, /Run <code>make demo<\/code>/);
+  assert.match(detections, /The local API is reachable, but it did not return any Process Sentinel detections/);
+  assert.match(detections, /Run make demo from the repository root/);
+  assert.match(detail, /Detection not found/);
+  assert.match(detail, /No evidence available/);
+  assert.match(detail, /rerun make demo if local state was reset/);
+  assert.match(recommendations, /No recommendations returned/);
+  assert.match(recommendations, /No linked recommendation found/);
+  assert.match(recommendations, /Run make demo so Process Sentinel can create the demo recommendation/);
+  assert.match(draft, /Draft not found/);
+  assert.match(draft, /No detection available for draft preview/);
+  assert.match(draft, /Run make demo, then open the draft/);
+  assert.match(styles, /missing-data-panel/);
+  assert.match(styles, /min-height: 260px/);
+});
+
 test("operations workbench docs link to the demo runbook", async () => {
   const rootReadme = readFileSync(join(root, "..", "..", "README.md"), "utf8");
   const appReadme = readFileSync(join(root, "README.md"), "utf8");

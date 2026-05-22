@@ -556,6 +556,11 @@ h3 {
   padding: 28px;
 }
 
+.loading-panel {
+  min-height: 260px;
+  align-content: start;
+}
+
 .placeholder-list {
   display: grid;
   gap: 12px;
@@ -866,6 +871,15 @@ h3 {
 
 .error-panel strong {
   color: #8a2b2b;
+}
+
+.missing-data-panel {
+  border-color: #d9c18c;
+  background: #fffaf0;
+}
+
+.missing-data-panel strong {
+  color: var(--warning);
 }
 
 .decision-note {

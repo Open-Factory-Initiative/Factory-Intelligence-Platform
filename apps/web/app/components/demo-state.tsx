@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import type { HealthResponse } from "../../lib/api-client";
 import { getApiBaseUrl } from "../../lib/api-client";
 
@@ -16,12 +18,19 @@ type DemoDataBadgeProps = {
 };
 
 type EmptyStateProps = {
+  nextStep?: string;
   title: string;
   text: string;
 };
 
 type LoadingStateProps = {
   title?: string;
+};
+
+type MissingDataPanelProps = {
+  nextStep: string;
+  title: string;
+  text: ReactNode;
 };
 
 type StatusBadgeProps = {
@@ -106,20 +115,31 @@ export function DemoDataBadge({
   );
 }
 
-export function EmptyState({ title, text }: EmptyStateProps) {
+export function EmptyState({ nextStep, title, text }: EmptyStateProps) {
   return (
-    <div className="state-panel">
+    <div className="state-panel" role="status">
       <strong>{title}</strong>
       <span>{text}</span>
+      {nextStep ? <span>Next step: {nextStep}</span> : null}
+    </div>
+  );
+}
+
+export function MissingDataPanel({ nextStep, text, title }: MissingDataPanelProps) {
+  return (
+    <div className="state-panel missing-data-panel" role="status">
+      <strong>{title}</strong>
+      <span>{text}</span>
+      <span>Next step: {nextStep}</span>
     </div>
   );
 }
 
 export function LoadingState({ title = "Loading simulator-backed demo data" }: LoadingStateProps) {
   return (
-    <section className="content-panel" aria-busy="true">
+    <section className="content-panel loading-panel" aria-busy="true">
       <DemoDataBadge />
-      <div className="state-panel">
+      <div className="state-panel" role="status">
         <strong>{title}</strong>
         <span>Connecting to the local FastAPI demo backend.</span>
       </div>

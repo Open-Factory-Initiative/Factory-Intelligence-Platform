@@ -104,7 +104,7 @@ make demo
 
 - `make demo-sentinel-run` prints `detections=0`.
 - `/sentinel/detections` returns an empty list.
-- The Workbench detection list has no Process Sentinel case.
+- The Workbench detection list shows `No detections returned`.
 - The recommendation queue is empty because no detection was created.
 
 ### Common causes
@@ -148,6 +148,9 @@ Confirm:
 ```text
 sentinel complete: detections=1 evidence=2 recommendations=1
 ```
+
+Refresh the Workbench after the API is started. Empty-state panels indicate the
+local API is reachable but the expected simulator-backed demo state is missing.
 
 ## API Not Running
 
@@ -318,6 +321,29 @@ Expected fields include:
 
 The draft is advisory decision support only. It does not create, close, or
 submit a CAPA.
+
+## Workbench Missing-State Panels
+
+### Symptoms
+
+- A page shows `Detection not found`, `No evidence available`,
+  `No linked recommendation found`, or `No detection available for draft
+  preview`.
+- The API target is reachable, but the selected ID or generated local state does
+  not match the current demo run.
+
+### Recovery
+
+Use the visible `Next step:` line in the Workbench panel first. For a clean
+manufacturer demo reset, rebuild deterministic state:
+
+```bash
+make demo
+```
+
+Restart the API if it was already running, then refresh the Workbench. These
+missing-state panels are local demo recovery states; they are not production
+incident handling or real plant failure modes.
 
 ## Recommendation Decision Not Updating
 

@@ -151,7 +151,10 @@ export default async function OverviewPage() {
               ) : (
                 <>
                   <h2>No active detections</h2>
-                  <p>Run the demo simulator and Process Sentinel to populate this panel.</p>
+                  <p>
+                    Run <code>make demo</code>, start the local API, and refresh this
+                    page to populate this panel.
+                  </p>
                 </>
               )}
             </div>

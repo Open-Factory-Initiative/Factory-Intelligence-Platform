@@ -1,6 +1,10 @@
 import Link from "next/link";
 
-import { ApiErrorPanel, StatusBadge } from "../../components/demo-state";
+import {
+  ApiErrorPanel,
+  MissingDataPanel,
+  StatusBadge,
+} from "../../components/demo-state";
 import {
   ApiClientError,
   type Detection,
@@ -35,14 +39,17 @@ export default async function DetectionDetailPage({ params }: DetectionDetailPag
         </p>
       </div>
       {!result.ok && result.notFound ? (
-        <div className="state-panel error-panel" role="alert">
-          <strong>Detection not found</strong>
-          <span>
+        <MissingDataPanel
+          nextStep="Open the detection list and choose a current demo detection, or rerun make demo if local state was reset."
+          text={
+            <>
             The simulator-backed demo API did not return a detection for{" "}
             <code>{detectionId}</code>. Open the detection list and choose a
             current demo detection.
-          </span>
-        </div>
+            </>
+          }
+          title="Detection not found"
+        />
       ) : null}
       {!result.ok && !result.notFound ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok ? (
@@ -198,13 +205,16 @@ function EvidenceTimeline({ evidenceItems }: { evidenceItems: EvidenceItem[] }) 
         <p>{buildTimelineMeaning(evidenceItems)}</p>
       </section>
       {evidenceItems.length === 0 ? (
-        <div className="state-panel">
-          <strong>No evidence available</strong>
-          <span>
+        <MissingDataPanel
+          nextStep="Rerun make demo to rebuild the detection and evidence timeline, then refresh this detail page."
+          text={
+            <>
             This detection exists, but the simulator-backed API did not return
             evidence items for it yet.
-          </span>
-        </div>
+            </>
+          }
+          title="No evidence available"
+        />
       ) : (
         <ol className="timeline-list">
           {evidenceItems.map((item) => (
