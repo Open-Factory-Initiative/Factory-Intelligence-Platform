@@ -133,6 +133,9 @@ The demo is successful when a manufacturer stakeholder can answer:
   presenter script.
 - Use `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md` for the browser
   checklist.
+- Use `docs/demo/OPERATIONS_WORKBENCH_INFORMATION_ARCHITECTURE.md` for the
+  minimum route/page structure, embedded Evidence Timeline decision, docs-only
+  Demo Runbook/Help decision, and page-state requirements.
 - Use this document to check that each screen has a clear user goal, required
   component, data dependency, safety language, risk boundary, and success
   criterion.
