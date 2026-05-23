@@ -520,6 +520,21 @@ Run the contract tests with:
 .venv/bin/python -m pytest packages/factory-events/tests/test_connection_profile_contracts.py
 ```
 
+The API service exposes local profile management endpoints backed by the same
+contract:
+
+- `POST /connection-profiles`
+- `GET /connection-profiles`
+- `GET /connection-profiles/{profile_id}`
+- `PUT /connection-profiles/{profile_id}`
+- `POST /connection-profiles/{profile_id}/disable`
+- `DELETE /connection-profiles/{profile_id}`
+
+API responses are browser-facing and redact secret/certificate reference names.
+The local JSON store keeps the configured references so backend-only follow-up
+work can test connections without asking the browser to hold secrets or
+certificate locations.
+
 ## Versioning
 
 Use semantic-style schema versions:
