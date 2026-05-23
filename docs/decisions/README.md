@@ -38,3 +38,4 @@ understanding.
 ## Existing Decisions
 
 - [ADR 0001: Simulator-First Modular Platform Architecture](./0001-platform-architecture.md)
+- [ADR 0002: Production Protocol Connector Architecture](./0002-production-protocol-connector-architecture.md)

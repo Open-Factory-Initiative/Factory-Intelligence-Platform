@@ -22,6 +22,56 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-23 - Production protocol connector ADR
+
+### What changed
+
+Added ADR 0002 for the production protocol connector architecture and safety
+boundary. The ADR defines a read-only-by-default approach for OPC-UA, MQTT, and
+BACnet connection management before schema, API, adapter, or Workbench UI work
+starts.
+
+### Why it matters
+
+Production protocol connections may point at real industrial networks, so the
+project needs a clear boundary before implementation. The ADR keeps connector
+work focused on safe source reads, secret redaction, normalized FactoryEvents,
+auditable diagnostics, and explicit non-goals for writeback or production
+validation claims.
+
+### How it works
+
+Connection profiles will be backend-owned, validated before use, and redacted in
+browser-facing responses. Test connection behavior is limited to read-only
+diagnostics, and connector output must flow through ingestion and the shared
+FactoryEvent contracts before downstream services consume it.
+
+### How to run it
+
+Read the ADR at:
+
+```text
+docs/decisions/0002-production-protocol-connector-architecture.md
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_production_connector_adr_docs.py
+```
+
+### Key files
+
+- `docs/decisions/0002-production-protocol-connector-architecture.md`
+- `docs/decisions/README.md`
+- `services/simulator/tests/test_production_connector_adr_docs.py`
+
+### What to learn next
+
+Use the ADR to implement the shared connection profile schema without adding
+protocol adapter behavior, UI forms, or writeback controls before the safety
+boundary is covered by tests.
+
 ## 2026-05-23 - OPC UA demo ingestion worker
 
 ### What changed
