@@ -7,10 +7,45 @@ The API currently exposes:
 - Health and event query endpoints.
 - Read-only domain context endpoints for sites, areas, equipment, process
   signals, batches, quality results, deviations, alerts, and investigations.
+- Local connection profile CRUD endpoints for OPC-UA, MQTT, and BACnet
+  definitions.
 - Process Sentinel detections, evidence, recommendations, and RCA/CAPA draft
   endpoints over local demo state.
 - Governed recommendation review endpoints, including status-filtered
   recommendation lists, decision history, and local audit events.
+
+## Connection Profile API
+
+Connection profiles are stored locally in JSON for the development stack. The
+default store is:
+
+```text
+.local/storage/connection_profiles.json
+```
+
+Override it with:
+
+```bash
+FACTORY_CONNECTION_PROFILES_STORE=.local/storage/connection_profiles.json
+```
+
+Endpoints:
+
+- `POST /connection-profiles` - create a validated profile.
+- `GET /connection-profiles` - list browser-facing profiles.
+- `GET /connection-profiles/{profile_id}` - read one browser-facing profile.
+- `PUT /connection-profiles/{profile_id}` - replace an existing profile.
+- `POST /connection-profiles/{profile_id}/disable` - mark a profile disabled.
+- `DELETE /connection-profiles/{profile_id}` - remove a local profile.
+
+Requests are validated with the shared `ProtocolConnectionProfile` schema from
+`packages/factory-events`. Browser-facing responses redact secret and
+certificate reference names. They preserve whether a reference is configured and
+its purpose, but they do not return the configured reference string.
+
+Creating, updating, disabling, or deleting a profile does not start protocol
+ingestion. Read-only test connection behavior and adapter polling are tracked as
+separate follow-up work.
 
 ## Governed Recommendation Audit Reads
 

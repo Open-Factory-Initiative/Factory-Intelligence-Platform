@@ -130,6 +130,59 @@ make test-contract
 Use this contract to implement the connection profile API and storage layer
 without adding adapter polling, tag browsing, or industrial writeback behavior.
 
+## 2026-05-23 - Connection profile API and storage
+
+### What changed
+
+Added local JSON-backed API endpoints for creating, listing, reading, updating,
+disabling, and deleting protocol connection profiles. The API validates request
+bodies with the shared `ProtocolConnectionProfile` schema and redacts secret and
+certificate reference names before returning browser-facing responses.
+
+### Why it matters
+
+The Workbench and future connector diagnostics need a backend-owned source of
+truth for OPC-UA, MQTT, and BACnet profile definitions. This step adds that
+source of truth without starting protocol ingestion or adding any industrial
+writeback path.
+
+### How it works
+
+`ConnectionProfileStore` persists validated profiles to
+`.local/storage/connection_profiles.json` by default. API responses keep the
+profile shape useful for the browser but replace reference names with
+`configured` and `purpose` metadata. Create/update requests fail validation
+before storage if they do not satisfy the shared schema.
+
+### How to run it
+
+```bash
+make api
+```
+
+Use `FACTORY_CONNECTION_PROFILES_STORE` to point the API at a different local
+JSON profile store when testing.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_connection_profiles_api.py
+make test-integration
+```
+
+### Key files
+
+- `services/api/factory_api/connection_profiles.py`
+- `services/api/factory_api/main.py`
+- `services/api/tests/test_connection_profiles_api.py`
+- `services/api/README.md`
+
+### What to learn next
+
+Use the stored profile contract to build the read-only test-connection API.
+Keep actual protocol polling, subscription workers, and tag browsing separate
+until the test-connection boundary is implemented and tested.
+
 ## 2026-05-23 - OPC UA demo ingestion worker
 
 ### What changed

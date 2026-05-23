@@ -4,13 +4,21 @@ import os
 from pathlib import Path
 from typing import Literal
 
+from factory_events import ProtocolConnectionProfile
 from factory_ingestion.storage import JsonlEventStore
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from process_sentinel.storage import InvalidRecommendationTransitionError, SentinelStateStore
 from pydantic import BaseModel, Field
 
+from factory_api.connection_profiles import (
+    ConnectionProfileIdMismatchError,
+    ConnectionProfileStore,
+    DuplicateConnectionProfileError,
+    serialize_connection_profile_for_browser,
+)
 from factory_api.domain import DomainData, build_demo_domain_data
 
 DEFAULT_CORS_ORIGINS = (
@@ -51,6 +59,7 @@ def create_app(
     *,
     events_store_path: Path | None = None,
     sentinel_state_dir: Path | None = None,
+    connection_profiles_store_path: Path | None = None,
     domain_data: DomainData | None = None,
 ) -> FastAPI:
     resolved_events_store = events_store_path or Path(
@@ -58,6 +67,9 @@ def create_app(
     )
     resolved_state_dir = sentinel_state_dir or Path(
         os.getenv("SENTINEL_STATE_DIR", ".local/storage/sentinel")
+    )
+    resolved_connection_profiles_store = connection_profiles_store_path or Path(
+        os.getenv("FACTORY_CONNECTION_PROFILES_STORE", ".local/storage/connection_profiles.json")
     )
     resolved_domain_data = domain_data or build_demo_domain_data()
 
@@ -71,7 +83,7 @@ def create_app(
         app.add_middleware(
             CORSMiddleware,
             allow_headers=["accept", "content-type"],
-            allow_methods=["GET", "POST", "OPTIONS"],
+            allow_methods=["DELETE", "GET", "OPTIONS", "POST", "PUT"],
             allow_origins=cors_origins,
         )
 
@@ -89,11 +101,34 @@ def create_app(
             content={"error": {"code": exc.code, "message": exc.message}},
         )
 
+    @app.exception_handler(RequestValidationError)
+    def validation_error_handler(_request: object, exc: RequestValidationError) -> JSONResponse:
+        return JSONResponse(
+            status_code=422,
+            content={
+                "error": {
+                    "code": "request_validation_failed",
+                    "message": "Request validation failed.",
+                    "issues": [
+                        {
+                            "loc": list(error["loc"]),
+                            "msg": str(error["msg"]),
+                            "type": str(error["type"]),
+                        }
+                        for error in exc.errors()
+                    ],
+                }
+            },
+        )
+
     def event_store() -> JsonlEventStore:
         return JsonlEventStore(resolved_events_store)
 
     def sentinel_store() -> SentinelStateStore:
         return SentinelStateStore(resolved_state_dir)
+
+    def connection_profile_store() -> ConnectionProfileStore:
+        return ConnectionProfileStore(resolved_connection_profiles_store)
 
     def domain() -> DomainData:
         return resolved_domain_data
@@ -105,6 +140,7 @@ def create_app(
             "simulator_backed": True,
             "events_store": str(resolved_events_store),
             "sentinel_state_dir": str(resolved_state_dir),
+            "connection_profiles_store": str(resolved_connection_profiles_store),
         }
 
     @app.get("/events")
@@ -113,6 +149,63 @@ def create_app(
         if event_type is not None:
             events = [event for event in events if event.event_type == event_type]
         return [event.model_dump(mode="json") for event in events]
+
+    @app.post("/connection-profiles", status_code=201)
+    def create_connection_profile(profile: ProtocolConnectionProfile) -> dict:
+        try:
+            stored_profile = connection_profile_store().create_profile(profile)
+        except DuplicateConnectionProfileError as exc:
+            raise_conflict("connection_profile_exists", str(exc))
+        return serialize_connection_profile_for_browser(stored_profile)
+
+    @app.get("/connection-profiles")
+    def list_connection_profiles() -> list[dict]:
+        return [
+            serialize_connection_profile_for_browser(profile)
+            for profile in connection_profile_store().list_profiles()
+        ]
+
+    @app.get("/connection-profiles/{profile_id}")
+    def get_connection_profile(profile_id: str) -> dict:
+        profile = connection_profile_store().get_profile(profile_id)
+        if profile is None:
+            raise_not_found(
+                "connection_profile_not_found",
+                f"Connection profile not found: {profile_id}",
+            )
+        return serialize_connection_profile_for_browser(profile)
+
+    @app.put("/connection-profiles/{profile_id}")
+    def update_connection_profile(profile_id: str, profile: ProtocolConnectionProfile) -> dict:
+        try:
+            updated_profile = connection_profile_store().replace_profile(profile_id, profile)
+        except ConnectionProfileIdMismatchError as exc:
+            raise_conflict("connection_profile_id_mismatch", str(exc))
+        if updated_profile is None:
+            raise_not_found(
+                "connection_profile_not_found",
+                f"Connection profile not found: {profile_id}",
+            )
+        return serialize_connection_profile_for_browser(updated_profile)
+
+    @app.post("/connection-profiles/{profile_id}/disable")
+    def disable_connection_profile(profile_id: str) -> dict:
+        profile = connection_profile_store().disable_profile(profile_id)
+        if profile is None:
+            raise_not_found(
+                "connection_profile_not_found",
+                f"Connection profile not found: {profile_id}",
+            )
+        return serialize_connection_profile_for_browser(profile)
+
+    @app.delete("/connection-profiles/{profile_id}", status_code=204)
+    def delete_connection_profile(profile_id: str) -> None:
+        deleted = connection_profile_store().delete_profile(profile_id)
+        if not deleted:
+            raise_not_found(
+                "connection_profile_not_found",
+                f"Connection profile not found: {profile_id}",
+            )
 
     @app.get("/events/{event_id}")
     def get_event(event_id: str) -> dict:
