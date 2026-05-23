@@ -14,3 +14,9 @@ backward-compatible name for existing service code.
 The current MVP contract includes typed envelopes for process measurements,
 quality measurements, asset status updates, batch lifecycle events, work order
 lifecycle events, and governed recommendation proposals.
+
+`ProtocolConnectionProfile` defines the shared read-only connection profile
+contract for future OPC-UA, MQTT, and BACnet connector work. It captures common
+profile metadata, acquisition settings, health state, mapping reference,
+protocol-specific config blocks, and secret/certificate references without raw
+credential values.
