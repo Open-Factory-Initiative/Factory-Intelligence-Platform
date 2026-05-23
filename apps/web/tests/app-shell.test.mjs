@@ -24,10 +24,25 @@ test("navigation includes the required demo routes", () => {
 
   assert.match(layout, /Skip to main content/);
   assert.match(layout, /id="main-content"/);
+  assert.match(layout, /operator-shell/);
+  assert.match(layout, /operator-sidebar/);
+  assert.match(layout, /Workbench navigation/);
+  assert.match(layout, /Operator Console/);
+  assert.match(layout, /Sentinel workflows/);
   assert.match(layout, /Overview/);
   assert.match(layout, /Detections/);
   assert.match(layout, /Recommendations/);
   assert.match(layout, /RCA\/CAPA Draft/);
+  assert.match(layout, /Protocol operations/);
+  assert.match(layout, /Connections/);
+  assert.match(layout, /Protocol Diagnostics/);
+  assert.match(layout, /Tag\/Source Browser/);
+  assert.match(layout, /aria-disabled="true"/);
+  assert.match(layout, /Workbench status strip/);
+  assert.match(layout, /Simulator-backed demo/);
+  assert.match(layout, /Read-only diagnostics/);
+  assert.match(layout, /Writeback/);
+  assert.match(layout, /Disabled/);
   assert.match(layout, /DemoDataBadge/);
 });
 
@@ -234,6 +249,8 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(layout, /className="skip-link"/);
   assert.match(layout, /<main className="page-shell" id="main-content"/);
   assert.match(layout, /nav aria-label="Primary navigation"/);
+  assert.match(layout, /aside className="operator-sidebar"/);
+  assert.match(layout, /header className="status-strip"/);
   assert.match(demoState, /status-badge-label/);
   assert.match(detail, /aria-label="Evidence timeline ordered oldest to newest"/);
   assert.match(detail, /<ol/);
@@ -245,6 +262,8 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(panel, /id="decision-submit-status"/);
   assert.match(panel, /Decision actions are disabled until reviewer and reason are entered/);
   assert.match(styles, /\.skip-link/);
+  assert.match(styles, /\.operator-sidebar/);
+  assert.match(styles, /\.status-strip/);
   assert.match(styles, /:focus-visible/);
   assert.match(styles, /\.sr-only/);
   assert.match(styles, /outline: 3px solid #cfe7db/);

@@ -14,6 +14,15 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Overview" })).toBeVisible();
+  await expect(page.getByText("Connections", { exact: true })).toBeVisible();
+  await expect(page.getByText("Protocol Diagnostics", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tag/Source Browser", { exact: true })).toBeVisible();
+  await expect(page.getByRole("banner", { name: "Workbench status strip" })).toBeVisible();
+  await expect(page.getByText("Read-only diagnostics")).toBeVisible();
+  await expect(page.getByText("Writeback")).toBeVisible();
+  await expect(page.getByText("Disabled", { exact: true })).toBeVisible();
   await expect(page.getByText("Simulator-backed demo data").first()).toBeVisible();
   await expect(page.getByText("Synthetic local scenario; not real plant data.").first()).toBeVisible();
   await expect(page.getByRole("region", { name: "Local API connection state" })).toBeVisible();

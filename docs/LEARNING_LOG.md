@@ -237,6 +237,61 @@ make test-integration
 Use this diagnostic response shape when building protocol diagnostics UI. Keep
 live adapter implementations and tag/source browsing in their own scoped issues.
 
+## 2026-05-23 - Operator-console Workbench shell
+
+### What changed
+
+Reshaped the Workbench shell into a denser operator-console layout with a
+persistent sidebar, grouped Sentinel navigation, planned protocol-operation
+slots, and a persistent status strip for demo mode, API target, read-only
+diagnostics, and disabled writeback.
+
+### Why it matters
+
+The manufacturer demo direction needs the Workbench to feel closer to the
+Demo-Factory operator console while keeping the existing Process Sentinel flow
+available. The visible protocol slots establish the future Connections,
+Protocol Diagnostics, and Tag/Source Browser surfaces without implementing
+their pages or controls in this issue.
+
+### How it works
+
+`app/layout.tsx` owns the shared shell. Existing Sentinel routes still render in
+`#main-content`; the sidebar wraps existing links and non-clickable planned
+protocol slots. The status strip is static shell context, so it does not start
+protocol clients or expose writeback actions.
+
+### How to run it
+
+```bash
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+### Key files
+
+- `apps/web/app/layout.tsx`
+- `apps/web/app/globals.css`
+- `apps/web/tests/app-shell.test.mjs`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+
+### What to learn next
+
+Use the sidebar slots as anchors for the dedicated Connections, Protocol
+Diagnostics, and Tag/Source Browser issues. Keep production writeback controls
+out of the Workbench unless a future governed-action issue explicitly designs
+and tests them.
+
 ## 2026-05-23 - OPC UA demo ingestion worker
 
 ### What changed
