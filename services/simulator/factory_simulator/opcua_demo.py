@@ -6,7 +6,12 @@ from typing import Literal
 NAMESPACE_URI = "urn:open-factory-initiative:factory-intelligence-platform:demo"
 DEFAULT_ENDPOINT_PATH = "/ofi/demo"
 DEFAULT_SCENARIO = "fill_weight_drift_demo"
+DRIFT_SCENARIO = "fill_weight_drift_demo_gradual_drift"
 DEFAULT_DRIFT_ACTIVE = False
+DRIFT_UPDATE_SECONDS = 1.0
+DRIFT_FILL_WEIGHT_STEP = 0.45
+DRIFT_NOZZLE_PRESSURE_STEP = 0.015
+DRIFT_FINAL_FILL_WEIGHT_OFFSET = 0.08
 
 DEMO_SITE_ID = "greenville_demo_site"
 DEMO_AREA_ID = "packaging_area"

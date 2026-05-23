@@ -22,6 +22,54 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-22 - OPC UA demo drift controls
+
+### What changed
+
+Added deterministic drift mode to the OPC UA demo simulator. The server now
+starts in normal mode, exposes a demo-only `StartDrift` method, handles repeated
+start calls safely, and exposes a `ResetDemo` method that returns values and
+state tags to normal mode.
+
+### Why it matters
+
+The manufacturer demo can show the moment drift begins instead of starting with
+an already-drifting signal. This keeps the OPC UA source simulator interactive
+without introducing production writeback or arbitrary tag commands.
+
+### How it works
+
+The `StartDrift` method sets `drift_active=true`, changes `scenario` to
+`fill_weight_drift_demo_gradual_drift`, and advances deterministic fill-weight,
+nozzle-pressure, and final-fill-weight values once per second. `ResetDemo`
+restores normal-mode values and state.
+
+### How to run it
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_opcua_demo_server.py
+```
+
+### Key files
+
+- `services/simulator/factory_simulator/opcua_demo.py`
+- `services/simulator/factory_simulator/opcua_server.py`
+- `services/simulator/tests/test_opcua_demo_server.py`
+- `services/simulator/README.md`
+- `docs/demo/OPC_UA_DEMO_NAMESPACE.md`
+
+### What to learn next
+
+Use the explicit demo methods from a future UI or smoke-test control path, while
+keeping production command modeling, security, and writeback out of this demo
+slice.
+
 ## 2026-05-22 - Dockerized OPC UA demo simulator
 
 ### What changed

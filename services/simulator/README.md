@@ -217,6 +217,19 @@ Required demo state tags:
 | `scenario` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.Scenario` | `fill_weight_drift_demo` |
 | `drift_active` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.DriftActive` | `false` |
 
+Demo control methods:
+
+| Method | Node ID | Behavior |
+| --- | --- | --- |
+| `StartDrift` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.StartDrift` | Switches to `fill_weight_drift_demo_gradual_drift`, sets `drift_active=true`, and begins deterministic fill-weight drift. Repeated calls are safe and return `already_active`. |
+| `ResetDemo` | `ns=2;s=OFI.Demo.Greenville.Packaging.Line2.State.ResetDemo` | Returns the simulator to normal-mode values, sets `scenario=fill_weight_drift_demo`, and sets `drift_active=false`. |
+
+Drift timing is compressed for an 8-10 minute demo. After `StartDrift`, the
+server updates once per second. Fill weight increases by `0.45 g` per update,
+filler nozzle pressure increases by `0.015 bar` per update, and final fill
+weight follows the drifting fill-weight value. Normal-mode values do not drift
+until `StartDrift` is called.
+
 Startup logs include the endpoint, namespace URI, scenario name, drift flag, and
 a warning that the service is simulator-backed demo infrastructure.
 
