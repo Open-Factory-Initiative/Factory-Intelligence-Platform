@@ -528,12 +528,20 @@ contract:
 - `GET /connection-profiles/{profile_id}`
 - `PUT /connection-profiles/{profile_id}`
 - `POST /connection-profiles/{profile_id}/disable`
+- `POST /connection-profiles/{profile_id}/test`
 - `DELETE /connection-profiles/{profile_id}`
 
 API responses are browser-facing and redact secret/certificate reference names.
 The local JSON store keeps the configured references so backend-only follow-up
 work can test connections without asking the browser to hold secrets or
 certificate locations.
+
+The test endpoint returns a structured diagnostic result with `connection_id`,
+`protocol`, `status`, `checked_at`, `duration_ms`, `message`, and
+protocol-specific `diagnostics`. Current tests use fake protocol clients for
+deterministic read-only behavior. Results must not include raw credentials,
+tokens, private keys, certificates, or configured secret/certificate reference
+names.
 
 ## Versioning
 

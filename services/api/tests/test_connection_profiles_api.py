@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+import pytest
 from factory_api.main import create_app
 from fastapi.testclient import TestClient
 
@@ -176,3 +177,121 @@ def test_connection_profile_create_does_not_start_ingestion(tmp_path: Path) -> N
 
     assert response.status_code == 201
     assert not events_store_path.exists()
+
+
+@pytest.mark.parametrize(
+    ("fixture_name", "expected_protocol", "expected_diagnostic_key"),
+    [
+        ("opcua_connection_profile.json", "opcua", "node_count"),
+        ("mqtt_connection_profile.json", "mqtt", "topic_filter_count"),
+        ("bacnet_connection_profile.json", "bacnet", "object_count"),
+    ],
+)
+def test_connection_profile_test_endpoint_returns_read_only_success_for_each_protocol(
+    tmp_path: Path,
+    fixture_name: str,
+    expected_protocol: str,
+    expected_diagnostic_key: str,
+) -> None:
+    client = client_for(tmp_path)
+    profile = load_profile(fixture_name)
+    profile["enabled"] = True
+    client.post("/connection-profiles", json=profile)
+
+    response = client.post(f"/connection-profiles/{profile['id']}/test")
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["connection_id"] == profile["id"]
+    assert result["protocol"] == expected_protocol
+    assert result["status"] == "healthy"
+    assert result["duration_ms"] >= 0
+    assert result["checked_at"]
+    assert result["message"] == "Read-only connection test completed."
+    assert result["diagnostics"]["attempted"] is True
+    assert result["diagnostics"]["read_only"] is True
+    assert expected_diagnostic_key in result["diagnostics"]
+    assert "write" not in json.dumps(result["diagnostics"]).lower()
+    assert "local/" not in json.dumps(result)
+    assert not (tmp_path / "events.jsonl").exists()
+
+
+def test_connection_profile_test_endpoint_reports_unreachable_target_with_redacted_error(
+    tmp_path: Path,
+) -> None:
+    client = client_for(tmp_path)
+    profile = load_profile("opcua_connection_profile.json")
+    profile["endpoint"] = "opc.tcp://operator:secret-password@unreachable.local:4840/ofi?token=abc"
+    client.post("/connection-profiles", json=profile)
+
+    response = client.post(f"/connection-profiles/{profile['id']}/test")
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["status"] == "failed"
+    assert result["protocol"] == "opcua"
+    assert result["diagnostics"]["attempted"] is True
+    assert result["diagnostics"]["read_only"] is True
+    assert result["diagnostics"]["error_type"] == "ConnectionError"
+    assert "unreachable" in result["message"]
+    serialized = json.dumps(result)
+    assert "secret-password" not in serialized
+    assert "token=abc" not in serialized
+    assert "<redacted>" in serialized
+
+
+def test_connection_profile_test_endpoint_reports_invalid_stored_profile(
+    tmp_path: Path,
+) -> None:
+    client = client_for(tmp_path)
+    store_path = tmp_path / "connection_profiles.json"
+    invalid_profile = load_profile("opcua_connection_profile.json")
+    invalid_profile["protocol"] = "mqtt"
+    store_path.write_text(json.dumps([invalid_profile]), encoding="utf-8")
+
+    response = client.post(f"/connection-profiles/{invalid_profile['id']}/test")
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["connection_id"] == invalid_profile["id"]
+    assert result["protocol"] == "mqtt"
+    assert result["status"] == "invalid"
+    assert result["message"] == "Connection profile failed shared schema validation."
+    assert result["diagnostics"]["validation_errors"]
+
+
+def test_connection_profile_test_endpoint_skips_disabled_profile(tmp_path: Path) -> None:
+    client = client_for(tmp_path)
+    profile = load_profile("bacnet_connection_profile.json")
+    profile["enabled"] = False
+    profile["health_state"] = "disabled"
+    client.post("/connection-profiles", json=profile)
+
+    response = client.post(f"/connection-profiles/{profile['id']}/test")
+
+    assert response.status_code == 200
+    result = response.json()
+    assert result["status"] == "disabled"
+    assert result["protocol"] == "bacnet"
+    assert result["message"] == "Connection profile is disabled; no protocol test was attempted."
+    assert result["diagnostics"] == {
+        "read_only": True,
+        "attempted": False,
+        "reason": "disabled_profile",
+    }
+
+
+def test_connection_profile_test_endpoint_returns_not_found_for_missing_profile(
+    tmp_path: Path,
+) -> None:
+    client = client_for(tmp_path)
+
+    response = client.post("/connection-profiles/missing-profile/test")
+
+    assert response.status_code == 404
+    assert response.json() == {
+        "error": {
+            "code": "connection_profile_not_found",
+            "message": "Connection profile not found: missing-profile",
+        }
+    }

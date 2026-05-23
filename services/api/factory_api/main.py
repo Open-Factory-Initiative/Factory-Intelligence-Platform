@@ -19,6 +19,7 @@ from factory_api.connection_profiles import (
     DuplicateConnectionProfileError,
     serialize_connection_profile_for_browser,
 )
+from factory_api.connection_tests import test_connection_profile_data
 from factory_api.domain import DomainData, build_demo_domain_data
 
 DEFAULT_CORS_ORIGINS = (
@@ -206,6 +207,16 @@ def create_app(
                 "connection_profile_not_found",
                 f"Connection profile not found: {profile_id}",
             )
+
+    @app.post("/connection-profiles/{profile_id}/test")
+    def test_connection_profile(profile_id: str) -> dict:
+        profile_data = connection_profile_store().get_profile_data(profile_id)
+        if profile_data is None:
+            raise_not_found(
+                "connection_profile_not_found",
+                f"Connection profile not found: {profile_id}",
+            )
+        return test_connection_profile_data(profile_data).model_dump(mode="json")
 
     @app.get("/events/{event_id}")
     def get_event(event_id: str) -> dict:

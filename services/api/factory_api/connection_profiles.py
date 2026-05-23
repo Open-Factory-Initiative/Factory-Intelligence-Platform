@@ -23,15 +23,28 @@ class ConnectionProfileStore:
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
     def list_profiles(self) -> list[ProtocolConnectionProfile]:
-        if not self.path.exists():
-            return []
         return [
             validate_connection_profile(item)
-            for item in json.loads(self.path.read_text(encoding="utf-8"))
+            for item in self.list_profile_data()
         ]
+
+    def list_profile_data(self) -> list[dict[str, Any]]:
+        if not self.path.exists():
+            return []
+        return json.loads(self.path.read_text(encoding="utf-8"))
 
     def get_profile(self, profile_id: str) -> ProtocolConnectionProfile | None:
         return next((profile for profile in self.list_profiles() if profile.id == profile_id), None)
+
+    def get_profile_data(self, profile_id: str) -> dict[str, Any] | None:
+        return next(
+            (
+                profile
+                for profile in self.list_profile_data()
+                if isinstance(profile, dict) and profile.get("id") == profile_id
+            ),
+            None,
+        )
 
     def create_profile(self, profile: ProtocolConnectionProfile) -> ProtocolConnectionProfile:
         stored_profiles = self.list_profiles()
