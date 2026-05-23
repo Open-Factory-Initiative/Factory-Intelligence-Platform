@@ -22,6 +22,52 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-23 - OPC UA demo ingestion worker
+
+### What changed
+
+Added a demo-only OPC UA ingestion worker that polls the local OPC UA simulator
+and writes normalized FactoryEvents to a JSONL event store.
+
+### Why it matters
+
+The demo OPC UA server can now feed the existing ingestion and Process Sentinel
+path without adding a production OPC UA connector or browse-all-tags framework.
+
+### How it works
+
+The worker reads the configured demo namespace tags, builds work-order, batch,
+process measurement, and quality measurement events, validates them through the
+shared FactoryEvent models, and stores them with the existing `JsonlEventStore`.
+The default six one-second polls are sized for local demo use without flooding
+storage.
+
+### How to run it
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator
+make opcua-demo-ingest
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_opcua_demo_worker.py
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/opcua_demo_worker.py`
+- `services/ingestion/tests/test_opcua_demo_worker.py`
+- `services/ingestion/README.md`
+- `Makefile`
+
+### What to learn next
+
+Use the worker output as the source for a future demo smoke test that runs the
+OPC UA simulator, polls values, and then runs Process Sentinel over the accepted
+event store.
+
 ## 2026-05-22 - OPC UA demo drift controls
 
 ### What changed

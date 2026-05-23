@@ -18,10 +18,14 @@ DEMO_OUTPUT ?= $(DEMO_EVENTS_DIR)/$(DEMO_SCENARIO).jsonl
 DEMO_EVENTS_STORE ?= $(DEMO_STORAGE_DIR)/$(DEMO_SCENARIO)_events.jsonl
 DEMO_DEAD_LETTER ?= $(DEMO_STORAGE_DIR)/$(DEMO_SCENARIO)_dead_letter.jsonl
 DEMO_SENTINEL_STATE_DIR ?= $(DEMO_STORAGE_DIR)/$(DEMO_SCENARIO)_sentinel
+OPCUA_ENDPOINT ?= opc.tcp://localhost:4840/ofi/demo
+OPCUA_POLL_COUNT ?= 6
+OPCUA_POLL_INTERVAL ?= 1
+OPCUA_EVENTS_STORE ?= .local/storage/opcua_demo_events.jsonl
 PYTHONPATH := packages/factory-events:services/simulator:services/ingestion:services/process-sentinel:services/api
 export PYTHONPATH
 
-.PHONY: help setup dev dev-db simulate ingest sentinel-run demo demo-reset demo-data demo-ingest demo-sentinel-run demo-api-smoke api api-reload test test-unit test-integration test-contract test-e2e lint typecheck docs
+.PHONY: help setup dev dev-db simulate ingest opcua-demo-ingest sentinel-run demo demo-reset demo-data demo-ingest demo-sentinel-run demo-api-smoke api api-reload test test-unit test-integration test-contract test-e2e lint typecheck docs
 
 help:
 	@echo "Factory Intelligence Platform"
@@ -31,6 +35,7 @@ help:
 	@echo "  make dev-db             Start local PostgreSQL with Docker Compose"
 	@echo "  make simulate           Generate simulator JSONL events"
 	@echo "  make ingest             Validate and ingest simulator events"
+	@echo "  make opcua-demo-ingest  Poll the local demo OPC UA server into FactoryEvents"
 	@echo "  make sentinel-run       Run Process Sentinel over ingested events"
 	@echo "  make demo               Prepare and verify deterministic demo state"
 	@echo "  make demo-reset         Clear generated local demo files"
@@ -70,6 +75,9 @@ simulate:
 
 ingest:
 	$(PYTHON) -m factory_ingestion.cli --input $(INPUT) --events-store $(EVENTS_STORE)
+
+opcua-demo-ingest:
+	$(PYTHON) -m factory_ingestion.opcua_demo_worker --endpoint $(OPCUA_ENDPOINT) --events-store $(OPCUA_EVENTS_STORE) --poll-count $(OPCUA_POLL_COUNT) --poll-interval $(OPCUA_POLL_INTERVAL)
 
 sentinel-run:
 	$(PYTHON) -m process_sentinel.cli --events-store $(EVENTS_STORE) --state-dir $(SENTINEL_STATE_DIR)

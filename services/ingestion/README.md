@@ -110,6 +110,83 @@ The equivalent direct command is:
   --dead-letter .local/storage/dead_letter.jsonl
 ```
 
+## OPC UA Demo Ingestion Worker
+
+The demo OPC UA ingestion worker polls the local simulator-backed OPC UA server
+and writes normalized FactoryEvents to the same JSONL event store used by the
+existing ingestion and Process Sentinel path. This is demo infrastructure, not a
+production OPC UA connector, browse-all-tags implementation, certificate model,
+or high-availability worker.
+
+Start the demo OPC UA server in one terminal:
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator
+```
+
+Poll the demo tags into FactoryEvents from another terminal:
+
+```bash
+make opcua-demo-ingest
+```
+
+Default worker settings:
+
+| Setting | Default |
+| --- | --- |
+| Endpoint | `opc.tcp://localhost:4840/ofi/demo` |
+| Poll count | `6` |
+| Poll interval | `1` second |
+| Output path | `.local/storage/opcua_demo_events.jsonl` |
+
+The default six one-second polls are compressed for the 8-10 minute demo. They
+produce enough process and quality events to inspect locally without flooding
+the JSONL store.
+
+Useful command variants:
+
+```bash
+make opcua-demo-ingest \
+  OPCUA_ENDPOINT=opc.tcp://localhost:4840/ofi/demo \
+  OPCUA_POLL_COUNT=10 \
+  OPCUA_POLL_INTERVAL=1 \
+  OPCUA_EVENTS_STORE=.local/storage/opcua_demo_events.jsonl
+```
+
+The equivalent direct command is:
+
+```bash
+.venv/bin/python -m factory_ingestion.opcua_demo_worker \
+  --endpoint opc.tcp://localhost:4840/ofi/demo \
+  --poll-count 6 \
+  --poll-interval 1 \
+  --events-store .local/storage/opcua_demo_events.jsonl
+```
+
+The worker reads the configured demo namespace tags for Greenville Demo Site,
+Line 2, Filler F-201, and Checkweigher CW-201. It writes:
+
+- One work-order started event and one batch started event on the first poll so
+  product context is present in the accepted store.
+- Process measurement events for `filler_f_201.fill_weight`,
+  `filler_f_201.filler_nozzle_pressure`, and `line_2.line_speed`.
+- A quality measurement event for `Final Fill Weight`.
+
+Expected summary:
+
+```text
+opc ua demo ingestion summary
+endpoint: opc.tcp://localhost:4840/ofi/demo
+poll_count: 6
+poll_interval_seconds: 1
+emitted_events: 26
+accepted_output: .local/storage/opcua_demo_events.jsonl
+demo_boundary: simulator-backed demo OPC UA source; not a production connector
+```
+
+If the OPC UA server is unavailable, the worker exits with a readable error
+that includes the endpoint and the Docker Compose startup command.
+
 ## Accepted Event Storage
 
 Accepted events are written to the local JSONL event store:
