@@ -1,0 +1,39 @@
+{
+  "id": "conn_opcua_filler_1",
+  "name": "Filler 1 OPC-UA",
+  "protocol": "opcua",
+  "enabled": true,
+  "description": "Read-only OPC-UA profile for filler process measurements.",
+  "endpoint": "opc.tcp://127.0.0.1:4840/ofi/demo",
+  "acquisition": {
+    "mode": "poll",
+    "poll_interval_seconds": 5
+  },
+  "mapping_reference": "mappings/filler_1/opcua/process-signals-v1",
+  "health_state": "unknown",
+  "created_at": "2026-05-23T12:00:00Z",
+  "updated_at": "2026-05-23T12:00:00Z",
+  "opcua": {
+    "node_ids": [
+      "ns=2;s=Packaging.Line1.Filler1.FillWeight",
+      "ns=2;s=Packaging.Line1.Filler1.Temperature"
+    ],
+    "namespace_uris": [
+      "urn:ofi:demo:packaging"
+    ],
+    "security_mode": "sign_and_encrypt",
+    "security_policy": "Basic256Sha256",
+    "auth_secret_ref": {
+      "ref": "local/opcua/filler-1/user",
+      "purpose": "username_password"
+    },
+    "client_certificate_ref": {
+      "ref": "local/opcua/filler-1/client-cert",
+      "purpose": "client_certificate"
+    },
+    "trusted_server_certificate_ref": {
+      "ref": "local/opcua/filler-1/server-cert",
+      "purpose": "trusted_server_certificate"
+    }
+  }
+}

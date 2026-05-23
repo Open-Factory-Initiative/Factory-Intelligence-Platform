@@ -72,6 +72,64 @@ Use the ADR to implement the shared connection profile schema without adding
 protocol adapter behavior, UI forms, or writeback controls before the safety
 boundary is covered by tests.
 
+## 2026-05-23 - Protocol connection profile schema
+
+### What changed
+
+Added the shared `ProtocolConnectionProfile` contract for OPC-UA, MQTT, and
+BACnet connection definitions. The change includes protocol-specific config
+blocks, acquisition settings, secret/certificate references, protocol fixtures,
+and contract tests for valid profiles, invalid protocol combinations, and
+redacted serialization.
+
+### Why it matters
+
+Connection management needs a stable contract before API storage, test
+connection routes, adapters, or Workbench forms are built. This keeps later work
+small and makes the safety boundary testable without opening real industrial
+connections.
+
+### How it works
+
+A profile carries common metadata such as `id`, `name`, `protocol`, `enabled`,
+`endpoint`, `mapping_reference`, `health_state`, and UTC timestamps. Exactly one
+protocol block must match the selected protocol. Secret and certificate fields
+store references only, and strict validation rejects raw credential-shaped
+payloads.
+
+### How to run it
+
+Use the schema from the shared package:
+
+```python
+from factory_events import validate_connection_profile
+```
+
+Fixtures live under:
+
+```text
+packages/test-fixtures/valid-connection-profiles/
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest packages/factory-events/tests/test_connection_profile_contracts.py
+make test-contract
+```
+
+### Key files
+
+- `packages/factory-events/factory_events/connection_profiles.py`
+- `packages/factory-events/tests/test_connection_profile_contracts.py`
+- `packages/test-fixtures/valid-connection-profiles/`
+- `docs/DATA_CONTRACTS.md`
+
+### What to learn next
+
+Use this contract to implement the connection profile API and storage layer
+without adding adapter polling, tag browsing, or industrial writeback behavior.
+
 ## 2026-05-23 - OPC UA demo ingestion worker
 
 ### What changed

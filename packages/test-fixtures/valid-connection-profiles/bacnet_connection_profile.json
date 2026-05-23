@@ -1,0 +1,24 @@
+{
+  "id": "conn_bacnet_hvac_line_1",
+  "name": "Line 1 HVAC BACnet",
+  "protocol": "bacnet",
+  "enabled": false,
+  "description": "Read-only BACnet profile for environmental process context.",
+  "endpoint": "192.0.2.20:47808",
+  "acquisition": {
+    "mode": "poll",
+    "poll_interval_seconds": 30
+  },
+  "mapping_reference": "mappings/packaging/bacnet/environment-v1",
+  "health_state": "disabled",
+  "created_at": "2026-05-23T12:00:00Z",
+  "updated_at": "2026-05-23T12:00:00Z",
+  "bacnet": {
+    "device_instance": 12001,
+    "network_number": 10,
+    "object_references": [
+      "analogInput:1.presentValue",
+      "analogInput:2.presentValue"
+    ]
+  }
+}
