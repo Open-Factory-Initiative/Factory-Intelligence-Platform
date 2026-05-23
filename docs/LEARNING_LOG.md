@@ -183,6 +183,60 @@ Use the stored profile contract to build the read-only test-connection API.
 Keep actual protocol polling, subscription workers, and tag browsing separate
 until the test-connection boundary is implemented and tested.
 
+## 2026-05-23 - Read-only connection test API
+
+### What changed
+
+Added `POST /connection-profiles/{profile_id}/test` for read-only connection
+diagnostics over stored OPC-UA, MQTT, and BACnet profiles. The endpoint returns
+status, timing, readable messages, and protocol-specific diagnostic details.
+
+### Why it matters
+
+Operators need to verify a configured source before any adapter or ingestion
+worker is introduced. This step proves the backend contract and response shape
+without opening live protocol sessions, publishing messages, writing tags, or
+starting ingestion.
+
+### How it works
+
+The endpoint reads the stored profile data, validates it with the shared schema,
+skips disabled profiles, and uses deterministic fake protocol clients for
+success and unreachable-target behavior. Results are redacted so credentials,
+tokens, private keys, certificate bodies, and configured reference names are not
+returned to the browser.
+
+### How to run it
+
+```bash
+make api
+```
+
+Create a profile with `POST /connection-profiles`, then call:
+
+```text
+POST /connection-profiles/{profile_id}/test
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_connection_profiles_api.py
+make test-integration
+```
+
+### Key files
+
+- `services/api/factory_api/connection_tests.py`
+- `services/api/factory_api/connection_profiles.py`
+- `services/api/factory_api/main.py`
+- `services/api/tests/test_connection_profiles_api.py`
+
+### What to learn next
+
+Use this diagnostic response shape when building protocol diagnostics UI. Keep
+live adapter implementations and tag/source browsing in their own scoped issues.
+
 ## 2026-05-23 - OPC UA demo ingestion worker
 
 ### What changed

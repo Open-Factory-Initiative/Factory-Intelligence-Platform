@@ -36,6 +36,8 @@ Endpoints:
 - `GET /connection-profiles/{profile_id}` - read one browser-facing profile.
 - `PUT /connection-profiles/{profile_id}` - replace an existing profile.
 - `POST /connection-profiles/{profile_id}/disable` - mark a profile disabled.
+- `POST /connection-profiles/{profile_id}/test` - run a deterministic
+  read-only connection diagnostic.
 - `DELETE /connection-profiles/{profile_id}` - remove a local profile.
 
 Requests are validated with the shared `ProtocolConnectionProfile` schema from
@@ -43,9 +45,20 @@ Requests are validated with the shared `ProtocolConnectionProfile` schema from
 certificate reference names. They preserve whether a reference is configured and
 its purpose, but they do not return the configured reference string.
 
-Creating, updating, disabling, or deleting a profile does not start protocol
-ingestion. Read-only test connection behavior and adapter polling are tracked as
-separate follow-up work.
+Creating, updating, disabling, deleting, or testing a profile does not start
+protocol ingestion.
+
+The test endpoint currently uses fake protocol clients so API behavior is
+deterministic before live adapter work lands. It validates the stored profile,
+skips disabled profiles, simulates unreachable endpoints for readable failure
+results, and returns protocol-specific diagnostics without raw credentials,
+tokens, private keys, certificates, or configured secret/certificate reference
+names. The diagnostic is limited to read-only operations such as connecting,
+reading configured OPC-UA nodes, subscribing to configured MQTT topic filters,
+or reading configured BACnet objects.
+
+Adapter polling, live protocol sessions, tag browsing, and ingestion workers are
+tracked as separate follow-up work.
 
 ## Governed Recommendation Audit Reads
 
