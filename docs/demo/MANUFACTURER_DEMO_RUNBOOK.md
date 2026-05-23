@@ -315,6 +315,9 @@ tags to FactoryEvent process and quality events, see
 For the Dockerized OPC UA demo simulator endpoint, startup command, and tag
 list, see `services/simulator/README.md`.
 
+For the demo OPC UA ingestion worker command, output path, polling interval, and
+demo-only boundary, see `services/ingestion/README.md`.
+
 For the screen-by-screen user goal, component, data dependency, safety language,
 risk, and success-criteria map, see
 `docs/demo/MANUFACTURER_DEMO_USER_JOURNEY.md`.
