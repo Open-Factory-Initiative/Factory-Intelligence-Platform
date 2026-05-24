@@ -89,31 +89,45 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
 
 async function createDisabledConnectionProfile(page: Page) {
   const profileId = `playwright-disabled-opcua-${Date.now()}`;
+  const displayName = `Playwright disabled OPC-UA profile ${profileId}`;
 
   await expect(page.getByRole("heading", { name: "Connections" })).toBeVisible();
-  await expect(page.getByText("OPC-UA controls")).toBeVisible();
+  await expect(page.getByRole("table")).toContainText("Connection display name");
+  await expect(page.getByRole("table")).toContainText("Connection status");
+  await page.getByRole("button", { name: "Add connection profile" }).click();
+  const modal = page.getByRole("dialog", { name: "Profile definition" });
+  await expect(modal).toBeVisible();
+  await expect(modal.getByText("OPC-UA controls")).toBeVisible();
   await expect(page.getByText("MQTT", { exact: true })).toBeVisible();
   await expect(page.getByText("BACnet", { exact: true })).toBeVisible();
   await expect(page.getByText("It does not start ingestion")).toBeVisible();
   await expect(page.getByText("industrial writeback")).toBeVisible();
-  await expect(page.getByLabel("Enabled for read-only diagnostics")).not.toBeChecked();
+  await expect(modal.getByLabel("Enabled for read-only diagnostics")).not.toBeChecked();
 
-  await page.getByLabel("Profile ID").fill(profileId);
-  await page.getByLabel("Display name").fill("Playwright disabled OPC-UA profile");
-  await page.getByLabel("Endpoint").fill("opc.tcp://127.0.0.1:4840/ofi-playwright");
-  await page.getByLabel("Mapping reference").fill("mapping://playwright/opcua");
-  await page.getByLabel("Node IDs").fill("ns=2;s=Line1.FillWeight");
-  await page.getByRole("button", { name: "Create profile" }).click();
+  await modal.getByLabel("Profile ID").fill(profileId);
+  await modal.getByLabel("Display name").fill(displayName);
+  await modal.getByLabel("Endpoint").fill("opc.tcp://127.0.0.1:4840/ofi-playwright");
+  await modal.getByLabel("Mapping reference").fill("mapping://playwright/opcua");
+  await modal.getByLabel("Node IDs").fill("ns=2;s=Line1.FillWeight");
+  await modal.getByRole("button", { name: "Create profile" }).click();
 
-  await expect(page.getByRole("status")).toContainText(`Created OPC-UA profile ${profileId}.`);
-  const profileCard = page.locator(".connection-profile-card").filter({
-    hasText: "Playwright disabled OPC-UA profile",
+  await expect(modal.getByRole("status")).toContainText(`Created OPC-UA profile ${profileId}.`);
+  await modal.getByRole("button", { name: "Close profile definition" }).click();
+  const profileRow = page.locator("tr").filter({
+    hasText: displayName,
   });
-  await expect(profileCard).toContainText("Disabled");
-  await expect(profileCard).toContainText("No secret reference");
-  await profileCard.getByRole("button", { name: "Test connection" }).click();
-  await expect(profileCard).toContainText("Last test result: disabled");
-  await expect(profileCard).toContainText("no protocol test was attempted");
+  await expect(profileRow).toContainText("disabled");
+  await profileRow
+    .getByRole("button", { name: displayName })
+    .click();
+  const prefilledModal = page.getByRole("dialog", {
+    name: `Profile definition: ${displayName}`,
+  });
+  await expect(prefilledModal.getByLabel("Profile ID")).toHaveValue(profileId);
+  await expect(prefilledModal.getByLabel("Display name")).toHaveValue(displayName);
+  await prefilledModal.getByRole("button", { name: "Close profile definition" }).click();
+  await profileRow.getByRole("button", { name: "Test" }).click();
+  await expect(profileRow).toContainText("disabled");
 }
 
 async function recordDecision(

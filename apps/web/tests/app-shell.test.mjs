@@ -58,29 +58,38 @@ test("connections page supports read-only protocol profile setup", () => {
   );
   const styles = readFileSync(join(root, "app/globals.css"), "utf8");
 
-  assert.match(page, /Connections/);
-  assert.match(page, /read-only tests/);
   assert.match(page, /does not start ingestion/);
   assert.match(page, /industrial writeback/);
   assert.match(page, /listConnectionProfiles/);
   assert.match(page, /ConnectionsWorkspace/);
+  assert.match(workspace, /Connections/);
+  assert.match(workspace, /read-only tests/);
+  assert.match(workspace, /Add connection profile/);
+  assert.match(workspace, /Profile definition/);
+  assert.match(workspace, /role="dialog"/);
+  assert.match(workspace, /Configured connections/);
+  assert.match(workspace, /Connection display name/);
+  assert.match(workspace, /Connection status/);
+  assert.match(workspace, /connection-name-button/);
+  assert.match(workspace, /profileToFormState/);
   assert.match(workspace, /OPC-UA controls/);
   assert.match(workspace, /MQTT controls/);
   assert.match(workspace, /BACnet controls/);
   assert.match(workspace, /Secret reference ID/);
   assert.match(workspace, /raw passwords, tokens, private keys, or certificate/);
   assert.match(workspace, /createConnectionProfile/);
+  assert.match(workspace, /updateConnectionProfile/);
   assert.match(workspace, /testConnectionProfile/);
   assert.match(workspace, /Validation errors/);
   assert.match(workspace, /Last test result/);
   assert.match(workspace, /Enabled for read-only diagnostics/);
-  assert.match(workspace, /Disabled/);
   assert.match(workspace, /does not start ingestion/);
   assert.match(workspace, /does not\s+write to PLC/);
   assert.doesNotMatch(workspace, /Start ingestion/);
   assert.doesNotMatch(workspace, /writeback controls/);
   assert.match(styles, /connections-workspace/);
-  assert.match(styles, /connection-profile-card/);
+  assert.match(styles, /connection-table/);
+  assert.match(styles, /modal-backdrop/);
 });
 
 test("operator shell uses the Demo Factory console palette", () => {

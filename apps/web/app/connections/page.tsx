@@ -15,13 +15,6 @@ export default async function ConnectionsPage() {
   return (
     <section className="content-panel connections-page">
       <DemoDataBadge label="Read-only connection management" />
-      <div>
-        <h1>Connections</h1>
-        <p className="lead">
-          Define OPC-UA, MQTT, and BACnet connection profiles, then run
-          read-only tests before any ingestion work is considered.
-        </p>
-      </div>
       <div className="decision-note">
         Test connection only checks profile reachability and validation through
         the local API. It does not start ingestion, write tags, publish commands,

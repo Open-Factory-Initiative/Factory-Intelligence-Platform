@@ -235,6 +235,14 @@ export const workbenchApi = {
       body: JSON.stringify(profile),
       method: "POST",
     }),
+  updateConnectionProfile: (profile: ProtocolConnectionProfile) =>
+    requestJson<ProtocolConnectionProfile>(
+      `/connection-profiles/${encodeURIComponent(profile.id)}`,
+      {
+        body: JSON.stringify(profile),
+        method: "PUT",
+      },
+    ),
   testConnectionProfile: (connectionId: string) =>
     requestJson<ConnectionTestResult>(
       `/connection-profiles/${encodeURIComponent(connectionId)}/test`,

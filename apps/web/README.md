@@ -51,6 +51,7 @@ The API client currently covers:
 - `GET /health`
 - `GET /connection-profiles`
 - `POST /connection-profiles`
+- `PUT /connection-profiles/{profile_id}`
 - `POST /connection-profiles/{profile_id}/test`
 - `GET /sites`
 - `GET /areas`
@@ -88,10 +89,12 @@ writeback controls.
 
 - `/` - Factory overview dashboard with site, line, asset, work order, product,
   active detection count, pending recommendation count, and primary detection CTA
-- `/connections` - Read-only OPC-UA, MQTT, and BACnet connection profile setup
-  with protocol-specific controls, reference-only credential fields, disabled
-  profile support, local validation feedback, current health state, and
-  test-connection diagnostics that do not start ingestion or industrial writeback
+- `/connections` - Read-only OPC-UA, MQTT, and BACnet connections table with a
+  top-right add button, modal profile definition form, display-name click to
+  reopen the modal with prefilled values, reference-only credential fields,
+  disabled profile support, local validation feedback, current health state,
+  and test-connection diagnostics that do not start ingestion or industrial
+  writeback
 - `/detections` - Process Sentinel detection list with summary, severity,
   confidence, status, time window, work order, related assets, and detail links
 - `/detections/{detection_id}` - Read-only Process Sentinel detection detail
