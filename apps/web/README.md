@@ -1,8 +1,9 @@
 # Operations Workbench
 
 Next.js operator-console shell for the simulator-backed Process Sentinel demo.
-The Workbench reads from the local FastAPI backend through a small typed API
-client in `lib/api-client.ts`.
+The shell uses a Demo Factory-style steel, dark-nav, and teal-accent palette,
+and the Workbench reads from the local FastAPI backend through a small typed
+API client in `lib/api-client.ts`.
 
 ## Local Startup
 
@@ -76,10 +77,11 @@ is running on a non-default port.
 
 ## Routes
 
-The shell uses a persistent sidebar and status strip. Existing Sentinel demo
-routes remain available, and the sidebar includes planned navigation slots for
-Connections, Protocol Diagnostics, and Tag/Source Browser. Those planned slots
-do not add production writeback controls.
+The shell uses a persistent sidebar with an embedded status strip instead of a
+horizontal top bar. Existing Sentinel demo routes remain available, and the
+sidebar includes planned navigation slots for Connections, Protocol Diagnostics,
+and Tag/Source Browser. Those planned slots do not add production writeback
+controls.
 
 - `/` - Factory overview dashboard with site, line, asset, work order, product,
   active detection count, pending recommendation count, and primary detection CTA

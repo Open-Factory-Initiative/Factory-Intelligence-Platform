@@ -243,8 +243,11 @@ live adapter implementations and tag/source browsing in their own scoped issues.
 
 Reshaped the Workbench shell into a denser operator-console layout with a
 persistent sidebar, grouped Sentinel navigation, planned protocol-operation
-slots, and a persistent status strip for demo mode, API target, read-only
-diagnostics, and disabled writeback.
+slots, and a sidebar-embedded status strip for demo mode, API target, read-only
+diagnostics, and disabled writeback. The shell no longer uses a horizontal top
+bar. The shell palette now mirrors Demo Factory more closely: pale steel
+workspace background, dark industrial navigation, white panels, teal
+operational accents, amber warning states, and red danger states.
 
 ### Why it matters
 
@@ -252,14 +255,18 @@ The manufacturer demo direction needs the Workbench to feel closer to the
 Demo-Factory operator console while keeping the existing Process Sentinel flow
 available. The visible protocol slots establish the future Connections,
 Protocol Diagnostics, and Tag/Source Browser surfaces without implementing
-their pages or controls in this issue.
+their pages or controls in this issue. Matching the sibling demo palette helps
+the two apps feel like related parts of the same Open Factory Initiative demo
+system without changing backend behavior.
 
 ### How it works
 
 `app/layout.tsx` owns the shared shell. Existing Sentinel routes still render in
-`#main-content`; the sidebar wraps existing links and non-clickable planned
-protocol slots. The status strip is static shell context, so it does not start
-protocol clients or expose writeback actions.
+`#main-content`; the sidebar wraps existing links, non-clickable planned
+protocol slots, and the compact status strip. The status strip is static shell
+context, so it does not start protocol clients or expose writeback actions.
+Shared CSS variables in `app/globals.css` carry the Demo Factory-inspired
+palette through the shell, badges, panels, forms, and timeline states.
 
 ### How to run it
 

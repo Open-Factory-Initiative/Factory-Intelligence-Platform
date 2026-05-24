@@ -73,9 +73,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 </section>
               ))}
             </nav>
-          </aside>
-          <div className="operator-workspace">
-            <header className="status-strip" aria-label="Workbench status strip">
+            <section className="status-strip" aria-label="Workbench status strip">
               <div>
                 <span className="status-label">Mode</span>
                 <strong>Simulator-backed demo</strong>
@@ -92,7 +90,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <span className="status-label">Writeback</span>
                 <strong>Disabled</strong>
               </div>
-            </header>
+            </section>
+          </aside>
+          <div className="operator-workspace">
             <main className="page-shell" id="main-content" tabIndex={-1}>
               {children}
             </main>
