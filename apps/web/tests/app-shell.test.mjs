@@ -9,6 +9,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 const requiredRoutes = [
   "app/page.tsx",
+  "app/connections/page.tsx",
+  "app/connections/connections-workspace.tsx",
   "app/detections/page.tsx",
   "app/detections/[detectionId]/page.tsx",
   "app/recommendations/page.tsx",
@@ -35,6 +37,7 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /RCA\/CAPA Draft/);
   assert.match(layout, /Protocol operations/);
   assert.match(layout, /Connections/);
+  assert.match(layout, /href: "\/connections"/);
   assert.match(layout, /Protocol Diagnostics/);
   assert.match(layout, /Tag\/Source Browser/);
   assert.match(layout, /aria-disabled="true"/);
@@ -45,6 +48,50 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /Writeback/);
   assert.match(layout, /Disabled/);
   assert.match(layout, /DemoDataBadge/);
+});
+
+test("connections page supports read-only protocol profile setup", () => {
+  const page = readFileSync(join(root, "app/connections/page.tsx"), "utf8");
+  const workspace = readFileSync(
+    join(root, "app/connections/connections-workspace.tsx"),
+    "utf8",
+  );
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+
+  assert.doesNotMatch(page, /Read-only connection management/);
+  assert.doesNotMatch(page, /Configured API target/);
+  assert.doesNotMatch(page, /Test connection only checks/);
+  assert.match(page, /listConnectionProfiles/);
+  assert.match(page, /ConnectionsWorkspace/);
+  assert.match(workspace, /Connections/);
+  assert.match(workspace, /Add connection profile/);
+  assert.match(workspace, /Profile definition/);
+  assert.match(workspace, /role="dialog"/);
+  assert.doesNotMatch(workspace, /Configured connections/);
+  assert.doesNotMatch(workspace, /Connection profiles/);
+  assert.match(workspace, /Connection display name/);
+  assert.match(workspace, /Connection status/);
+  assert.match(workspace, /connection-name-link/);
+  assert.match(workspace, /href={`#connection-profile-/);
+  assert.match(workspace, /profileToFormState/);
+  assert.match(workspace, /OPC-UA controls/);
+  assert.match(workspace, /MQTT controls/);
+  assert.match(workspace, /BACnet controls/);
+  assert.match(workspace, /Secret reference ID/);
+  assert.match(workspace, /raw passwords, tokens, private keys, or certificate/);
+  assert.match(workspace, /createConnectionProfile/);
+  assert.match(workspace, /updateConnectionProfile/);
+  assert.match(workspace, /testConnectionProfile/);
+  assert.match(workspace, /Validation errors/);
+  assert.match(workspace, /Last test result/);
+  assert.match(workspace, /Enabled for read-only diagnostics/);
+  assert.match(workspace, /does not start ingestion/);
+  assert.match(workspace, /does not\s+write to PLC/);
+  assert.doesNotMatch(workspace, /Start ingestion/);
+  assert.doesNotMatch(workspace, /writeback controls/);
+  assert.match(styles, /connections-workspace/);
+  assert.match(styles, /connection-table/);
+  assert.match(styles, /modal-backdrop/);
 });
 
 test("operator shell uses the Demo Factory console palette", () => {

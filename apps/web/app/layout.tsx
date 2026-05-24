@@ -11,7 +11,16 @@ export const metadata: Metadata = {
   description: "Simulator-backed Factory Intelligence Platform workbench shell.",
 };
 
-const navGroups = [
+type NavItem =
+  | { href: string; label: string }
+  | { label: string; status: "Planned" };
+
+type NavGroup = {
+  items: NavItem[];
+  label: string;
+};
+
+const navGroups: NavGroup[] = [
   {
     items: [
       { href: "/", label: "Overview" },
@@ -23,7 +32,7 @@ const navGroups = [
   },
   {
     items: [
-      { label: "Connections", status: "Planned" },
+      { href: "/connections", label: "Connections" },
       { label: "Protocol Diagnostics", status: "Planned" },
       { label: "Tag/Source Browser", status: "Planned" },
     ],

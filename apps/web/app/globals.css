@@ -1079,6 +1079,213 @@ h3 {
   outline-offset: 1px;
 }
 
+.connections-workspace {
+  display: grid;
+  gap: 18px;
+}
+
+.connections-title {
+  margin-bottom: 0;
+}
+
+.connections-actions,
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.connections-actions {
+  justify-content: flex-end;
+}
+
+.icon-action {
+  display: inline-flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 1.45rem;
+  font-weight: 760;
+  line-height: 1;
+}
+
+.icon-action:hover,
+.icon-action:focus-visible {
+  background: var(--accent-strong);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.modal-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  align-items: start;
+  justify-items: center;
+  overflow: auto;
+  background: rgb(16 24 32 / 56%);
+  padding: 28px 16px;
+}
+
+.connection-modal {
+  display: grid;
+  width: min(920px, 100%);
+  gap: 18px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 24px 70px rgb(21 32 42 / 22%);
+  padding: 22px;
+}
+
+.modal-close {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: 1.2rem;
+}
+
+.connection-form {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.connection-form label,
+.protocol-fieldset label,
+.protocol-selector label {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.connection-form input,
+.connection-form select,
+.connection-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+  margin-top: 7px;
+  padding: 11px 12px;
+}
+
+.connection-form input:focus,
+.connection-form select:focus,
+.connection-form textarea:focus {
+  border-color: var(--accent);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.protocol-selector,
+.protocol-fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.protocol-selector {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.protocol-selector legend,
+.protocol-fieldset legend {
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.protocol-selector label,
+.checkbox-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.protocol-selector input,
+.checkbox-field input {
+  width: auto;
+  margin: 0;
+}
+
+.checkbox-field {
+  align-self: end;
+  min-height: 44px;
+}
+
+.connection-table-shell {
+  min-width: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.connection-table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+}
+
+.connection-table th,
+.connection-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 13px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.connection-table th {
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.connection-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.connection-name-link {
+  font-weight: 760;
+}
+
+.compact-action {
+  min-height: 32px;
+  padding: 8px 10px;
+}
+
 .review-actions {
   display: flex;
   flex-wrap: wrap;
@@ -1250,6 +1457,15 @@ code {
   }
 
   .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-header {
+    display: grid;
+  }
+
+  .form-grid,
+  .protocol-selector {
     grid-template-columns: 1fr;
   }
 

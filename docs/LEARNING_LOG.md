@@ -22,6 +22,78 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-24 - Connections Workbench page
+
+### What changed
+
+Added the Operations Workbench Connections page for defining OPC-UA, MQTT, and
+BACnet connection profiles. The page now presents a simple Connections title, a
+plus button, and a connections table with connection display name and status.
+The plus button opens the profile definition modal for new profiles, and
+selecting a connection display name link opens the same modal with the selected
+profile values prefilled.
+The modal includes protocol-specific controls, reference-only credential fields,
+disabled/enabled state, current health state, client-side validation errors,
+and a read-only test connection action remains available from the table.
+
+### Why it matters
+
+Connection management is the safe front door for future production-oriented
+protocol adapters. This page lets a contributor rehearse profile creation and
+diagnostic testing without starting ingestion, writing tags, publishing
+commands, or claiming production readiness.
+
+### How it works
+
+`/connections` loads redacted profiles from the existing connection profile API
+and passes them to a client-side workspace. The table is the default page
+surface. Opening the modal from the plus button starts a new
+`ProtocolConnectionProfile`; opening it from a display-name button maps the
+selected profile back into form state. Create and update actions call
+`POST /connection-profiles` or `PUT /connection-profiles/{profile_id}`. The
+table test action calls `POST /connection-profiles/{profile_id}/test`, then
+displays the structured read-only diagnostic status returned by the API.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Open:
+
+```text
+http://127.0.0.1:3000/connections
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm run test:e2e
+```
+
+### Key files
+
+- `apps/web/app/connections/page.tsx`
+- `apps/web/app/connections/connections-workspace.tsx`
+- `apps/web/lib/api-client.ts`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+- `apps/web/tests/app-shell.test.mjs`
+
+### What to learn next
+
+Use the same redacted profile and test-result contracts when building the
+Protocol Diagnostics page. Keep actual adapter sessions, ingestion start, tag
+source browsing, and industrial writeback out of this UI until their dedicated
+issues define and test those boundaries.
+
 ## 2026-05-23 - Production protocol connector ADR
 
 ### What changed

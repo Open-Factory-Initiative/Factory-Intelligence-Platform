@@ -7,6 +7,86 @@ export type HealthResponse = {
   sentinel_state_dir: string;
 };
 
+export type Protocol = "opcua" | "mqtt" | "bacnet";
+
+export type ConnectionHealthState =
+  | "unknown"
+  | "healthy"
+  | "degraded"
+  | "failed"
+  | "disabled";
+
+export type SecretReference = {
+  ref?: string;
+  configured?: boolean;
+  purpose: "username_password" | "token" | "client_key" | "other";
+};
+
+export type CertificateReference = {
+  ref?: string;
+  configured?: boolean;
+  purpose: "client_certificate" | "trusted_server_certificate" | "ca_certificate";
+};
+
+export type AcquisitionSettings = {
+  mode: "poll" | "subscribe";
+  poll_interval_seconds?: number;
+  subscription_interval_seconds?: number;
+};
+
+export type OpcUaConnectionConfig = {
+  node_ids: string[];
+  namespace_uris?: string[];
+  security_mode: "none" | "sign" | "sign_and_encrypt";
+  security_policy?: string;
+  auth_secret_ref?: SecretReference;
+  client_certificate_ref?: CertificateReference;
+  trusted_server_certificate_ref?: CertificateReference;
+};
+
+export type MqttConnectionConfig = {
+  client_id: string;
+  topic_filters: string[];
+  qos: 0 | 1 | 2;
+  use_tls: boolean;
+  auth_secret_ref?: SecretReference;
+  ca_certificate_ref?: CertificateReference;
+  client_certificate_ref?: CertificateReference;
+};
+
+export type BacnetConnectionConfig = {
+  device_instance: number;
+  object_references: string[];
+  network_number?: number;
+};
+
+export type ProtocolConnectionProfile = {
+  id: string;
+  name: string;
+  protocol: Protocol;
+  enabled: boolean;
+  description?: string;
+  endpoint: string;
+  acquisition: AcquisitionSettings;
+  mapping_reference: string;
+  health_state: ConnectionHealthState;
+  created_at: string;
+  updated_at: string;
+  opcua?: OpcUaConnectionConfig;
+  mqtt?: MqttConnectionConfig;
+  bacnet?: BacnetConnectionConfig;
+};
+
+export type ConnectionTestResult = {
+  connection_id: string;
+  protocol: Protocol | string;
+  status: "healthy" | "failed" | "disabled" | "invalid";
+  checked_at: string;
+  duration_ms: number;
+  message: string;
+  diagnostics: Record<string, unknown>;
+};
+
 export type Site = {
   site_id: string;
   name: string;
@@ -148,6 +228,28 @@ export class ApiClientError extends Error {
 
 export const workbenchApi = {
   getHealth: () => requestJson<HealthResponse>("/health"),
+  listConnectionProfiles: () =>
+    requestJson<ProtocolConnectionProfile[]>("/connection-profiles"),
+  createConnectionProfile: (profile: ProtocolConnectionProfile) =>
+    requestJson<ProtocolConnectionProfile>("/connection-profiles", {
+      body: JSON.stringify(profile),
+      method: "POST",
+    }),
+  updateConnectionProfile: (profile: ProtocolConnectionProfile) =>
+    requestJson<ProtocolConnectionProfile>(
+      `/connection-profiles/${encodeURIComponent(profile.id)}`,
+      {
+        body: JSON.stringify(profile),
+        method: "PUT",
+      },
+    ),
+  testConnectionProfile: (connectionId: string) =>
+    requestJson<ConnectionTestResult>(
+      `/connection-profiles/${encodeURIComponent(connectionId)}/test`,
+      {
+        method: "POST",
+      },
+    ),
   listSites: () => requestJson<Site[]>("/sites"),
   listAreas: () => requestJson<Area[]>("/areas"),
   listEquipment: () => requestJson<Equipment[]>("/equipment"),
