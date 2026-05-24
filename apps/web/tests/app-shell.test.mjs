@@ -24,11 +24,44 @@ test("navigation includes the required demo routes", () => {
 
   assert.match(layout, /Skip to main content/);
   assert.match(layout, /id="main-content"/);
+  assert.match(layout, /operator-shell/);
+  assert.match(layout, /operator-sidebar/);
+  assert.match(layout, /Workbench navigation/);
+  assert.match(layout, /Operator Console/);
+  assert.match(layout, /Sentinel workflows/);
   assert.match(layout, /Overview/);
   assert.match(layout, /Detections/);
   assert.match(layout, /Recommendations/);
   assert.match(layout, /RCA\/CAPA Draft/);
+  assert.match(layout, /Protocol operations/);
+  assert.match(layout, /Connections/);
+  assert.match(layout, /Protocol Diagnostics/);
+  assert.match(layout, /Tag\/Source Browser/);
+  assert.match(layout, /aria-disabled="true"/);
+  assert.match(layout, /Workbench status strip/);
+  assert.doesNotMatch(layout, /<header className="status-strip"/);
+  assert.match(layout, /Simulator-backed demo/);
+  assert.match(layout, /Read-only diagnostics/);
+  assert.match(layout, /Writeback/);
+  assert.match(layout, /Disabled/);
   assert.match(layout, /DemoDataBadge/);
+});
+
+test("operator shell uses the Demo Factory console palette", () => {
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+
+  assert.match(styles, /--background: #e8eef3/);
+  assert.match(styles, /--surface: #ffffff/);
+  assert.match(styles, /--text: #16202a/);
+  assert.match(styles, /--muted: #526579/);
+  assert.match(styles, /--border: #d3dee7/);
+  assert.match(styles, /--nav: #101820/);
+  assert.match(styles, /--nav-2: #1d2b36/);
+  assert.match(styles, /--accent: #0f766e/);
+  assert.match(styles, /--warning: #b45309/);
+  assert.match(styles, /--danger: #b91c1c/);
+  assert.match(styles, /background: var\(--nav\)/);
+  assert.match(styles, /background: var\(--nav-2\)/);
 });
 
 test("overview page contains manufacturer demo dashboard content", () => {
@@ -234,6 +267,8 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(layout, /className="skip-link"/);
   assert.match(layout, /<main className="page-shell" id="main-content"/);
   assert.match(layout, /nav aria-label="Primary navigation"/);
+  assert.match(layout, /aside className="operator-sidebar"/);
+  assert.match(layout, /section className="status-strip"/);
   assert.match(demoState, /status-badge-label/);
   assert.match(detail, /aria-label="Evidence timeline ordered oldest to newest"/);
   assert.match(detail, /<ol/);
@@ -245,18 +280,21 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(panel, /id="decision-submit-status"/);
   assert.match(panel, /Decision actions are disabled until reviewer and reason are entered/);
   assert.match(styles, /\.skip-link/);
+  assert.match(styles, /\.operator-sidebar/);
+  assert.match(styles, /\.status-strip/);
   assert.match(styles, /:focus-visible/);
   assert.match(styles, /\.sr-only/);
-  assert.match(styles, /outline: 3px solid #cfe7db/);
+  assert.match(styles, /--focus-ring: #9ee1d9/);
+  assert.match(styles, /outline: 3px solid var\(--focus-ring\)/);
 
   const contrastPairs = [
-    ["#18201c", "#ffffff", "body text on cards"],
-    ["#607066", "#ffffff", "muted text on cards"],
-    ["#0f4d3b", "#e8f5ee", "success badge"],
-    ["#8b5a10", "#fff8e7", "warning badge"],
-    ["#9f2d35", "#fff0f1", "danger badge"],
-    ["#315f9f", "#eef4ff", "info badge"],
-    ["#ffffff", "#176b52", "primary action"],
+    ["#16202a", "#ffffff", "body text on cards"],
+    ["#526579", "#ffffff", "muted text on cards"],
+    ["#0b5d57", "#d7f4eb", "success badge"],
+    ["#b45309", "#fff3d6", "warning badge"],
+    ["#b91c1c", "#fde2e2", "danger badge"],
+    ["#1e40af", "#dbeafe", "info badge"],
+    ["#ffffff", "#0f766e", "primary action"],
   ];
 
   for (const [foreground, background, label] of contrastPairs) {
