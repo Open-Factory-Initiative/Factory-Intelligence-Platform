@@ -178,14 +178,7 @@ export function ConnectionsWorkspace({
 
   return (
     <div className="connections-workspace">
-      <div className="connections-page-header">
-        <div>
-          <h1>Connections</h1>
-          <p className="lead">
-            Define OPC-UA, MQTT, and BACnet connection profiles, then run
-            read-only tests before any ingestion work is considered.
-          </p>
-        </div>
+      <div className="connections-actions">
         <button
           aria-label="Add connection profile"
           className="icon-action add-connection-button"
@@ -195,13 +188,7 @@ export function ConnectionsWorkspace({
           +
         </button>
       </div>
-      <section className="data-card connection-list" aria-label="Configured connections">
-        <div className="section-header">
-          <div>
-            <span className="status-label">Configured connections</span>
-            <h2>Connection profiles</h2>
-          </div>
-        </div>
+      <section className="connection-table-shell" aria-label="Connections">
         <div className="table-wrap">
           <table className="connection-table">
             <thead>
@@ -227,13 +214,16 @@ export function ConnectionsWorkspace({
                   return (
                     <tr key={profile.id}>
                       <td>
-                        <button
-                          className="table-link connection-name-button"
-                          onClick={() => openEditModal(profile)}
-                          type="button"
+                        <a
+                          className="table-link connection-name-link"
+                          href={`#connection-profile-${encodeURIComponent(profile.id)}`}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            openEditModal(profile);
+                          }}
                         >
                           {profile.name}
-                        </button>
+                        </a>
                       </td>
                       <td>
                         <StatusBadge

@@ -1084,7 +1084,7 @@ h3 {
   gap: 18px;
 }
 
-.connections-page-header,
+.connections-actions,
 .modal-header {
   display: flex;
   align-items: flex-start;
@@ -1092,8 +1092,8 @@ h3 {
   gap: 16px;
 }
 
-.connections-page-header h1 {
-  margin-bottom: 10px;
+.connections-actions {
+  justify-content: flex-end;
 }
 
 .icon-action {
@@ -1236,15 +1236,44 @@ h3 {
   min-height: 44px;
 }
 
-.connection-list {
-  align-content: start;
+.connection-table-shell {
+  min-width: 0;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
 }
 
 .connection-table {
+  width: 100%;
   min-width: 760px;
+  border-collapse: collapse;
 }
 
-.connection-name-button {
+.connection-table th,
+.connection-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 13px 14px;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.connection-table th {
+  background: var(--surface-muted);
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.connection-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.connection-name-link {
   font-weight: 760;
 }
 
@@ -1427,7 +1456,6 @@ code {
     grid-template-columns: 1fr;
   }
 
-  .connections-page-header,
   .modal-header {
     display: grid;
   }
