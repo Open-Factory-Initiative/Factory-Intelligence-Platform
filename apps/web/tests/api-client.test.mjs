@@ -10,6 +10,8 @@ const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
 
 const requiredEndpoints = [
   "/health",
+  "/connection-profiles",
+  "/connection-profiles/${encodeURIComponent(connectionId)}/test",
   "/sites",
   "/areas",
   "/equipment",
@@ -31,6 +33,9 @@ test("typed workbench API client covers demo endpoints", () => {
   }
 
   assert.match(client, /getHealth/);
+  assert.match(client, /listConnectionProfiles/);
+  assert.match(client, /createConnectionProfile/);
+  assert.match(client, /testConnectionProfile/);
   assert.match(client, /listSites/);
   assert.match(client, /listAreas/);
   assert.match(client, /listEquipment/);
@@ -47,6 +52,8 @@ test("typed workbench API client covers demo endpoints", () => {
   assert.match(client, /deferRecommendation/);
   assert.match(client, /getRcaCapaDraft/);
   assert.match(client, /export type AuditEvent/);
+  assert.match(client, /export type ProtocolConnectionProfile/);
+  assert.match(client, /export type ConnectionTestResult/);
   assert.match(client, /details: Record<string, unknown>/);
 });
 
