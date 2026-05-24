@@ -58,10 +58,12 @@ test("connections page supports read-only protocol profile setup", () => {
   );
   const styles = readFileSync(join(root, "app/globals.css"), "utf8");
 
-  assert.match(page, /does not start ingestion/);
-  assert.match(page, /industrial writeback/);
+  assert.doesNotMatch(page, /Read-only connection management/);
+  assert.doesNotMatch(page, /Configured API target/);
+  assert.doesNotMatch(page, /Test connection only checks/);
   assert.match(page, /listConnectionProfiles/);
   assert.match(page, /ConnectionsWorkspace/);
+  assert.match(workspace, /Connections/);
   assert.match(workspace, /Add connection profile/);
   assert.match(workspace, /Profile definition/);
   assert.match(workspace, /role="dialog"/);

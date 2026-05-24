@@ -27,11 +27,11 @@ This file should be updated by Codex after each meaningful change.
 ### What changed
 
 Added the Operations Workbench Connections page for defining OPC-UA, MQTT, and
-BACnet connection profiles. The page now centers on an unheaded connections
-table with connection display name and status. A top-right plus button opens
-the profile definition modal for new profiles, and selecting a connection
-display name link opens the same modal with the selected profile values
-prefilled.
+BACnet connection profiles. The page now presents a simple Connections title, a
+plus button, and a connections table with connection display name and status.
+The plus button opens the profile definition modal for new profiles, and
+selecting a connection display name link opens the same modal with the selected
+profile values prefilled.
 The modal includes protocol-specific controls, reference-only credential fields,
 disabled/enabled state, current health state, client-side validation errors,
 and a read-only test connection action remains available from the table.

@@ -91,6 +91,7 @@ async function createDisabledConnectionProfile(page: Page) {
   const profileId = `playwright-disabled-opcua-${Date.now()}`;
   const displayName = `Playwright disabled OPC-UA profile ${profileId}`;
 
+  await expect(page.getByRole("heading", { name: "Connections" })).toBeVisible();
   await expect(page.getByRole("table")).toContainText("Connection display name");
   await expect(page.getByRole("table")).toContainText("Connection status");
   await page.getByRole("button", { name: "Add connection profile" }).click();
@@ -99,8 +100,8 @@ async function createDisabledConnectionProfile(page: Page) {
   await expect(modal.getByText("OPC-UA controls")).toBeVisible();
   await expect(page.getByText("MQTT", { exact: true })).toBeVisible();
   await expect(page.getByText("BACnet", { exact: true })).toBeVisible();
-  await expect(page.getByText("It does not start ingestion")).toBeVisible();
-  await expect(page.getByText("industrial writeback")).toBeVisible();
+  await expect(modal.getByText("does not start ingestion")).toBeVisible();
+  await expect(modal.getByText("does not write to PLC")).toBeVisible();
   await expect(modal.getByLabel("Enabled for read-only diagnostics")).not.toBeChecked();
 
   await modal.getByLabel("Profile ID").fill(profileId);

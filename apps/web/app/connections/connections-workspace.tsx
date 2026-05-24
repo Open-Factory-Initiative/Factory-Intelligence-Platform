@@ -178,6 +178,7 @@ export function ConnectionsWorkspace({
 
   return (
     <div className="connections-workspace">
+      <h1 className="connections-title">Connections</h1>
       <div className="connections-actions">
         <button
           aria-label="Add connection profile"
@@ -204,8 +205,7 @@ export function ConnectionsWorkspace({
               {profiles.length === 0 ? (
                 <tr>
                   <td colSpan={5}>
-                    No connections configured. Select the plus button to define
-                    a disabled read-only profile.
+                    No connections configured.
                   </td>
                 </tr>
               ) : (

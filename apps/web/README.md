@@ -89,9 +89,9 @@ writeback controls.
 
 - `/` - Factory overview dashboard with site, line, asset, work order, product,
   active detection count, pending recommendation count, and primary detection CTA
-- `/connections` - Read-only OPC-UA, MQTT, and BACnet connections table with a
-  top-right add button, modal profile definition form, display-name link to
-  reopen the modal with prefilled values, reference-only credential fields,
+- `/connections` - OPC-UA, MQTT, and BACnet connections page with a title,
+  top-right add button, table, modal profile definition form, display-name link
+  to reopen the modal with prefilled values, reference-only credential fields,
   disabled profile support, local validation feedback, current health state,
   and test-connection diagnostics that do not start ingestion or industrial
   writeback
