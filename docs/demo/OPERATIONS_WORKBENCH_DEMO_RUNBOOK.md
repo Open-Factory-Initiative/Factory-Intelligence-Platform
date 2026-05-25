@@ -7,10 +7,10 @@ Process Sentinel demo. It covers the local browser flow that lets a reviewer see
 factory context, inspect a detection, read the evidence timeline, review a
 governed recommendation, record a human decision, and preview an RCA/CAPA draft.
 
-All content is simulator-backed demo data. The visible Workbench label is
-`Simulator-backed demo data`, with supporting copy that this is a synthetic
-local scenario and not real plant data. It is not production data, a validated
-audit record, an electronic signature, or an industrial writeback workflow.
+All content is simulator-backed demo data. The Workbench communicates that
+through local API context, demo state language, and workflow safety copy rather
+than a persistent demo-data card. It is not production data, a validated audit
+record, an electronic signature, or an industrial writeback workflow.
 
 ## Start The Demo
 
@@ -41,8 +41,7 @@ http://127.0.0.1:3000
 
 ## Browser Flow
 
-1. Open the overview page and confirm it is labeled `Simulator-backed demo
-   data`.
+1. Open the overview page and confirm it shows current local demo context.
 2. Confirm the overview shows the configured API target, `/health` status, and
    simulator-backed demo API source.
 3. Confirm the overview shows Greenville Demo Site, current factory context,

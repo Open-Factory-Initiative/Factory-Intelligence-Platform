@@ -113,7 +113,7 @@ def test_current_workbench_copy_keeps_demo_safe_terms_visible() -> None:
     app_copy = "\n".join(path.read_text(encoding="utf-8") for path in app_files)
 
     required_safe_copy = [
-        "Simulator-backed demo data",
+        "simulator-backed demo",
         "API connection issue",
         "Why this was flagged",
         "Simulator-backed evidence",

@@ -12,7 +12,7 @@ export default async function ConnectionsPage() {
   const result = await loadConnectionProfiles();
 
   return (
-    <section className="content-panel connections-page">
+    <section className="protocol-operations-page connections-page">
       {!result.ok ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok ? <ConnectionsWorkspace initialProfiles={result.profiles} /> : null}
     </section>

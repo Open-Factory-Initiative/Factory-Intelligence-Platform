@@ -11,6 +11,9 @@ const requiredRoutes = [
   "app/page.tsx",
   "app/connections/page.tsx",
   "app/connections/connections-workspace.tsx",
+  "app/protocol-diagnostics/page.tsx",
+  "app/protocol-diagnostics/protocol-diagnostics-workspace.tsx",
+  "app/protocol-diagnostics/loading.tsx",
   "app/detections/page.tsx",
   "app/detections/[detectionId]/page.tsx",
   "app/recommendations/page.tsx",
@@ -39,6 +42,7 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /Connections/);
   assert.match(layout, /href: "\/connections"/);
   assert.match(layout, /Protocol Diagnostics/);
+  assert.match(layout, /href: "\/protocol-diagnostics"/);
   assert.match(layout, /Tag\/Source Browser/);
   assert.match(layout, /aria-disabled="true"/);
   assert.match(layout, /Workbench status strip/);
@@ -47,7 +51,54 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /Read-only diagnostics/);
   assert.match(layout, /Writeback/);
   assert.match(layout, /Disabled/);
-  assert.match(layout, /DemoDataBadge/);
+  assert.doesNotMatch(layout, /DemoDataBadge/);
+  assert.doesNotMatch(layout, /Simulator-backed demo data/);
+});
+
+test("protocol diagnostics page uses FIP API data and searchable mapping UI", () => {
+  const page = readFileSync(join(root, "app/protocol-diagnostics/page.tsx"), "utf8");
+  const workspace = readFileSync(
+    join(root, "app/protocol-diagnostics/protocol-diagnostics-workspace.tsx"),
+    "utf8",
+  );
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+  const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
+  const e2e = readFileSync(join(root, "e2e/operations-workbench-demo.spec.ts"), "utf8");
+
+  assert.match(page, /getHealth/);
+  assert.match(page, /listConnectionProfiles/);
+  assert.match(page, /listProcessSignals/);
+  assert.match(page, /testConnectionProfile/);
+  assert.match(page, /Promise\.all/);
+  assert.match(page, /ProtocolDiagnosticsWorkspace/);
+  assert.match(workspace, /Protocol Diagnostics/);
+  assert.match(workspace, /Protocol and platform health/);
+  assert.match(workspace, /Connection Diagnostics/);
+  assert.match(workspace, /Configured connection status/);
+  assert.match(workspace, /Last test result/);
+  assert.match(workspace, /Error or next step/);
+  assert.match(workspace, /Source Mapping Table/);
+  assert.match(workspace, /Search mappings/);
+  assert.match(workspace, /No configured connections were returned by the FIP API/);
+  assert.match(workspace, /No protocol source mappings are available yet/);
+  assert.match(workspace, /No mappings match the current search/);
+  assert.match(workspace, /OPC-UA/);
+  assert.match(workspace, /MQTT/);
+  assert.match(workspace, /BACnet/);
+  assert.match(workspace, /API/);
+  assert.match(workspace, /Ingestion/);
+  assert.match(workspace, /Local Demo-Factory validation next steps/);
+  assert.match(workspace, /docker compose ps/);
+  assert.match(workspace, /tests\/test_protocol_services\.py/);
+  assert.match(workspace, /This page reads FIP API data only/);
+  assert.doesNotMatch(workspace, /Start ingestion/);
+  assert.doesNotMatch(workspace, /writeback/);
+  assert.match(client, /export type ProcessSignal/);
+  assert.match(styles, /protocol-diagnostics-workspace/);
+  assert.match(styles, /diagnostics-card-grid/);
+  assert.match(styles, /search-field/);
+  assert.match(e2e, /protocol-diagnostics/);
+  assert.match(e2e, /Source Mapping Table/);
 });
 
 test("connections page supports read-only protocol profile setup", () => {
@@ -63,6 +114,7 @@ test("connections page supports read-only protocol profile setup", () => {
   assert.doesNotMatch(page, /Test connection only checks/);
   assert.match(page, /listConnectionProfiles/);
   assert.match(page, /ConnectionsWorkspace/);
+  assert.match(workspace, /Protocol Operations/);
   assert.match(workspace, /Connections/);
   assert.match(workspace, /Add connection profile/);
   assert.match(workspace, /Profile definition/);
@@ -92,6 +144,7 @@ test("connections page supports read-only protocol profile setup", () => {
   assert.match(styles, /connections-workspace/);
   assert.match(styles, /connection-table/);
   assert.match(styles, /modal-backdrop/);
+  assert.doesNotMatch(workspace, /connections-actions/);
 });
 
 test("operator shell uses the Demo Factory console palette", () => {
@@ -179,7 +232,7 @@ test("detections pages contain list and detail content", () => {
   assert.match(detail, /recommendations\?detection_id=/);
   assert.match(detail, /RCA\/CAPA draft/);
   assert.match(detail, /rca-capa-draft\?detection_id=/);
-  assert.match(detail, /Simulator-backed demo data/);
+  assert.doesNotMatch(detail, /Simulator-backed demo data/);
   assert.match(detail, /Simulator-backed evidence/);
   assert.match(demoState, /function StatusBadge/);
   assert.match(styles, /status-badge/);
@@ -267,7 +320,7 @@ test("app shell documents configurable API base URL", () => {
   assert.match(demoState, /make demo/);
   assert.match(demoState, /make api/);
   assert.match(demoState, /NEXT_PUBLIC_API_BASE_URL/);
-  assert.match(demoState, /Synthetic local scenario; not real plant data/);
+  assert.doesNotMatch(demoState, /Synthetic local scenario; not real plant data/);
   assert.match(readme, /NEXT_PUBLIC_API_BASE_URL/);
 });
 
@@ -371,7 +424,7 @@ test("operations workbench docs link to the demo runbook", async () => {
   assert.match(rootReadme, /docs\/demo\/OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
   assert.match(appReadme, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
   assert.match(manufacturerRunbook, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
-  assert.match(operationsRunbook, /Simulator-backed demo data/);
+  assert.match(operationsRunbook, /simulator-backed demo data/);
   assert.match(operationsRunbook, /BATCH-DEMO-1007/);
   assert.match(operationsRunbook, /governed recommendation/);
   assert.match(operationsRunbook, /not production data/);

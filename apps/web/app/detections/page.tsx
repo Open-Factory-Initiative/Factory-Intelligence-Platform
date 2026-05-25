@@ -15,7 +15,6 @@ export default async function DetectionsPage() {
 
   return (
     <section className="content-panel">
-      <span className="demo-label">Simulator-backed demo data</span>
       <div>
         <h1>Detections</h1>
         <p className="lead">

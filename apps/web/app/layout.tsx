@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { DemoDataBadge } from "./components/demo-state";
 import { getApiBaseUrl } from "../lib/api-client";
 import "./globals.css";
 
@@ -33,7 +32,7 @@ const navGroups: NavGroup[] = [
   {
     items: [
       { href: "/connections", label: "Connections" },
-      { label: "Protocol Diagnostics", status: "Planned" },
+      { href: "/protocol-diagnostics", label: "Protocol Diagnostics" },
       { label: "Tag/Source Browser", status: "Planned" },
     ],
     label: "Protocol operations",
@@ -54,7 +53,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <span className="brand-name">Factory Intelligence Platform</span>
                 <span className="brand-context">Operator Console</span>
               </Link>
-              <DemoDataBadge />
             </div>
             <nav aria-label="Primary navigation" className="primary-nav">
               {navGroups.map((group) => (

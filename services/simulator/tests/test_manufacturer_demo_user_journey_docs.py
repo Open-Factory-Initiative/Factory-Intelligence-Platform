@@ -47,7 +47,6 @@ def test_manufacturer_demo_user_journey_maps_goal_component_data_risk_and_succes
         "Risks or Confusion To Avoid",
         "Demo Success Criteria",
         "AppShell",
-        "DemoDataBadge",
         "ApiConnectionBanner",
         "DetectionCard",
         "EvidenceTimeline",
