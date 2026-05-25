@@ -22,6 +22,54 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-24 - OPC-UA Read-Only Adapter Foundation
+
+### What changed
+
+Added a read-only OPC-UA adapter foundation that loads enabled OPC-UA connection
+profiles, reads only the configured node IDs, and emits normalized
+`process.measurement.recorded` FactoryEvents.
+
+### Why it matters
+
+This is the first protocol adapter step after connection profile management. It
+proves the safe data path from configured OPC-UA source reads into the existing
+FactoryEvent ingestion boundary without adding browse-all-tags behavior,
+industrial writeback, or UI ingestion controls.
+
+### How it works
+
+`load_enabled_opcua_profiles()` reads the local connection profile store and
+filters to enabled OPC-UA profiles. `run_opcua_read_only_adapter()` passes each
+profile to an `OpcUaNodeReader`, which is constrained to the profile's
+configured `opcua.node_ids`. Each numeric node value becomes a
+`process.measurement.recorded` event whose source metadata includes the profile
+ID, node ID, and poll index. Unavailable endpoints and bad configured nodes
+raise clear adapter errors.
+
+### How to run it
+
+The foundation is currently exercised from Python code and tests. It reads the
+same local profile store used by the connection profile API and writes to the
+same event store interface used by ingestion.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_opcua_read_only_adapter.py
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/opcua_read_only_adapter.py`
+- `services/ingestion/tests/test_opcua_read_only_adapter.py`
+- `services/ingestion/README.md`
+
+### What to learn next
+
+Add explicit tag/source mapping lookup so `mapping_reference` can provide site,
+line, asset, unit, and signal metadata instead of adapter defaults.
+
 ## 2026-05-24 - Connections Workbench page
 
 ### What changed

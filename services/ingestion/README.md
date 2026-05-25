@@ -187,6 +187,47 @@ demo_boundary: simulator-backed demo OPC UA source; not a production connector
 If the OPC UA server is unavailable, the worker exits with a readable error
 that includes the endpoint and the Docker Compose startup command.
 
+## OPC-UA Read-Only Adapter Foundation
+
+The read-only OPC-UA adapter foundation reads enabled OPC-UA
+`ProtocolConnectionProfile` records from the local connection profile store,
+connects to each configured endpoint, reads only the node IDs listed in the
+profile, and emits normalized `process.measurement.recorded` FactoryEvents into
+an event store.
+
+This is the first production-oriented adapter foundation. It is not a
+browse-all-tags tool, writeback path, PLC/DCS/SCADA control surface, or full
+source-to-FactoryEvent mapping engine. Until a connector ADR explicitly expands
+the behavior, the adapter is limited to:
+
+- enabled profiles where `protocol = "opcua"`;
+- `profile.opcua.node_ids` as the complete read list;
+- read-only connect and configured-node read operations;
+- numeric node values that can be normalized as process measurements.
+
+The adapter captures source metadata in each emitted event:
+
+- `source.system` is `opcua:<connection-profile-id>`;
+- `source.adapter` is `opcua-read-only-adapter`;
+- `source.source_event_id` includes the connection profile ID, configured node
+  ID, and poll index;
+- `payload.tag_name` stores the configured OPC-UA node ID.
+
+The current foundation accepts default event context values because the
+connection profile contract only carries `mapping_reference`, not the mapping
+document itself. A future tag/source mapping issue should replace those defaults
+with an explicit mapping lookup.
+
+Run the focused tests:
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_opcua_read_only_adapter.py
+```
+
+The test suite covers fake reader behavior, bad node and unavailable server
+errors, FactoryEvent source metadata, and a practical integration test against
+the local simulator-backed OPC-UA server.
+
 ## Accepted Event Storage
 
 Accepted events are written to the local JSONL event store:
