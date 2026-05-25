@@ -22,6 +22,60 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-25 - BACnet Read-Only Adapter Foundation
+
+### What changed
+
+Added a read-only BACnet adapter foundation that loads enabled BACnet
+connection profiles, polls configured object references through an injected
+object reader, and emits normalized `process.measurement.recorded`
+FactoryEvents.
+
+### Why it matters
+
+This completes the first foundation pass for the three protocol families in the
+connection-management epic. BACnet data can now follow the same safe path as
+OPC-UA and MQTT: configured source reads become FactoryEvents without adding
+write operations, commandable-property changes, arbitrary object discovery, or
+UI ingestion controls.
+
+### How it works
+
+`load_enabled_bacnet_profiles()` reads the local connection profile store and
+filters to enabled BACnet profiles. `run_bacnet_read_only_adapter()` passes each
+profile to a `BacnetObjectReader`, which reads only configured object
+references for the configured device address, device instance, optional network
+number, and polling interval. Each numeric object reading becomes a process
+measurement event whose source metadata includes the profile ID, device/network
+descriptor, object reference, and poll index. Unavailable devices, missing
+objects, unconfigured objects, stale readings, and nonnumeric values raise clear
+adapter errors.
+
+### How to run it
+
+The foundation is currently exercised from Python code and tests. It reads the
+same local profile store used by the connection profile API and writes to the
+same event store interface used by ingestion.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_bacnet_read_only_adapter.py
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/bacnet_read_only_adapter.py`
+- `services/ingestion/tests/test_bacnet_read_only_adapter.py`
+- `services/ingestion/README.md`
+
+### What to learn next
+
+Add a real BACnet/IP object reader only after connector runtime orchestration,
+network approval, and object mapping rules are defined. Keep BACnet writes and
+commandable-property changes out of this path unless a dedicated ADR approves
+them.
+
 ## 2026-05-25 - MQTT Read-Only Adapter Foundation
 
 ### What changed
