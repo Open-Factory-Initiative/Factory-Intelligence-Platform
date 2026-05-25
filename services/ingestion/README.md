@@ -272,6 +272,63 @@ configuration access, Sparkplug-style JSON payload mapping, broker-unavailable
 errors, malformed payload errors, unmapped topic errors, and the absence of a
 publish/writeback surface.
 
+## BACnet Read-Only Adapter Foundation
+
+The read-only BACnet adapter foundation reads enabled BACnet
+`ProtocolConnectionProfile` records from the local connection profile store,
+uses an injected object reader to poll configured object references, and emits
+normalized `process.measurement.recorded` FactoryEvents into an event store.
+
+This foundation does not add a BACnet/IP runtime, object discovery, write path,
+commandable-property changes, or UI ingestion controls. Until a connector ADR
+explicitly expands the behavior, the adapter is limited to:
+
+- enabled profiles where `protocol = "bacnet"`;
+- the configured device address in `endpoint`;
+- configured `device_instance` and optional `network_number`;
+- configured object references such as `analogInput:1.presentValue`;
+- the configured polling interval in `acquisition.poll_interval_seconds`;
+- read-only object polling through an injected reader.
+
+Each object reading supplies the object reference, numeric present value, unit,
+optional object name, quality, and optional read timestamp. The adapter maps
+each reading into a process measurement event and captures source metadata:
+
+- `source.system` is `bacnet:<connection-profile-id>`;
+- `source.adapter` is `bacnet-read-only-adapter`;
+- `source.source_event_id` includes the connection profile ID, network/device
+  descriptor, object reference, and poll index;
+- `payload.tag_name` stores the configured BACnet object reference.
+
+Stale readings can be rejected by passing `max_reading_age_seconds`; stale
+flags from the object reader are rejected immediately. Unavailable devices,
+missing objects, unconfigured objects, stale readings, and nonnumeric values
+raise clear adapter errors.
+
+### Docker Desktop BACnet demo limitations
+
+Local BACnet/IP demos are UDP based and can behave differently under Docker
+Desktop networking than they do on a real plant network. Broadcast discovery,
+BBMD/foreign-device registration, host networking, routing between VLANs, and
+UDP port exposure can all vary by host OS and Docker configuration. Treat any
+Docker Desktop BACnet demo as a local smoke path only.
+
+Production BACnet/IP expectations are separate: configured devices and objects
+should be read through network-approved routes, with explicit device addressing,
+object mapping, polling intervals, and operations approval. This foundation does
+not claim production readiness and does not write BACnet properties.
+
+Run the focused tests:
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_bacnet_read_only_adapter.py
+```
+
+The test suite covers fake BACnet clients, device address/network handling,
+object references, polling interval access, units/object mapping,
+device-unavailable errors, missing object errors, stale reading errors, and the
+absence of write or commandable-property surfaces.
+
 ## Accepted Event Storage
 
 Accepted events are written to the local JSONL event store:
