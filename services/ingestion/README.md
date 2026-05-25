@@ -228,6 +228,50 @@ The test suite covers fake reader behavior, bad node and unavailable server
 errors, FactoryEvent source metadata, and a practical integration test against
 the local simulator-backed OPC-UA server.
 
+## MQTT Read-Only Adapter Foundation
+
+The read-only MQTT adapter foundation reads enabled MQTT
+`ProtocolConnectionProfile` records from the local connection profile store,
+uses an injected message source to consume configured topic filters, and emits
+normalized `process.measurement.recorded` FactoryEvents into an event store.
+
+This foundation does not add a broker runtime, command publisher, arbitrary
+topic discovery, writeback path, or UI ingestion controls. Until a connector ADR
+explicitly expands the behavior, the adapter is limited to:
+
+- enabled profiles where `protocol = "mqtt"`;
+- the configured broker URL in `endpoint`;
+- the configured MQTT client ID, topic filters, QoS, TLS flag, and secret or
+  certificate references already present in the profile;
+- read-only consumption from configured topic filters;
+- Sparkplug-style JSON demo payloads with a non-empty `metrics` list.
+
+The first supported payload shape is a JSON object with optional `context` and a
+`metrics` array. Each metric object must include `name` and a numeric `value`.
+Optional metric fields include `signal_id`, `signal_name`, `unit`, `quality`,
+and `context`. Context from the payload and metric is used to populate the
+FactoryEvent context; adapter defaults fill any missing site, area, line, asset,
+batch, work order, or unit values.
+
+The adapter captures source metadata in each emitted event:
+
+- `source.system` is `mqtt:<connection-profile-id>`;
+- `source.adapter` is `mqtt-read-only-adapter`;
+- `source.source_event_id` includes the connection profile ID, topic, metric
+  name, and poll index;
+- `payload.tag_name` stores `<topic>:<metric-name>`.
+
+Run the focused tests:
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_mqtt_read_only_adapter.py
+```
+
+The test suite covers fake MQTT messages, topic wildcard matching, profile
+configuration access, Sparkplug-style JSON payload mapping, broker-unavailable
+errors, malformed payload errors, unmapped topic errors, and the absence of a
+publish/writeback surface.
+
 ## Accepted Event Storage
 
 Accepted events are written to the local JSONL event store:
