@@ -5,6 +5,7 @@ export type HealthResponse = {
   simulator_backed: boolean;
   events_store: string;
   sentinel_state_dir: string;
+  connection_profiles_store?: string;
 };
 
 export type Protocol = "opcua" | "mqtt" | "bacnet";
@@ -107,6 +108,15 @@ export type Equipment = {
   name: string;
   equipment_type: string;
   criticality: "low" | "medium" | "high";
+};
+
+export type ProcessSignal = {
+  signal_id: string;
+  equipment_id: string;
+  name: string;
+  unit: string;
+  normal_min: number;
+  normal_max: number;
 };
 
 export type Batch = {
@@ -253,6 +263,7 @@ export const workbenchApi = {
   listSites: () => requestJson<Site[]>("/sites"),
   listAreas: () => requestJson<Area[]>("/areas"),
   listEquipment: () => requestJson<Equipment[]>("/equipment"),
+  listProcessSignals: () => requestJson<ProcessSignal[]>("/process-signals"),
   listBatches: () => requestJson<Batch[]>("/batches"),
   listDetections: () => requestJson<Detection[]>("/sentinel/detections"),
   getDetection: (detectionId: string) =>

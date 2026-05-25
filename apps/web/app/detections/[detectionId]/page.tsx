@@ -28,7 +28,6 @@ export default async function DetectionDetailPage({ params }: DetectionDetailPag
 
   return (
     <section className="content-panel">
-      <span className="demo-label">Simulator-backed demo data</span>
       <div>
         <Link className="back-link" href="/detections">
           Back to detections

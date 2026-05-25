@@ -95,8 +95,8 @@ The demo must not imply compliance status:
 
 ### Overview
 
-- "Simulator-backed demo data"
 - "Current demo context"
+- "Local demo state"
 - "Open the primary Process Sentinel finding for the demo run."
 - "Run `make demo` to prepare the deterministic local scenario."
 

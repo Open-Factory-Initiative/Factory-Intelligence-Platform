@@ -282,29 +282,6 @@ a {
   padding: 7px 8px;
 }
 
-.demo-notice {
-  display: inline-grid;
-  width: fit-content;
-  gap: 4px;
-  border: 1px solid #f5d38d;
-  border-radius: 7px;
-  background: var(--warning-bg);
-  color: var(--warning);
-  line-height: 1.2;
-  padding: 7px 9px;
-}
-
-.demo-notice-label {
-  font-size: 0.78rem;
-  font-weight: 760;
-}
-
-.demo-notice-copy {
-  color: #7a4f0f;
-  font-size: 0.72rem;
-  font-weight: 650;
-}
-
 .status-badge {
   display: inline-flex;
   width: fit-content;
@@ -421,8 +398,9 @@ h3 {
 .status-label {
   color: var(--muted);
   font-size: 0.78rem;
+  font-variant-caps: all-small-caps;
   font-weight: 760;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .status-value {
@@ -1084,20 +1062,174 @@ h3 {
   gap: 18px;
 }
 
-.connections-title {
-  margin-bottom: 0;
+.protocol-operations-page {
+  display: grid;
+  gap: 22px;
 }
 
-.connections-actions,
-.modal-header {
+.protocol-diagnostics-workspace {
+  display: grid;
+  gap: 22px;
+}
+
+.protocol-diagnostics-page {
+  align-content: start;
+}
+
+.page-heading,
+.section-heading {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
 }
 
-.connections-actions {
-  justify-content: flex-end;
+.page-heading h1,
+.section-heading h2 {
+  margin-bottom: 0;
+}
+
+.page-heading h1 {
+  font-size: clamp(2rem, 3vw, 3.1rem);
+}
+
+.protocol-operations-page .page-heading {
+  min-height: 58px;
+  align-items: center;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 18px;
+}
+
+.diagnostics-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.diagnostics-card {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  align-content: start;
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--accent);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 16px;
+}
+
+.diagnostics-card-heading {
+  display: grid;
+  gap: 8px;
+}
+
+.diagnostics-card h2 {
+  margin-bottom: 0;
+  font-size: 1rem;
+}
+
+.diagnostics-card p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.diagnostics-card-meta {
+  color: var(--muted-2);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.diagnostics-table td span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.diagnostics-table th,
+.diagnostics-table td {
+  white-space: nowrap;
+}
+
+.diagnostics-table th:first-child,
+.diagnostics-table td:first-child,
+.diagnostics-table th:last-child,
+.diagnostics-table td:last-child {
+  white-space: normal;
+}
+
+.protocol-operations-page .table-wrap {
+  box-shadow: var(--shadow);
+}
+
+.protocol-diagnostics-page .table-wrap {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.protocol-diagnostics-page .connection-table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+}
+
+.search-field {
+  display: grid;
+  min-width: min(100%, 320px);
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 760;
+  text-transform: uppercase;
+}
+
+.search-field input {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+  padding: 11px 12px;
+}
+
+.search-field input:focus {
+  border-color: var(--accent);
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.troubleshooting-panel {
+  border-left: 4px solid var(--accent);
+}
+
+.command-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+
+.command-list code {
+  overflow-wrap: anywhere;
+}
+
+.connections-title {
+  margin-bottom: 0;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .icon-action {
@@ -1402,6 +1534,14 @@ code {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .diagnostics-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .section-heading {
+    display: grid;
+  }
+
   .workflow-links {
     grid-template-columns: 1fr;
   }
@@ -1445,6 +1585,10 @@ code {
   .metric-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .diagnostics-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 560px) {
@@ -1470,6 +1614,10 @@ code {
   }
 
   .metric-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .diagnostics-card-grid {
     grid-template-columns: 1fr;
   }
 

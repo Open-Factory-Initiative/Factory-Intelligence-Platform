@@ -3,7 +3,6 @@ import Link from "next/link";
 import {
   ApiConnectionBanner,
   ApiErrorPanel,
-  DemoDataBadge,
   StatusBadge,
 } from "./components/demo-state";
 import {
@@ -40,7 +39,6 @@ export default async function OverviewPage() {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <DemoDataBadge />
           <h1>{overview.ok ? overview.context.siteName : "Operations Workbench"}</h1>
           <p className="lead">
             {overview.ok

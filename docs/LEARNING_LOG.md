@@ -22,6 +22,61 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-25 - Protocol Diagnostics Page
+
+### What changed
+
+Added a Protocol Diagnostics Workbench route that shows API-backed health cards
+for OPC-UA, MQTT, BACnet, the FIP API, and ingestion, plus configured
+connection diagnostics and a searchable source mapping table. Follow-up UI
+polish aligned the Protocol Operations pages around the same heading rhythm,
+removed the visible simulator-backed demo data card, and constrained long
+diagnostics tables so local test profiles do not make the page unwieldy. The
+demo runbook, information architecture notes, and safety-copy tests were also
+updated so they keep simulator-backed boundaries without requiring the removed
+visible card.
+
+### Why it matters
+
+This gives operators a Demo-Factory-style diagnostics view without copying
+Demo-Factory state into FIP. The page reads existing FIP API data: connection
+profiles, read-only connection test results, API health, and process signals.
+
+### How it works
+
+The server page loads health, connection profiles, and process signals in
+parallel. It then calls the existing read-only test endpoint for each configured
+connection and passes those results to a small client component. The client
+component summarizes protocol status cards, shows configured connection status
+and readable test messages, and filters the source mapping table in the browser.
+
+### How to run it
+
+Start the local demo API and web app, then open `/protocol-diagnostics`:
+
+```bash
+make demo
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+cd apps/web && npm run build
+cd apps/web && npm run test:e2e
+```
+
+### What to learn next
+
+The diagnostics page currently derives source mappings from connection profile
+source identifiers and `mapping_reference` values. The next learning step is a
+dedicated tag/source browser backed by explicit mapping records.
+
 ## 2026-05-25 - BACnet Read-Only Adapter Foundation
 
 ### What changed

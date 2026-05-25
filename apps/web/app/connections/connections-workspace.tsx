@@ -178,8 +178,11 @@ export function ConnectionsWorkspace({
 
   return (
     <div className="connections-workspace">
-      <h1 className="connections-title">Connections</h1>
-      <div className="connections-actions">
+      <header className="page-heading">
+        <div>
+          <span className="status-label">Protocol Operations</span>
+          <h1 className="connections-title">Connections</h1>
+        </div>
         <button
           aria-label="Add connection profile"
           className="icon-action add-connection-button"
@@ -188,7 +191,7 @@ export function ConnectionsWorkspace({
         >
           +
         </button>
-      </div>
+      </header>
       <section className="connection-table-shell" aria-label="Connections">
         <div className="table-wrap">
           <table className="connection-table">

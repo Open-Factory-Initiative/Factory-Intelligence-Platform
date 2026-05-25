@@ -13,10 +13,6 @@ type ApiConnectionBannerProps = {
   health?: HealthResponse;
 };
 
-type DemoDataBadgeProps = {
-  label?: string;
-};
-
 type EmptyStateProps = {
   nextStep?: string;
   title: string;
@@ -102,19 +98,6 @@ export function ApiErrorPanel({
   );
 }
 
-export function DemoDataBadge({
-  label = "Simulator-backed demo data",
-}: DemoDataBadgeProps) {
-  return (
-    <span className="demo-notice">
-      <span className="demo-notice-label">{label}</span>
-      <span className="demo-notice-copy">
-        Synthetic local scenario; not real plant data.
-      </span>
-    </span>
-  );
-}
-
 export function EmptyState({ nextStep, title, text }: EmptyStateProps) {
   return (
     <div className="state-panel" role="status">
@@ -135,10 +118,9 @@ export function MissingDataPanel({ nextStep, text, title }: MissingDataPanelProp
   );
 }
 
-export function LoadingState({ title = "Loading simulator-backed demo data" }: LoadingStateProps) {
+export function LoadingState({ title = "Loading local demo data" }: LoadingStateProps) {
   return (
     <section className="content-panel loading-panel" aria-busy="true">
-      <DemoDataBadge />
       <div className="state-panel" role="status">
         <strong>{title}</strong>
         <span>Connecting to the local FastAPI demo backend.</span>
