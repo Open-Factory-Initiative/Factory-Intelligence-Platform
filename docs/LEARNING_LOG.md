@@ -22,6 +22,57 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-25 - MQTT Read-Only Adapter Foundation
+
+### What changed
+
+Added a read-only MQTT adapter foundation that loads enabled MQTT connection
+profiles, consumes configured topic filters through an injected message source,
+and emits normalized `process.measurement.recorded` FactoryEvents from
+Sparkplug-style JSON demo payloads.
+
+### Why it matters
+
+This implements the next protocol adapter step after OPC-UA while preserving
+the same safety boundary: configured source reads flow into FactoryEvents, but
+the adapter does not publish commands, browse arbitrary topics, perform
+writeback, or add UI ingestion controls.
+
+### How it works
+
+`load_enabled_mqtt_profiles()` reads the local connection profile store and
+filters to enabled MQTT profiles. `run_mqtt_read_only_adapter()` passes each
+profile to an `MqttMessageSource`, which reads messages from the profile's
+configured topic filters. The adapter validates topic filters, parses
+Sparkplug-style JSON with a `metrics` array, maps numeric metrics into process
+measurement events, and records the profile ID, topic, metric name, adapter
+name, and poll index in source metadata. Broker-unavailable, malformed payload,
+and unmapped topic states raise clear adapter errors.
+
+### How to run it
+
+The foundation is currently exercised from Python code and tests. It reads the
+same local profile store used by the connection profile API and writes to the
+same event store interface used by ingestion.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_mqtt_read_only_adapter.py
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/mqtt_read_only_adapter.py`
+- `services/ingestion/tests/test_mqtt_read_only_adapter.py`
+- `services/ingestion/README.md`
+
+### What to learn next
+
+Add a real broker-backed message source once connector runtime orchestration and
+secret resolution are defined, then keep publish/writeback behavior out of that
+runtime unless a dedicated ADR explicitly approves it.
+
 ## 2026-05-24 - OPC-UA Read-Only Adapter Foundation
 
 ### What changed
