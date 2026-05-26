@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import { StatusBadge } from "../components/demo-state";
 import {
@@ -33,6 +33,7 @@ type QualityStatusFilter =
   | "all"
   | SourceQuality
   | ConnectionHealthState;
+type GroupMode = "source" | "connection" | "asset" | "factoryEvent" | "flat";
 
 type SourceEntry = {
   areaId: string | null;
@@ -53,10 +54,24 @@ type SourceEntry = {
 };
 
 type SourceGroup = {
-  connectionId: string;
-  connectionName: string;
+  id: string;
+  title: string;
+  eyebrow: string;
+  subtitle: string;
+  context: string | null;
   entries: SourceEntry[];
-  protocol: Protocol;
+};
+
+type SourceSummary = {
+  disabledCount: number;
+  entriesCount: number;
+  eventContextCount: number;
+  goodQualityCount: number;
+  mappedCount: number;
+  nonGoodQualityCount: number;
+  protocolNames: string[];
+  uniqueSourceCount: number;
+  unmappedCount: number;
 };
 
 const protocols: Array<"all" | Protocol> = ["all", "opcua", "mqtt", "bacnet"];
@@ -78,6 +93,13 @@ const qualityStatusOptions: QualityStatusFilter[] = [
   "failed",
   "unknown",
   "disabled",
+];
+const groupModes: Array<{ label: string; value: GroupMode }> = [
+  { label: "Source", value: "source" },
+  { label: "Connection", value: "connection" },
+  { label: "Asset", value: "asset" },
+  { label: "FactoryEvent", value: "factoryEvent" },
+  { label: "Flat list", value: "flat" },
 ];
 
 export function TagSourceBrowserWorkspace({
@@ -101,6 +123,21 @@ export function TagSourceBrowserWorkspace({
   const [qualityStatusFilter, setQualityStatusFilter] =
     useState<QualityStatusFilter>("all");
   const [query, setQuery] = useState("");
+  const [groupMode, setGroupMode] = useState<GroupMode>("source");
+  const [selectedEntry, setSelectedEntry] = useState<SourceEntry | null>(null);
+
+  useEffect(() => {
+    if (selectedEntry === null) {
+      return undefined;
+    }
+    function closeOnEscape(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setSelectedEntry(null);
+      }
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [selectedEntry]);
 
   const sourceEntries = useMemo(
     () => buildSourceEntries({ areas, equipment, events, processSignals, profiles }),
@@ -128,7 +165,45 @@ export function TagSourceBrowserWorkspace({
       sourceEntries,
     ],
   );
-  const groupedEntries = useMemo(() => groupEntries(visibleEntries), [visibleEntries]);
+  const summary = useMemo(() => computeSummary(visibleEntries), [visibleEntries]);
+  const activeFilters = useMemo(
+    () =>
+      buildActiveFilters({
+        areaFilter,
+        areaOptions,
+        assetFilter,
+        assetOptions,
+        mappingStateFilter,
+        protocolFilter,
+        qualityStatusFilter,
+        query,
+      }),
+    [
+      areaFilter,
+      areaOptions,
+      assetFilter,
+      assetOptions,
+      mappingStateFilter,
+      protocolFilter,
+      qualityStatusFilter,
+      query,
+    ],
+  );
+  const groups = useMemo(() => {
+    if (groupMode === "source") {
+      return groupBySource(visibleEntries);
+    }
+    if (groupMode === "connection") {
+      return groupByConnection(visibleEntries);
+    }
+    if (groupMode === "asset") {
+      return groupByAsset(visibleEntries);
+    }
+    if (groupMode === "factoryEvent") {
+      return groupByFactoryEvent(visibleEntries);
+    }
+    return [];
+  }, [groupMode, visibleEntries]);
 
   const loadErrors = [
     profilesError,
@@ -137,6 +212,15 @@ export function TagSourceBrowserWorkspace({
     areasError,
     eventsError,
   ].filter((error): error is string => error !== null);
+
+  function resetFilters() {
+    setProtocolFilter("all");
+    setMappingStateFilter("all");
+    setAreaFilter("all");
+    setAssetFilter("all");
+    setQualityStatusFilter("all");
+    setQuery("");
+  }
 
   return (
     <div className="tag-source-browser-workspace">
@@ -147,8 +231,8 @@ export function TagSourceBrowserWorkspace({
         </div>
       </header>
 
-      <section className="data-card" aria-labelledby="source-browser-filters-title">
-        <div className="section-heading">
+      <section className="source-browser-toolbar" aria-labelledby="source-browser-filters-title">
+        <div className="source-browser-toolbar-heading">
           <div>
             <span className="status-label">Read-only source inspection</span>
             <h2 id="source-browser-filters-title">Filters</h2>
@@ -165,7 +249,17 @@ export function TagSourceBrowserWorkspace({
           </div>
         ) : null}
 
-        <div className="source-filter-grid">
+        <div className="source-filter-toolbar">
+          <label className="search-field source-search-field">
+            <span>Search</span>
+            <input
+              aria-label="Search source entries"
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search tags, topics, objects, connections..."
+              type="search"
+              value={query}
+            />
+          </label>
           <label className="search-field">
             <span>Protocol</span>
             <select
@@ -183,19 +277,33 @@ export function TagSourceBrowserWorkspace({
             </select>
           </label>
           <label className="search-field">
-            <span>Mapping status</span>
+            <span>Mapping</span>
             <select
               aria-label="Filter by mapping status"
               onChange={(event) =>
-                setMappingStateFilter(
-                  event.target.value as (typeof mappingStates)[number],
-                )
+                setMappingStateFilter(event.target.value as (typeof mappingStates)[number])
               }
               value={mappingStateFilter}
             >
               {mappingStates.map((state) => (
                 <option key={state} value={state}>
                   {state === "all" ? "All mapping states" : formatEnum(state)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="search-field">
+            <span>Quality/status</span>
+            <select
+              aria-label="Filter by quality or status"
+              onChange={(event) =>
+                setQualityStatusFilter(event.target.value as QualityStatusFilter)
+              }
+              value={qualityStatusFilter}
+            >
+              {qualityStatusOptions.map((status) => (
+                <option key={status} value={status}>
+                  {status === "all" ? "All quality/status" : formatEnum(status)}
                 </option>
               ))}
             </select>
@@ -230,40 +338,53 @@ export function TagSourceBrowserWorkspace({
               ))}
             </select>
           </label>
-          <label className="search-field">
-            <span>Quality/status</span>
-            <select
-              aria-label="Filter by quality or status"
-              onChange={(event) =>
-                setQualityStatusFilter(event.target.value as QualityStatusFilter)
-              }
-              value={qualityStatusFilter}
-            >
-              {qualityStatusOptions.map((status) => (
-                <option key={status} value={status}>
-                  {status === "all" ? "All quality/status" : formatEnum(status)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="search-field">
-            <span>Search</span>
-            <input
-              aria-label="Search source entries"
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search tag, topic, object, connection, mapping, or signal"
-              type="search"
-              value={query}
-            />
-          </label>
         </div>
+
+        <ActiveFilterChips
+          activeFilters={activeFilters}
+          onClearAll={resetFilters}
+          onRemove={(key) => {
+            if (key === "query") {
+              setQuery("");
+            } else if (key === "protocol") {
+              setProtocolFilter("all");
+            } else if (key === "mapping") {
+              setMappingStateFilter("all");
+            } else if (key === "quality") {
+              setQualityStatusFilter("all");
+            } else if (key === "area") {
+              setAreaFilter("all");
+            } else if (key === "asset") {
+              setAssetFilter("all");
+            }
+          }}
+        />
       </section>
 
-      <section className="data-card" aria-labelledby="source-browser-results-title">
-        <div className="section-heading">
+      <section className="data-card source-results-card" aria-labelledby="source-browser-results-title">
+        <div className="section-heading source-results-heading">
           <div>
-            <span className="status-label">Grouped by protocol and connection</span>
+            <span className="status-label">Grouped source inventory</span>
             <h2 id="source-browser-results-title">Source Entries</h2>
+          </div>
+        </div>
+
+        <SummaryStrip summary={summary} />
+
+        <div className="source-group-mode" aria-label="Grouped by">
+          <span>Grouped by:</span>
+          <div className="segmented-control" role="group" aria-label="Choose source grouping">
+            {groupModes.map((mode) => (
+              <button
+                aria-pressed={groupMode === mode.value}
+                className={groupMode === mode.value ? "active" : ""}
+                key={mode.value}
+                onClick={() => setGroupMode(mode.value)}
+                type="button"
+              >
+                {mode.label}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -277,76 +398,318 @@ export function TagSourceBrowserWorkspace({
           </div>
         ) : visibleEntries.length === 0 ? (
           <div className="empty-state">
-            <strong>No source entries match the current filters.</strong>
+            <strong>No sources match the current filters.</strong>
             <span>Adjust protocol, mapping status, area, asset, quality, or search text.</span>
+            <button className="secondary-action" onClick={resetFilters} type="button">
+              Reset filters
+            </button>
+          </div>
+        ) : groupMode === "flat" ? (
+          <div className="table-wrap source-results-table-wrap">
+            <SourceEntryTable
+              apiBaseUrl={apiBaseUrl}
+              entries={visibleEntries}
+              mode="flat"
+              onSelectEntry={setSelectedEntry}
+            />
+          </div>
+        ) : groups.length === 0 ? (
+          <div className="empty-state">
+            <strong>No source groups are available.</strong>
+            <span>Reset filters or switch to Flat list.</span>
+            <button className="secondary-action" onClick={resetFilters} type="button">
+              Reset filters
+            </button>
           </div>
         ) : (
-          <div className="source-group-list">
-            {groupedEntries.map((group) => (
-              <article
-                className="source-group"
-                key={`${group.protocol}-${group.connectionId}`}
-              >
-                <div className="source-group-heading">
-                  <div>
-                    <span className="status-label">{formatProtocol(group.protocol)}</span>
-                    <h3>{group.connectionName}</h3>
-                  </div>
-                  <span>{group.entries.length} source entries</span>
-                </div>
-                <div className="table-wrap">
-                  <table
-                    aria-label={`Sources for ${group.connectionName}`}
-                    className="connection-table source-browser-table"
-                  >
-                    <thead>
-                      <tr>
-                        <th>Source</th>
-                        <th>Mapping state</th>
-                        <th>Quality/status</th>
-                        <th>Asset/area</th>
-                        <th>FactoryEvent context</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {group.entries.map((entry) => (
-                        <tr
-                          key={`${entry.connectionId}-${entry.sourceReference}`}
-                        >
-                          <td>
-                            <strong>{entry.sourceReference}</strong>
-                            <span>
-                              {entry.sourceType} · {entry.mappingReference}
-                            </span>
-                          </td>
-                          <td>
-                            <StatusBadge
-                              tone={mappingStateTone(entry.mappingState)}
-                              value={entry.mappingState}
-                            />
-                          </td>
-                          <td>
-                            <StatusBadge
-                              tone={qualityStatusTone(entry)}
-                              value={entry.quality !== "unknown" ? entry.quality : entry.connectionHealth}
-                            />
-                          </td>
-                          <td>
-                            <strong>{entry.equipmentName}</strong>
-                            <span>{entry.areaName}</span>
-                          </td>
-                          <td>{renderFactoryEventContext(entry, apiBaseUrl)}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </article>
+          <div className="source-accordion-list">
+            {groups.map((group) => (
+              <SourceGroupDisclosure
+                apiBaseUrl={apiBaseUrl}
+                group={group}
+                groupMode={groupMode}
+                key={group.id}
+                onSelectEntry={setSelectedEntry}
+              />
             ))}
           </div>
         )}
       </section>
+
+      {selectedEntry ? (
+        <SourceDetailsDrawer
+          apiBaseUrl={apiBaseUrl}
+          entry={selectedEntry}
+          onClose={() => setSelectedEntry(null)}
+        />
+      ) : null}
     </div>
+  );
+}
+
+function ActiveFilterChips({
+  activeFilters,
+  onClearAll,
+  onRemove,
+}: {
+  activeFilters: Array<{ key: string; label: string }>;
+  onClearAll: () => void;
+  onRemove: (key: string) => void;
+}) {
+  if (activeFilters.length === 0) {
+    return null;
+  }
+  return (
+    <div className="active-filter-row" aria-label="Active filters">
+      <span>Filters:</span>
+      {activeFilters.map((filter) => (
+        <button
+          className="filter-chip"
+          key={filter.key}
+          onClick={() => onRemove(filter.key)}
+          type="button"
+        >
+          {filter.label}
+          <span aria-hidden="true">x</span>
+        </button>
+      ))}
+      <button className="clear-filters-button" onClick={onClearAll} type="button">
+        Reset filters
+      </button>
+    </div>
+  );
+}
+
+function SummaryStrip({ summary }: { summary: SourceSummary }) {
+  const items = [
+    `${summary.entriesCount} ${pluralize("entry", summary.entriesCount)}`,
+    `${summary.uniqueSourceCount} unique ${pluralize("source", summary.uniqueSourceCount)}`,
+    `${summary.mappedCount} mapped`,
+    summary.unmappedCount > 0 ? `${summary.unmappedCount} unmapped` : null,
+    summary.disabledCount > 0 ? `${summary.disabledCount} disabled` : null,
+    `${summary.goodQualityCount} good quality`,
+    summary.nonGoodQualityCount > 0 ? `${summary.nonGoodQualityCount} non-good quality` : null,
+    summary.protocolNames.length > 0 ? summary.protocolNames.join(", ") : "No protocols",
+    summary.eventContextCount > 0 ? `${summary.eventContextCount} with FactoryEvent context` : null,
+  ].filter((item): item is string => item !== null);
+
+  return (
+    <div className="source-summary-strip" aria-label="Filtered source summary">
+      {items.map((item) => (
+        <span key={item}>{item}</span>
+      ))}
+    </div>
+  );
+}
+
+function SourceGroupDisclosure({
+  apiBaseUrl,
+  group,
+  groupMode,
+  onSelectEntry,
+}: {
+  apiBaseUrl: string;
+  group: SourceGroup;
+  groupMode: GroupMode;
+  onSelectEntry: (entry: SourceEntry) => void;
+}) {
+  const rollups = getRollups(group.entries);
+  return (
+    <details className="source-result-group">
+      <summary>
+        <div className="source-group-summary-main">
+          <span className="source-group-eyebrow">{group.eyebrow}</span>
+          <strong>{group.title}</strong>
+          <span>{group.subtitle}</span>
+          {group.context ? <span>{group.context}</span> : null}
+        </div>
+        <div className="source-group-rollups">
+          <span>{rollups.entriesCount} entries</span>
+          <span>{rollups.mappedCount} mapped</span>
+          {rollups.unmappedCount > 0 ? <span>{rollups.unmappedCount} unmapped</span> : null}
+          {rollups.disabledCount > 0 ? <span>{rollups.disabledCount} disabled</span> : null}
+          <span>{rollups.goodQualityCount} good quality</span>
+        </div>
+      </summary>
+      <div className="table-wrap source-results-table-wrap">
+        <SourceEntryTable
+          apiBaseUrl={apiBaseUrl}
+          entries={group.entries}
+          groupMode={groupMode}
+          mode="group"
+          onSelectEntry={onSelectEntry}
+        />
+      </div>
+    </details>
+  );
+}
+
+function SourceEntryTable({
+  apiBaseUrl,
+  entries,
+  groupMode,
+  mode,
+  onSelectEntry,
+}: {
+  apiBaseUrl: string;
+  entries: SourceEntry[];
+  groupMode?: GroupMode;
+  mode: "flat" | "group";
+  onSelectEntry: (entry: SourceEntry) => void;
+}) {
+  const showFactoryEvent = mode === "flat" || groupMode === "connection" || groupMode === "asset";
+  const showAssetArea = mode === "flat" || groupMode === "connection" || groupMode === "factoryEvent";
+  const showProtocol = mode === "flat" || groupMode === "asset" || groupMode === "factoryEvent";
+  const showConnection = mode === "flat" || groupMode !== "connection";
+  const showSource = mode === "flat" || groupMode !== "source";
+  const showSourcePath = mode === "group" && groupMode === "source";
+
+  return (
+    <table className="connection-table source-browser-table compact-source-table">
+      <thead>
+        <tr>
+          {showSource ? <th>Source/tag</th> : null}
+          {showProtocol ? <th>Protocol</th> : null}
+          {showConnection ? <th>Connection/Profile</th> : null}
+          <th>Mapping state</th>
+          <th>Quality/status</th>
+          {showAssetArea ? <th>Asset/area</th> : null}
+          {showSourcePath ? <th>Source URI/path</th> : null}
+          {showFactoryEvent ? <th>FactoryEvent context</th> : null}
+        </tr>
+      </thead>
+      <tbody>
+        {entries.map((entry) => (
+          <tr
+            className="source-entry-row"
+            key={`${entry.connectionId}-${entry.sourceReference}-${entry.mappingReference}`}
+            onClick={() => onSelectEntry(entry)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onSelectEntry(entry);
+              }
+            }}
+            tabIndex={0}
+          >
+            {showSource ? (
+              <td>
+                <strong>{entry.sourceReference}</strong>
+                <span>{entry.sourceType}</span>
+              </td>
+            ) : null}
+            {showProtocol ? <td>{formatProtocol(entry.protocol)}</td> : null}
+            {showConnection ? (
+              <td>
+                <strong>{entry.connectionName}</strong>
+                <span>{entry.connectionId}</span>
+              </td>
+            ) : null}
+            <td>
+              <StatusBadge tone={mappingStateTone(entry.mappingState)} value={entry.mappingState} />
+            </td>
+            <td>
+              <StatusBadge tone={qualityStatusTone(entry)} value={displayQualityStatus(entry)} />
+            </td>
+            {showAssetArea ? (
+              <td>
+                <strong>{entry.equipmentName}</strong>
+                <span>{entry.areaName}</span>
+              </td>
+            ) : null}
+            {showSourcePath ? <td>{entry.mappingReference}</td> : null}
+            {showFactoryEvent ? <td>{renderFactoryEventContext(entry, apiBaseUrl)}</td> : null}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function SourceDetailsDrawer({
+  apiBaseUrl,
+  entry,
+  onClose,
+}: {
+  apiBaseUrl: string;
+  entry: SourceEntry;
+  onClose: () => void;
+}) {
+  const eventId = entry.event?.event_id ?? "No FactoryEvent observed";
+  return (
+    <div className="source-drawer-backdrop" role="presentation">
+      <aside
+        aria-labelledby="source-details-title"
+        aria-modal="true"
+        className="source-details-drawer"
+        role="dialog"
+      >
+        <div className="modal-header">
+          <div>
+            <span className="status-label">Read-only diagnostics</span>
+            <h2 id="source-details-title">Source Details</h2>
+          </div>
+          <button
+            aria-label="Close source details"
+            className="icon-action modal-close"
+            onClick={onClose}
+            type="button"
+          >
+            x
+          </button>
+        </div>
+        <dl className="source-detail-list">
+          <SourceDetail label="Source/tag" value={entry.sourceReference} />
+          <SourceDetail label="Protocol" value={formatProtocol(entry.protocol)} />
+          <SourceDetail label="Source type" value={entry.sourceType} />
+          <SourceDetail label="Connection/profile" value={`${entry.connectionName} (${entry.connectionId})`} />
+          <SourceDetail label="Mapping state" value={formatEnum(entry.mappingState)} />
+          <SourceDetail label="Quality/status" value={formatEnum(displayQualityStatus(entry))} />
+          <SourceDetail label="Asset" value={entry.equipmentName} />
+          <SourceDetail label="Area" value={entry.areaName} />
+          <SourceDetail label="FactoryEvent type/name" value={entry.event?.event_type ?? "Unavailable"} />
+          <SourceDetail label="FactoryEvent ID/context" value={eventId} />
+          <SourceDetail label="Source URI/path" value={entry.mappingReference} />
+          <SourceDetail label="Raw identifier" value={entry.sourceReference} />
+        </dl>
+        {entry.event ? (
+          <a
+            className="context-link source-details-link"
+            href={`${apiBaseUrl}/events/${encodeURIComponent(entry.event.event_id)}`}
+          >
+            Open FactoryEvent {entry.event.event_id}
+          </a>
+        ) : null}
+        <div className="source-detail-actions">
+          <CopyButton label="Copy source/tag" value={entry.sourceReference} />
+          <CopyButton label="Copy source URI/path" value={entry.mappingReference} />
+          {entry.event ? <CopyButton label="Copy FactoryEvent ID/context" value={entry.event.event_id} /> : null}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function SourceDetail({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function CopyButton({ label, value }: { label: string; value: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copyValue() {
+    await navigator.clipboard.writeText(value);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  }
+  return (
+    <button className="secondary-action" onClick={copyValue} type="button">
+      {copied ? "Copied" : label}
+    </button>
   );
 }
 
@@ -531,25 +894,6 @@ function filterSourceEntries(
   });
 }
 
-function groupEntries(entries: SourceEntry[]): SourceGroup[] {
-  const groups = new Map<string, SourceGroup>();
-  for (const entry of entries) {
-    const key = `${entry.protocol}-${entry.connectionId}`;
-    const existing = groups.get(key);
-    if (existing) {
-      existing.entries.push(entry);
-      continue;
-    }
-    groups.set(key, {
-      connectionId: entry.connectionId,
-      connectionName: entry.connectionName,
-      entries: [entry],
-      protocol: entry.protocol,
-    });
-  }
-  return Array.from(groups.values());
-}
-
 function buildAreaOptions(entries: SourceEntry[]) {
   const options = new Map<string, string>();
   for (const entry of entries) {
@@ -574,6 +918,193 @@ function buildAssetOptions(entries: SourceEntry[]) {
   );
 }
 
+function buildActiveFilters({
+  areaFilter,
+  areaOptions,
+  assetFilter,
+  assetOptions,
+  mappingStateFilter,
+  protocolFilter,
+  qualityStatusFilter,
+  query,
+}: {
+  areaFilter: string;
+  areaOptions: Array<{ id: string; name: string }>;
+  assetFilter: string;
+  assetOptions: Array<{ id: string; name: string }>;
+  mappingStateFilter: (typeof mappingStates)[number];
+  protocolFilter: (typeof protocols)[number];
+  qualityStatusFilter: QualityStatusFilter;
+  query: string;
+}) {
+  const filters: Array<{ key: string; label: string }> = [];
+  if (query.trim().length > 0) {
+    filters.push({ key: "query", label: `Search = ${query.trim()}` });
+  }
+  if (protocolFilter !== "all") {
+    filters.push({ key: "protocol", label: `Protocol = ${formatProtocol(protocolFilter)}` });
+  }
+  if (mappingStateFilter !== "all") {
+    filters.push({ key: "mapping", label: `Mapping = ${formatEnum(mappingStateFilter)}` });
+  }
+  if (qualityStatusFilter !== "all") {
+    filters.push({ key: "quality", label: `Quality = ${formatEnum(qualityStatusFilter)}` });
+  }
+  if (areaFilter !== "all") {
+    filters.push({
+      key: "area",
+      label: `Area = ${areaOptions.find((area) => area.id === areaFilter)?.name ?? areaFilter}`,
+    });
+  }
+  if (assetFilter !== "all") {
+    filters.push({
+      key: "asset",
+      label: `Asset = ${assetOptions.find((asset) => asset.id === assetFilter)?.name ?? assetFilter}`,
+    });
+  }
+  return filters;
+}
+
+function computeSummary(entries: SourceEntry[]): SourceSummary {
+  const rollups = getRollups(entries);
+  return {
+    disabledCount: rollups.disabledCount,
+    entriesCount: entries.length,
+    eventContextCount: entries.filter((entry) => entry.event !== null).length,
+    goodQualityCount: rollups.goodQualityCount,
+    mappedCount: rollups.mappedCount,
+    nonGoodQualityCount: entries.filter((entry) => displayQualityStatus(entry) !== "good").length,
+    protocolNames: Array.from(new Set(entries.map((entry) => formatProtocol(entry.protocol)))).sort(),
+    uniqueSourceCount: new Set(entries.map(getSourceKey)).size,
+    unmappedCount: rollups.unmappedCount,
+  };
+}
+
+function getRollups(entries: SourceEntry[]) {
+  return {
+    disabledCount: entries.filter((entry) => entry.mappingState === "disabled").length,
+    entriesCount: entries.length,
+    goodQualityCount: entries.filter((entry) => displayQualityStatus(entry) === "good").length,
+    mappedCount: entries.filter((entry) => entry.mappingState === "mapped").length,
+    unmappedCount: entries.filter((entry) => entry.mappingState === "unmapped").length,
+  };
+}
+
+function groupBySource(entries: SourceEntry[]): SourceGroup[] {
+  return buildGroups(entries, getSourceKey, (groupEntries, key) => {
+    const first = groupEntries[0];
+    return {
+      context: consistentFactoryEvent(groupEntries),
+      eyebrow: consistentValue(groupEntries, (entry) => entry.sourceType) ?? "Mixed source types",
+      id: `source-${key}`,
+      subtitle: [
+        consistentValue(groupEntries, (entry) => entry.equipmentName),
+        consistentValue(groupEntries, (entry) => entry.areaName),
+      ]
+        .filter((item): item is string => Boolean(item))
+        .join(" · "),
+      title: first?.sourceReference ?? "Unknown source",
+    };
+  });
+}
+
+function groupByConnection(entries: SourceEntry[]): SourceGroup[] {
+  return buildGroups(entries, getConnectionKey, (groupEntries, key) => {
+    const first = groupEntries[0];
+    return {
+      context: null,
+      eyebrow: first ? formatProtocol(first.protocol) : "Connection",
+      id: `connection-${key}`,
+      subtitle: `${new Set(groupEntries.map(getSourceKey)).size} unique sources`,
+      title: first?.connectionName ?? "Unknown connection",
+    };
+  });
+}
+
+function groupByAsset(entries: SourceEntry[]): SourceGroup[] {
+  return buildGroups(entries, getAssetKey, (groupEntries, key) => {
+    const first = groupEntries[0];
+    return {
+      context: null,
+      eyebrow: "Asset",
+      id: `asset-${key}`,
+      subtitle: first?.areaName ?? "Unmapped area",
+      title: first?.equipmentName ?? "Unmapped asset",
+    };
+  });
+}
+
+function groupByFactoryEvent(entries: SourceEntry[]): SourceGroup[] {
+  return buildGroups(entries, getFactoryEventKey, (groupEntries, key) => {
+    const firstEvent = groupEntries.find((entry) => entry.event !== null)?.event ?? null;
+    return {
+      context: firstEvent ? `FactoryEvent: ${firstEvent.event_id}` : "FactoryEvent context unavailable",
+      eyebrow: firstEvent?.event_type ?? "No FactoryEvent context",
+      id: `factory-event-${key}`,
+      subtitle: `${new Set(groupEntries.map(getSourceKey)).size} unique sources`,
+      title: firstEvent ? "Open FactoryEvent" : "No FactoryEvent observed",
+    };
+  });
+}
+
+function buildGroups(
+  entries: SourceEntry[],
+  keyForEntry: (entry: SourceEntry) => string,
+  describeGroup: (entries: SourceEntry[], key: string) => Omit<SourceGroup, "entries">,
+): SourceGroup[] {
+  const groups = new Map<string, SourceEntry[]>();
+  for (const entry of entries) {
+    const key = keyForEntry(entry);
+    const existing = groups.get(key);
+    if (existing) {
+      existing.push(entry);
+    } else {
+      groups.set(key, [entry]);
+    }
+  }
+  return Array.from(groups, ([key, groupEntries]) => ({
+    ...describeGroup(groupEntries, key),
+    entries: groupEntries,
+  }));
+}
+
+function getSourceKey(entry: SourceEntry): string {
+  return normalizeToken(`${entry.protocol}-${entry.sourceReference}`) || "unknown-source";
+}
+
+function getConnectionKey(entry: SourceEntry): string {
+  return normalizeToken(`${entry.protocol}-${entry.connectionId}`) || "unknown-connection";
+}
+
+function getAssetKey(entry: SourceEntry): string {
+  return normalizeToken(entry.equipmentId ?? entry.equipmentName) || "unmapped-asset";
+}
+
+function getFactoryEventKey(entry: SourceEntry): string {
+  return normalizeToken(entry.event?.event_id ?? "no-factory-event") || "no-factory-event";
+}
+
+function consistentValue(entries: SourceEntry[], selectValue: (entry: SourceEntry) => string): string | null {
+  const values = new Set(entries.map(selectValue).filter((value) => value.length > 0));
+  if (values.size === 1) {
+    return Array.from(values)[0];
+  }
+  return null;
+}
+
+function consistentFactoryEvent(entries: SourceEntry[]): string | null {
+  const eventIds = new Set(
+    entries.map((entry) => entry.event?.event_id).filter((value): value is string => Boolean(value)),
+  );
+  if (eventIds.size === 1) {
+    return `FactoryEvent: ${Array.from(eventIds)[0]}`;
+  }
+  if (eventIds.size > 1) {
+    return `${eventIds.size} FactoryEvents`;
+  }
+  return null;
+}
+
 function renderFactoryEventContext(entry: SourceEntry, apiBaseUrl: string) {
   if (entry.signal === null) {
     return <span>Mapping required before FactoryEvent context is available.</span>;
@@ -589,10 +1120,15 @@ function renderFactoryEventContext(entry: SourceEntry, apiBaseUrl: string) {
     <a
       className="context-link"
       href={`${apiBaseUrl}/events/${encodeURIComponent(entry.event.event_id)}`}
+      onClick={(event) => event.stopPropagation()}
     >
       Open FactoryEvent {entry.event.event_id}
     </a>
   );
+}
+
+function displayQualityStatus(entry: SourceEntry): SourceQuality | ConnectionHealthState {
+  return entry.quality !== "unknown" ? entry.quality : entry.connectionHealth;
 }
 
 function normalizeToken(value: string): string {
@@ -621,6 +1157,13 @@ function formatProtocol(protocol: Protocol): string {
 
 function formatEnum(value: string): string {
   return value.replaceAll("_", " ");
+}
+
+function pluralize(word: string, count: number): string {
+  if (word === "entry") {
+    return count === 1 ? "entry" : "entries";
+  }
+  return count === 1 ? word : `${word}s`;
 }
 
 function mappingStateTone(state: MappingState) {

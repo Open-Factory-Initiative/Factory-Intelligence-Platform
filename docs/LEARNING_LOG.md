@@ -65,6 +65,64 @@ checkout and continue into the existing lint, typecheck, and test steps.
 Review the workflow warning about Node.js 20-based actions and plan an
 `actions/checkout` upgrade separately from this checkout-permission fix.
 
+## 2026-05-26 - Tag/Source Browser progressive disclosure
+
+### What changed
+
+Redesigned the Tag/Source Browser so the same source inventory appears through
+compact filters, filtered summary counts, grouping controls, collapsible result
+groups, and a read-only Source Details drawer.
+
+### Why it matters
+
+Duplicate source references can appear across multiple connection profiles. The
+default Source grouping collapses those repeated-looking entries so operators
+can understand one tag first, then expand only when they need per-profile
+details.
+
+### How it works
+
+The page still loads connection profiles, process signals, equipment, areas, and
+events through the existing API calls. Client-side helpers derive source entries,
+compute rollups from the filtered results, group by Source, Connection, Asset,
+or FactoryEvent, and move row-level fields into the drawer.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/tag-source-browser`.
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+cd apps/web && npm run build
+```
+
+Rendered QA used the already-running local Workbench at
+`http://127.0.0.1:3000/tag-source-browser` with the local API at
+`http://127.0.0.1:8000`.
+
+### Key files
+
+- `apps/web/app/tag-source-browser/tag-source-browser-workspace.tsx`
+- `apps/web/app/globals.css`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+- `apps/web/tests/app-shell.test.mjs`
+
+### What to learn next
+
+Replace derived mapping state with explicit mapping records when the mapping API
+lands, then move grouping tests from source inspection into data-driven unit
+coverage.
+
 ## 2026-05-25 - Tag/Source Browser
 
 ### What changed

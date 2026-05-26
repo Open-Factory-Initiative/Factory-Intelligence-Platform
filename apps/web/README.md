@@ -94,11 +94,11 @@ pages. Those surfaces do not add production writeback controls.
   disabled profile support, local validation feedback, current health state,
   and test-connection diagnostics that do not start ingestion or industrial
   writeback
-- `/tag-source-browser` - Read-only tag/source browser that groups OPC-UA
-  nodes, MQTT topics, and BACnet objects by connection and protocol; supports
-  protocol, mapping state, mapped area/asset, quality/status, and search
-  filters; redacts credential details; and links mapped rows to normalized
-  FactoryEvent context when an event is available
+- `/tag-source-browser` - Read-only tag/source browser with compact filters,
+  filtered summary counts, Source/Connection/Asset/FactoryEvent/Flat grouping
+  modes, duplicate source consolidation by default, and a source details drawer;
+  redacts credential details and links mapped rows to normalized FactoryEvent
+  context when an event is available
 - `/detections` - Process Sentinel detection list with summary, severity,
   confidence, status, time window, work order, related assets, and detail links
 - `/detections/{detection_id}` - Read-only Process Sentinel detection detail
