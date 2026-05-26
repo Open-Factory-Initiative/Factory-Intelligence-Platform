@@ -73,6 +73,54 @@ def test_connection_profile_create_persists_unredacted_references_locally(
     assert "local/mqtt/packaging/client-auth" not in json.dumps(response.json())
 
 
+def test_connection_profile_update_returns_redacted_references_and_keeps_local_refs(
+    tmp_path: Path,
+) -> None:
+    client = client_for(tmp_path)
+    profile = load_profile("mqtt_connection_profile.json")
+    store_path = tmp_path / "connection_profiles.json"
+    client.post("/connection-profiles", json=profile)
+    updated_profile = copy.deepcopy(profile)
+    updated_profile["name"] = "Packaging UNS MQTT Updated"
+    updated_profile["updated_at"] = "2026-05-23T12:05:00Z"
+    updated_profile["mqtt"]["auth_secret_ref"]["ref"] = "local/mqtt/packaging/new-client-auth"
+    updated_profile["mqtt"]["ca_certificate_ref"]["ref"] = "local/mqtt/packaging/new-ca-cert"
+    updated_profile["mqtt"]["client_certificate_ref"]["ref"] = (
+        "local/mqtt/packaging/new-client-cert"
+    )
+
+    response = client.put(f"/connection-profiles/{profile['id']}", json=updated_profile)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["mqtt"]["auth_secret_ref"] == {
+        "configured": True,
+        "purpose": "username_password",
+    }
+    assert body["mqtt"]["ca_certificate_ref"] == {
+        "configured": True,
+        "purpose": "ca_certificate",
+    }
+    assert body["mqtt"]["client_certificate_ref"] == {
+        "configured": True,
+        "purpose": "client_certificate",
+    }
+    serialized_response = json.dumps(body)
+    assert "local/mqtt/packaging/new-client-auth" not in serialized_response
+    assert "local/mqtt/packaging/new-ca-cert" not in serialized_response
+    assert "local/mqtt/packaging/new-client-cert" not in serialized_response
+    stored_profiles = json.loads(store_path.read_text(encoding="utf-8"))
+    assert stored_profiles[0]["mqtt"]["auth_secret_ref"]["ref"] == (
+        "local/mqtt/packaging/new-client-auth"
+    )
+    assert stored_profiles[0]["mqtt"]["ca_certificate_ref"]["ref"] == (
+        "local/mqtt/packaging/new-ca-cert"
+    )
+    assert stored_profiles[0]["mqtt"]["client_certificate_ref"]["ref"] == (
+        "local/mqtt/packaging/new-client-cert"
+    )
+
+
 def test_connection_profile_update_replaces_existing_profile(tmp_path: Path) -> None:
     client = client_for(tmp_path)
     profile = load_profile("mqtt_connection_profile.json")
@@ -136,6 +184,20 @@ def test_connection_profile_validation_error_does_not_echo_raw_secret(
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "request_validation_failed"
     assert "super-secret-value" not in response.text
+
+
+def test_connection_profile_validation_error_does_not_echo_raw_certificate(
+    tmp_path: Path,
+) -> None:
+    client = client_for(tmp_path)
+    profile = load_profile("opcua_connection_profile.json")
+    profile["opcua"]["client_certificate_ref"]["certificate_pem"] = "raw-certificate-body"
+
+    response = client.post("/connection-profiles", json=profile)
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "request_validation_failed"
+    assert "raw-certificate-body" not in response.text
 
 
 def test_connection_profile_rejects_duplicate_and_path_id_mismatch(tmp_path: Path) -> None:

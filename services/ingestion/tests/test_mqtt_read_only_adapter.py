@@ -148,7 +148,9 @@ def test_mqtt_adapter_reads_profiles_and_maps_sparkplug_json_events(
             "topic_filters": ["spBv1.0/OFI/DDATA/#"],
         },
     )
-    _write_profiles(profile_store_path, [profile])
+    disabled_mqtt = _mqtt_profile_data(id="disabled-mqtt", enabled=False)
+    enabled_opcua = _load_fixture("opcua_connection_profile.json")
+    _write_profiles(profile_store_path, [disabled_mqtt, enabled_opcua, profile])
     events_store = JsonlEventStore(tmp_path / "events.jsonl")
     source = RecordingMqttMessageSource(
         [

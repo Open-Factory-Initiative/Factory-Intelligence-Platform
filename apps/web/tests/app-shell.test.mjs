@@ -67,6 +67,7 @@ test("tag source browser supports read-only source inspection and filters", () =
   const styles = readFileSync(join(root, "app/globals.css"), "utf8");
   const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
   const appReadme = readFileSync(join(root, "README.md"), "utf8");
+  const e2e = readFileSync(join(root, "e2e/operations-workbench-demo.spec.ts"), "utf8");
 
   assert.match(page, /listConnectionProfiles/);
   assert.match(page, /listProcessSignals/);
@@ -129,6 +130,9 @@ test("tag source browser supports read-only source inspection and filters", () =
   assert.match(styles, /source-details-drawer/);
   assert.match(styles, /source-browser-table/);
   assert.match(appReadme, /\/tag-source-browser/);
+  assert.match(e2e, /tag-source-browser/);
+  assert.match(e2e, /Source Details/);
+  assert.match(e2e, /No sources match the current filters/);
 });
 
 test("protocol diagnostics page uses FIP API data and searchable mapping UI", () => {
@@ -175,6 +179,7 @@ test("protocol diagnostics page uses FIP API data and searchable mapping UI", ()
   assert.match(styles, /search-field/);
   assert.match(e2e, /protocol-diagnostics/);
   assert.match(e2e, /Source Mapping Table/);
+  assert.match(e2e, /Connection profile is disabled; no protocol test was attempted/);
 });
 
 test("connections page supports read-only protocol profile setup", () => {

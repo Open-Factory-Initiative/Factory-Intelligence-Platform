@@ -30,6 +30,13 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("region", { name: "Protocol and platform health" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Connection Diagnostics" })).toBeVisible();
   await expect(page.getByRole("table").first()).toContainText("Last test result");
+  await expect(page.getByRole("table").first()).toContainText(
+    duplicateSourceProfiles.displayNames[0],
+  );
+  await expect(page.getByRole("table").first()).toContainText("disabled");
+  await expect(page.getByRole("table").first()).toContainText(
+    "Connection profile is disabled; no protocol test was attempted.",
+  );
   await expect(page.getByRole("heading", { name: "Source Mapping Table" })).toBeVisible();
   await expect(page.getByLabel("Search mappings")).toBeVisible();
   await expect(page.getByText("Local Demo-Factory validation next steps")).toBeVisible();
@@ -48,9 +55,10 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByText("Grouped by:")).toBeVisible();
   await expect(page.getByRole("button", { name: "Source" })).toHaveAttribute("aria-pressed", "true");
   await page.getByLabel("Search source entries").fill(duplicateSourceProfiles.searchToken);
-  await expect(page.getByText("2 entries")).toBeVisible();
-  await expect(page.getByText("1 unique source")).toBeVisible();
-  await expect(page.getByText("2 disabled")).toBeVisible();
+  const sourceSummary = page.getByLabel("Filtered source summary");
+  await expect(sourceSummary.getByText("2 entries")).toBeVisible();
+  await expect(sourceSummary.getByText("1 unique source")).toBeVisible();
+  await expect(sourceSummary.getByText("2 disabled")).toBeVisible();
   await expect(page.getByText("ns=2;s=Line1.FillWeight").first()).toBeVisible();
   await page.getByText("ns=2;s=Line1.FillWeight").first().click();
   await expect(page.getByRole("table").first()).toContainText(duplicateSourceProfiles.displayNames[0]);
@@ -70,7 +78,10 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("table").first()).toContainText("Line1.FillWeight");
   await page.getByLabel("Filter by mapping status").selectOption("mapped");
   await expect(page.getByText("No sources match the current filters.")).toBeVisible();
-  await page.getByRole("button", { name: "Reset filters" }).click();
+  await page
+    .getByLabel("Active filters")
+    .getByRole("button", { name: "Reset filters" })
+    .click();
   await page.locator('a[href="/"]').first().click();
   await expect(page.getByText("Simulator-backed demo data")).toHaveCount(0);
   await expect(page.getByText("Synthetic local scenario; not real plant data.")).toHaveCount(0);
