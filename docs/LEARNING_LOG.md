@@ -22,6 +22,49 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - CI checkout permissions
+
+### What changed
+
+Added explicit read permissions for repository contents in the GitHub Actions CI
+workflow.
+
+### Why it matters
+
+PR #231 CI failed before any lint, typecheck, or test command could run because
+each job hit a `403` while `actions/checkout` tried to fetch the repository.
+When organization or repository defaults restrict the GitHub Actions token, the
+workflow needs to ask for the read permission it depends on.
+
+### How it works
+
+The workflow-level `permissions` block grants `contents: read` to all jobs. That
+lets checkout read the commit under test while keeping the token scoped to the
+minimum permission needed by the current CI jobs.
+
+### How to run it
+
+Open a pull request or push to `main`; the existing CI workflow will start
+automatically.
+
+### How to test it
+
+```bash
+git diff --check
+```
+
+Then re-run the failed GitHub Actions jobs for PR #231 and confirm they pass
+checkout and continue into the existing lint, typecheck, and test steps.
+
+### Key files
+
+- `.github/workflows/ci.yml`
+
+### What to learn next
+
+Review the workflow warning about Node.js 20-based actions and plan an
+`actions/checkout` upgrade separately from this checkout-permission fix.
+
 ## 2026-05-25 - Tag/Source Browser
 
 ### What changed
