@@ -22,6 +22,51 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-25 - Tag/Source Browser
+
+### What changed
+
+Added a read-only Tag/Source Browser route under Protocol Operations. It shows
+configured OPC-UA nodes, MQTT topics, and BACnet objects grouped by protocol and
+connection, with filters for protocol, mapping status, mapped area/asset,
+quality or connection status, and search text.
+
+### Why it matters
+
+Operators can inspect configured source references without opening connection
+profile forms or exposing credential material. Mapped rows show Factory
+Intelligence Platform context and link to normalized FactoryEvents when a
+matching event is available.
+
+### How it works
+
+The server page loads existing API data in parallel: connection profiles,
+process signals, equipment, areas, and events. The client workspace derives
+source rows from configured protocol references, maps rows to known process
+signals when possible, and keeps every control read-only.
+
+### How to run it
+
+Start the local API and web app, then open `/tag-source-browser`:
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+```
+
+### What to learn next
+
+The browser currently derives mapping state from existing connection profiles
+and domain/event context. A future mapping API can replace the derivation with
+explicit mapping records and richer validation reasons.
+
 ## 2026-05-25 - Protocol Diagnostics Page
 
 ### What changed

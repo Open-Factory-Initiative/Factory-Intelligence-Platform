@@ -119,6 +119,36 @@ export type ProcessSignal = {
   normal_max: number;
 };
 
+export type FactoryEvent = {
+  event_id: string;
+  event_type: string;
+  schema_version: string;
+  timestamp: string;
+  source: {
+    system: string;
+    adapter: string;
+    source_event_id: string;
+  };
+  context: {
+    site_id: string;
+    area_id: string;
+    line_id: string;
+    asset_id: string | null;
+    batch_id: string | null;
+    work_order_id: string | null;
+  };
+  payload: Record<string, unknown> & {
+    signal_id?: string;
+    signal_name?: string;
+    tag_name?: string;
+    quality?: "good" | "uncertain" | "bad";
+  };
+  metadata: {
+    simulated: boolean;
+    trace_id: string;
+  };
+};
+
 export type Batch = {
   batch_id: string;
   site_id: string;
@@ -260,6 +290,7 @@ export const workbenchApi = {
         method: "POST",
       },
     ),
+  listEvents: () => requestJson<FactoryEvent[]>("/events"),
   listSites: () => requestJson<Site[]>("/sites"),
   listAreas: () => requestJson<Area[]>("/areas"),
   listEquipment: () => requestJson<Equipment[]>("/equipment"),

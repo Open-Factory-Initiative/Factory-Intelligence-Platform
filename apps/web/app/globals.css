@@ -1072,7 +1072,13 @@ h3 {
   gap: 22px;
 }
 
-.protocol-diagnostics-page {
+.tag-source-browser-workspace {
+  display: grid;
+  gap: 22px;
+}
+
+.protocol-diagnostics-page,
+.tag-source-browser-page {
   align-content: start;
 }
 
@@ -1200,10 +1206,88 @@ h3 {
   padding: 11px 12px;
 }
 
-.search-field input:focus {
+.search-field select {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  line-height: 1.5;
+  padding: 11px 12px;
+}
+
+.search-field input:focus,
+.search-field select:focus {
   border-color: var(--accent);
   outline: 3px solid var(--focus-ring);
   outline-offset: 1px;
+}
+
+.source-browser-count {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 760;
+}
+
+.source-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.source-group-list {
+  display: grid;
+  gap: 16px;
+}
+
+.source-group {
+  display: grid;
+  gap: 12px;
+}
+
+.source-group-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.source-group-heading h3 {
+  margin-bottom: 0;
+  font-size: 1.05rem;
+}
+
+.source-group-heading > span {
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.source-browser-table td span {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.source-browser-table th,
+.source-browser-table td {
+  white-space: nowrap;
+}
+
+.source-browser-table th:first-child,
+.source-browser-table td:first-child,
+.source-browser-table th:last-child,
+.source-browser-table td:last-child {
+  white-space: normal;
+}
+
+.context-link {
+  color: var(--accent-strong);
+  font-weight: 760;
 }
 
 .troubleshooting-panel {

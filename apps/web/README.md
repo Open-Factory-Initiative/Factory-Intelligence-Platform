@@ -83,9 +83,8 @@ is running on a non-default port.
 
 The shell uses a persistent sidebar with an embedded status strip instead of a
 horizontal top bar. Existing Sentinel demo routes remain available, and the
-sidebar includes a Connections page plus planned navigation slots for Protocol
-Diagnostics and Tag/Source Browser. Those surfaces do not add production
-writeback controls.
+sidebar includes Connections, Protocol Diagnostics, and Tag/Source Browser
+pages. Those surfaces do not add production writeback controls.
 
 - `/` - Factory overview dashboard with site, line, asset, work order, product,
   active detection count, pending recommendation count, and primary detection CTA
@@ -95,6 +94,11 @@ writeback controls.
   disabled profile support, local validation feedback, current health state,
   and test-connection diagnostics that do not start ingestion or industrial
   writeback
+- `/tag-source-browser` - Read-only tag/source browser that groups OPC-UA
+  nodes, MQTT topics, and BACnet objects by connection and protocol; supports
+  protocol, mapping state, mapped area/asset, quality/status, and search
+  filters; redacts credential details; and links mapped rows to normalized
+  FactoryEvent context when an event is available
 - `/detections` - Process Sentinel detection list with summary, severity,
   confidence, status, time window, work order, related assets, and detail links
 - `/detections/{detection_id}` - Read-only Process Sentinel detection detail
