@@ -34,11 +34,32 @@ The MVP must not:
 - Write to real PLCs
 - Write to real SCADA/DCS
 - Change machine parameters
+- Perform arbitrary tag writes
 - Release product
+- Quarantine product
+- Perform product disposition
 - Close deviations
+- Write to QMS/MES records
 - Create production CAPA records
 
 Future production integrations must use explicit approval, policy checks, and audit trails.
+
+## Connector Security Boundary
+
+Protocol connection management for OPC-UA, MQTT, and BACnet is read-only by
+default. Connection profiles may reference endpoints, configured sources, and
+secret or certificate references, but browser-facing responses must redact raw
+secret material, private keys, certificate bodies, tokens, and production
+connection strings.
+
+Read-only diagnostics may verify reachability and configured source access.
+They must not publish MQTT commands, write OPC-UA nodes, write BACnet
+properties, change machine parameters, disposition product, or write to QMS/MES.
+
+Local Demo-Factory endpoints are development/test fixtures, not production
+dependencies or validation evidence. The full connector safety model, protocol
+profile assumptions, and local fixture endpoints are documented in
+`docs/CONNECTOR_SAFETY_MODEL.md`.
 
 ## Local AI Data Boundaries
 
