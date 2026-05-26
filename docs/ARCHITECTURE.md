@@ -161,6 +161,25 @@ flowchart LR
     Governance --> Experiences
 ```
 
+## Connector Safety Boundary
+
+Production-oriented protocol connector work for OPC-UA, MQTT, and BACnet is
+read-only by default. Connection profiles describe configured sources that the
+platform may test or read; they are not command definitions and they must not
+create a PLC, DCS, SCADA, QMS, MES, or product-disposition write path.
+
+Connector output must pass through the ingestion layer and the normalized
+`FactoryEvent` contract before Process Sentinel, evidence timelines,
+recommendations, RCA/CAPA drafts, or Workbench views consume it. The operator
+console may show connection health, mapping state, source inventory, and
+redacted diagnostics, but those screens remain read-only.
+
+Local Demo-Factory endpoints are development and test fixtures only. They help
+contributors compare protocol diagnostics against local simulator-backed
+services, but they are not production dependencies and do not prove production
+readiness. See `docs/CONNECTOR_SAFETY_MODEL.md` for the protocol profile
+assumptions, local fixture endpoints, and forbidden writeback classes.
+
 ## Future AI Architecture
 
 Post-MVP AI capabilities should extend the Factory Intelligence Layer without

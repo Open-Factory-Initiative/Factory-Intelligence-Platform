@@ -22,6 +22,56 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - Connector safety documentation
+
+### What changed
+
+Added a focused connector safety model document and linked it from the
+architecture, security, and development guides. The new doc explains read-only
+connector defaults, OPC-UA/MQTT/BACnet connection profile assumptions, local
+Demo-Factory fixture endpoints, and explicit forbidden writeback behavior.
+
+### Why it matters
+
+The connector-management work now has one practical reference for contributors
+building diagnostics, adapters, and operator-console views without accidentally
+implying industrial control, product disposition, QMS/MES writeback, or
+production readiness.
+
+### How it works
+
+The doc keeps connector reads on the normal data path: configured protocol
+source, read-only adapter, ingestion validation, normalized `FactoryEvent`,
+Process Sentinel/evidence/recommendations, and the operator console. Local
+Demo-Factory endpoints are documented as development/test fixtures only.
+
+### How to run it
+
+Open `docs/CONNECTOR_SAFETY_MODEL.md` when working on connection profiles,
+protocol diagnostics, read-only adapters, or the Tag/Source Browser.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_connector_safety_model_docs.py
+make docs
+git diff --check
+```
+
+### Key files
+
+- `docs/CONNECTOR_SAFETY_MODEL.md`
+- `docs/ARCHITECTURE.md`
+- `docs/SECURITY_MODEL.md`
+- `docs/DEVELOPMENT.md`
+- `services/simulator/tests/test_connector_safety_model_docs.py`
+
+### What to learn next
+
+Review the connector diagnostics UI against this safety model before adding any
+new protocol actions. Any future write path should start with a separate ADR and
+governed-action design, not a small extension to the current read-only profiles.
+
 ## 2026-05-26 - CI checkout permissions
 
 ### What changed

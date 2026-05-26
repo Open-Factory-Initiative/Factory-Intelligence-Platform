@@ -78,8 +78,17 @@ To start the local PostgreSQL service for durable storage work:
 make dev-db
 ```
 
-The web app is intentionally a placeholder until the backend workflow has stable
-state to display.
+The local Operations Workbench runs from `apps/web` and defaults to the local
+API:
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Open `http://127.0.0.1:3000` for the Workbench and
+`http://127.0.0.1:8000/docs` for the FastAPI docs.
 
 Current skeleton components:
 
@@ -89,6 +98,26 @@ Current skeleton components:
 - `services/process-sentinel` — drift rules, evidence, recommendations
 - `services/api` — FastAPI endpoints for the MVP state
 - `infra/docker` — PostgreSQL compose config
+
+## Connector Fixture Safety
+
+Connector management for OPC-UA, MQTT, and BACnet is read-only by default.
+Local Demo-Factory endpoints are development/test fixtures, not production
+dependencies. Use `docs/CONNECTOR_SAFETY_MODEL.md` when working on connection
+profiles, protocol diagnostics, read-only adapters, or the Tag/Source Browser.
+
+Useful local fixture endpoints:
+
+- FIP API: `http://127.0.0.1:8000`
+- FIP Workbench: `http://127.0.0.1:3000`
+- Playwright API: `http://127.0.0.1:8001`
+- Playwright Workbench: `http://127.0.0.1:3001`
+- Demo OPC-UA server: `opc.tcp://localhost:4840/ofi/demo`
+- Local MQTT broker placeholder: `mqtt://localhost:1883`
+
+Do not use local fixtures as production-readiness evidence. They must not be
+used to justify writeback, arbitrary tag writes, product disposition, or QMS/MES
+writeback.
 
 ## Environment Variables
 
