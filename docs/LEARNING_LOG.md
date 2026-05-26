@@ -22,6 +22,203 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - CI checkout permissions
+
+### What changed
+
+Added explicit read permissions for repository contents in the GitHub Actions CI
+workflow.
+
+### Why it matters
+
+PR #231 CI failed before any lint, typecheck, or test command could run because
+each job hit a `403` while `actions/checkout` tried to fetch the repository.
+When organization or repository defaults restrict the GitHub Actions token, the
+workflow needs to ask for the read permission it depends on.
+
+### How it works
+
+The workflow-level `permissions` block grants `contents: read` to all jobs. That
+lets checkout read the commit under test while keeping the token scoped to the
+minimum permission needed by the current CI jobs.
+
+### How to run it
+
+Open a pull request or push to `main`; the existing CI workflow will start
+automatically.
+
+### How to test it
+
+```bash
+git diff --check
+```
+
+Then re-run the failed GitHub Actions jobs for PR #231 and confirm they pass
+checkout and continue into the existing lint, typecheck, and test steps.
+
+### Key files
+
+- `.github/workflows/ci.yml`
+
+### What to learn next
+
+Review the workflow warning about Node.js 20-based actions and plan an
+`actions/checkout` upgrade separately from this checkout-permission fix.
+
+## 2026-05-26 - Tag/Source Browser progressive disclosure
+
+### What changed
+
+Redesigned the Tag/Source Browser so the same source inventory appears through
+compact filters, filtered summary counts, grouping controls, collapsible result
+groups, and a read-only Source Details drawer.
+
+### Why it matters
+
+Duplicate source references can appear across multiple connection profiles. The
+default Source grouping collapses those repeated-looking entries so operators
+can understand one tag first, then expand only when they need per-profile
+details.
+
+### How it works
+
+The page still loads connection profiles, process signals, equipment, areas, and
+events through the existing API calls. Client-side helpers derive source entries,
+compute rollups from the filtered results, group by Source, Connection, Asset,
+or FactoryEvent, and move row-level fields into the drawer.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/tag-source-browser`.
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+cd apps/web && npm run build
+```
+
+Rendered QA used the already-running local Workbench at
+`http://127.0.0.1:3000/tag-source-browser` with the local API at
+`http://127.0.0.1:8000`.
+
+### Key files
+
+- `apps/web/app/tag-source-browser/tag-source-browser-workspace.tsx`
+- `apps/web/app/globals.css`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+- `apps/web/tests/app-shell.test.mjs`
+
+### What to learn next
+
+Replace derived mapping state with explicit mapping records when the mapping API
+lands, then move grouping tests from source inspection into data-driven unit
+coverage.
+
+## 2026-05-26 - Tag/Source Browser responsive sizing
+
+### What changed
+
+Fixed a page-level horizontal scrollbar in the Tag/Source Browser when the
+Workbench was resized into a narrower side-by-side window.
+
+### Why it matters
+
+The results tables can still scroll inside their own table wrappers when columns
+need more room, but the whole page should not become wider than the viewport.
+Keeping overflow local makes the diagnostics screen easier to use on split
+screens and smaller laptops.
+
+### How it works
+
+The compact filter toolbar now switches to its two-column responsive layout at a
+larger viewport breakpoint. That accounts for the persistent operator sidebar,
+which reduces the actual content width before the page itself reaches tablet
+breakpoints.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/tag-source-browser` and resize the browser around common split-screen
+widths such as 1280px, 880px, and 760px.
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+```
+
+Rendered QA should verify `document.documentElement.scrollWidth` does not exceed
+`document.documentElement.clientWidth` at the target widths.
+
+### Key files
+
+- `apps/web/app/globals.css`
+
+### What to learn next
+
+When a route has a fixed sidebar, choose responsive breakpoints based on the
+remaining content area, not just the full viewport width.
+
+## 2026-05-25 - Tag/Source Browser
+
+### What changed
+
+Added a read-only Tag/Source Browser route under Protocol Operations. It shows
+configured OPC-UA nodes, MQTT topics, and BACnet objects grouped by protocol and
+connection, with filters for protocol, mapping status, mapped area/asset,
+quality or connection status, and search text.
+
+### Why it matters
+
+Operators can inspect configured source references without opening connection
+profile forms or exposing credential material. Mapped rows show Factory
+Intelligence Platform context and link to normalized FactoryEvents when a
+matching event is available.
+
+### How it works
+
+The server page loads existing API data in parallel: connection profiles,
+process signals, equipment, areas, and events. The client workspace derives
+source rows from configured protocol references, maps rows to known process
+signals when possible, and keeps every control read-only.
+
+### How to run it
+
+Start the local API and web app, then open `/tag-source-browser`:
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+```
+
+### What to learn next
+
+The browser currently derives mapping state from existing connection profiles
+and domain/event context. A future mapping API can replace the derivation with
+explicit mapping records and richer validation reasons.
+
 ## 2026-05-25 - Protocol Diagnostics Page
 
 ### What changed

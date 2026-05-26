@@ -14,6 +14,9 @@ const requiredRoutes = [
   "app/protocol-diagnostics/page.tsx",
   "app/protocol-diagnostics/protocol-diagnostics-workspace.tsx",
   "app/protocol-diagnostics/loading.tsx",
+  "app/tag-source-browser/page.tsx",
+  "app/tag-source-browser/tag-source-browser-workspace.tsx",
+  "app/tag-source-browser/loading.tsx",
   "app/detections/page.tsx",
   "app/detections/[detectionId]/page.tsx",
   "app/recommendations/page.tsx",
@@ -44,7 +47,7 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /Protocol Diagnostics/);
   assert.match(layout, /href: "\/protocol-diagnostics"/);
   assert.match(layout, /Tag\/Source Browser/);
-  assert.match(layout, /aria-disabled="true"/);
+  assert.match(layout, /href: "\/tag-source-browser"/);
   assert.match(layout, /Workbench status strip/);
   assert.doesNotMatch(layout, /<header className="status-strip"/);
   assert.match(layout, /Simulator-backed demo/);
@@ -53,6 +56,79 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /Disabled/);
   assert.doesNotMatch(layout, /DemoDataBadge/);
   assert.doesNotMatch(layout, /Simulator-backed demo data/);
+});
+
+test("tag source browser supports read-only source inspection and filters", () => {
+  const page = readFileSync(join(root, "app/tag-source-browser/page.tsx"), "utf8");
+  const workspace = readFileSync(
+    join(root, "app/tag-source-browser/tag-source-browser-workspace.tsx"),
+    "utf8",
+  );
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+  const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
+  const appReadme = readFileSync(join(root, "README.md"), "utf8");
+
+  assert.match(page, /listConnectionProfiles/);
+  assert.match(page, /listProcessSignals/);
+  assert.match(page, /listEquipment/);
+  assert.match(page, /listAreas/);
+  assert.match(page, /listEvents/);
+  assert.match(page, /Promise\.all/);
+  assert.match(page, /TagSourceBrowserWorkspace/);
+  assert.match(workspace, /Tag\/Source Browser/);
+  assert.match(workspace, /Grouped source inventory/);
+  assert.match(workspace, /Search tags, topics, objects, connections/);
+  assert.match(workspace, /Filter by protocol/);
+  assert.match(workspace, /Filter by mapping status/);
+  assert.match(workspace, /Filter by mapped area/);
+  assert.match(workspace, /Filter by mapped asset/);
+  assert.match(workspace, /Filter by quality or status/);
+  assert.match(workspace, /Search source entries/);
+  assert.match(workspace, /SummaryStrip/);
+  assert.match(workspace, /computeSummary/);
+  assert.match(workspace, /groupBySource/);
+  assert.match(workspace, /groupByConnection/);
+  assert.match(workspace, /groupByAsset/);
+  assert.match(workspace, /groupByFactoryEvent/);
+  assert.match(workspace, /Grouped by:/);
+  assert.match(workspace, /Flat list/);
+  assert.match(workspace, /SourceDetailsDrawer/);
+  assert.match(workspace, /Source Details/);
+  assert.match(workspace, /Copy source\/tag/);
+  assert.match(workspace, /Copy source URI\/path/);
+  assert.match(workspace, /Copy FactoryEvent ID\/context/);
+  assert.match(workspace, /mapped/);
+  assert.match(workspace, /unmapped/);
+  assert.match(workspace, /invalid/);
+  assert.match(workspace, /disabled/);
+  assert.match(workspace, /stale/);
+  assert.match(workspace, /good/);
+  assert.match(workspace, /uncertain/);
+  assert.match(workspace, /bad/);
+  assert.match(workspace, /No configured source entries are available yet/);
+  assert.match(workspace, /No sources match the current filters/);
+  assert.match(workspace, /Open FactoryEvent/);
+  assert.match(workspace, /Mapping required before FactoryEvent context is available/);
+  assert.match(workspace, /Mapped to/);
+  assert.match(workspace, /no normalized FactoryEvent has been observed yet/);
+  assert.match(workspace, /sourceReferencesForProfile/);
+  assert.match(workspace, /findMappedSignal/);
+  assert.match(workspace, /findLatestFactoryEvent/);
+  assert.doesNotMatch(workspace, /endpoint/);
+  assert.doesNotMatch(workspace, /auth_secret_ref/);
+  assert.doesNotMatch(workspace, /client_certificate_ref/);
+  assert.doesNotMatch(workspace, /Start ingestion/);
+  assert.doesNotMatch(workspace, /writeback/);
+  assert.match(client, /export type FactoryEvent/);
+  assert.match(client, /listEvents/);
+  assert.match(styles, /tag-source-browser-workspace/);
+  assert.match(styles, /source-filter-toolbar/);
+  assert.match(styles, /source-summary-strip/);
+  assert.match(styles, /segmented-control/);
+  assert.match(styles, /source-result-group/);
+  assert.match(styles, /source-details-drawer/);
+  assert.match(styles, /source-browser-table/);
+  assert.match(appReadme, /\/tag-source-browser/);
 });
 
 test("protocol diagnostics page uses FIP API data and searchable mapping UI", () => {
@@ -448,8 +524,7 @@ test("demo polish keeps pages readable without raw JSON panels", () => {
   }
 
   assert.match(styles, /badge-row/);
-  assert.match(styles, /min-width: 881px/);
-  assert.match(styles, /max-width: 1240px/);
+  assert.match(styles, /max-width: 1340px/);
   assert.match(styles, /metric-grid/);
 });
 

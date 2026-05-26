@@ -33,7 +33,7 @@ const navGroups: NavGroup[] = [
     items: [
       { href: "/connections", label: "Connections" },
       { href: "/protocol-diagnostics", label: "Protocol Diagnostics" },
-      { label: "Tag/Source Browser", status: "Planned" },
+      { href: "/tag-source-browser", label: "Tag/Source Browser" },
     ],
     label: "Protocol operations",
   },
