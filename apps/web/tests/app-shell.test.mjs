@@ -524,8 +524,7 @@ test("demo polish keeps pages readable without raw JSON panels", () => {
   }
 
   assert.match(styles, /badge-row/);
-  assert.match(styles, /min-width: 881px/);
-  assert.match(styles, /max-width: 1240px/);
+  assert.match(styles, /max-width: 1340px/);
   assert.match(styles, /metric-grid/);
 });
 

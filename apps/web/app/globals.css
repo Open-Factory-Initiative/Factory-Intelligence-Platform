@@ -1933,7 +1933,7 @@ code {
   }
 }
 
-@media (min-width: 881px) and (max-width: 1240px) {
+@media (max-width: 1340px) {
   .page-shell {
     width: min(1100px, calc(100% - 28px));
   }

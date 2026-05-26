@@ -123,6 +123,57 @@ Replace derived mapping state with explicit mapping records when the mapping API
 lands, then move grouping tests from source inspection into data-driven unit
 coverage.
 
+## 2026-05-26 - Tag/Source Browser responsive sizing
+
+### What changed
+
+Fixed a page-level horizontal scrollbar in the Tag/Source Browser when the
+Workbench was resized into a narrower side-by-side window.
+
+### Why it matters
+
+The results tables can still scroll inside their own table wrappers when columns
+need more room, but the whole page should not become wider than the viewport.
+Keeping overflow local makes the diagnostics screen easier to use on split
+screens and smaller laptops.
+
+### How it works
+
+The compact filter toolbar now switches to its two-column responsive layout at a
+larger viewport breakpoint. That accounts for the persistent operator sidebar,
+which reduces the actual content width before the page itself reaches tablet
+breakpoints.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/tag-source-browser` and resize the browser around common split-screen
+widths such as 1280px, 880px, and 760px.
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+```
+
+Rendered QA should verify `document.documentElement.scrollWidth` does not exceed
+`document.documentElement.clientWidth` at the target widths.
+
+### Key files
+
+- `apps/web/app/globals.css`
+
+### What to learn next
+
+When a route has a fixed sidebar, choose responsive breakpoints based on the
+remaining content area, not just the full viewport width.
+
 ## 2026-05-25 - Tag/Source Browser
 
 ### What changed
