@@ -22,6 +22,59 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - Connector management epic readiness
+
+### What changed
+
+Added an epic-level regression test for the protocol connection management and
+operator console workstream.
+
+### Why it matters
+
+Issue #206 was implemented through a series of smaller schema, API, adapter,
+Workbench, diagnostics, tag/source browser, test, and safety-doc issues. The
+new regression test gives the parent epic one compact guard that checks those
+surfaces still exist together.
+
+### How it works
+
+The test validates the OPC-UA, MQTT, and BACnet profile fixtures with the shared
+contract, checks browser redaction of secret and certificate references, verifies
+read-only structured test-connection errors, confirms the operator console
+contains Sentinel and protocol-operation surfaces, checks read-only adapters
+emit normalized `FactoryEvent` measurements, and asserts the safety docs reject
+writeback and production-readiness claims.
+
+### How to run it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_connection_management_epic_readiness.py
+```
+
+### How to test it
+
+```bash
+make test
+make lint
+make typecheck
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+make docs
+git diff --check
+```
+
+### Key files
+
+- `services/simulator/tests/test_connection_management_epic_readiness.py`
+- `docs/LEARNING_LOG.md`
+
+### What to learn next
+
+Use this test as a parent-epic smoke guard when future connector work changes
+profile contracts, protocol diagnostics, adapter source emission, or operator
+console navigation.
+
 ## 2026-05-26 - Connector safety documentation
 
 ### What changed
