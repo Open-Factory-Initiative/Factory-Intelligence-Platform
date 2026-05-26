@@ -97,6 +97,28 @@ def test_profile_rejects_mqtt_polling_combination() -> None:
         validate_connection_profile(profile)
 
 
+def test_profile_rejects_bacnet_subscription_combination() -> None:
+    profile = load_fixture("bacnet_connection_profile.json")
+    profile["acquisition"] = {"mode": "subscribe", "subscription_interval_seconds": 15}
+
+    with pytest.raises(ValidationError, match="bacnet profiles must use poll acquisition"):
+        validate_connection_profile(profile)
+
+
+def test_profile_rejects_non_utc_and_backdated_timestamps() -> None:
+    non_utc_profile = load_fixture("opcua_connection_profile.json")
+    non_utc_profile["created_at"] = "2026-05-23T12:00:00"
+
+    with pytest.raises(ValidationError, match="timezone-aware UTC"):
+        validate_connection_profile(non_utc_profile)
+
+    backdated_profile = load_fixture("opcua_connection_profile.json")
+    backdated_profile["updated_at"] = "2026-05-23T11:59:00Z"
+
+    with pytest.raises(ValidationError, match="updated_at must be greater than or equal"):
+        validate_connection_profile(backdated_profile)
+
+
 def test_profile_rejects_raw_secret_values() -> None:
     profile = load_fixture("opcua_connection_profile.json")
     profile["opcua"]["auth_secret_ref"]["password"] = "not-allowed"
@@ -106,6 +128,35 @@ def test_profile_rejects_raw_secret_values() -> None:
 
     errors = error.value.errors()
     assert any(item["loc"] == ("opcua", "auth_secret_ref", "password") for item in errors)
+
+
+@pytest.mark.parametrize(
+    ("fixture_name", "config_key", "reference_key", "raw_field"),
+    [
+        (
+            "opcua_connection_profile.json",
+            "opcua",
+            "client_certificate_ref",
+            "certificate_pem",
+        ),
+        ("mqtt_connection_profile.json", "mqtt", "auth_secret_ref", "token"),
+        ("mqtt_connection_profile.json", "mqtt", "client_certificate_ref", "private_key"),
+    ],
+)
+def test_profile_rejects_raw_secret_and_certificate_reference_fields(
+    fixture_name: str,
+    config_key: str,
+    reference_key: str,
+    raw_field: str,
+) -> None:
+    profile = load_fixture(fixture_name)
+    profile[config_key][reference_key][raw_field] = "not-allowed"
+
+    with pytest.raises(ValidationError) as error:
+        validate_connection_profile(profile)
+
+    errors = error.value.errors()
+    assert any(item["loc"] == (config_key, reference_key, raw_field) for item in errors)
 
 
 def test_redacted_serialization_returns_references_without_raw_secret_fields() -> None:
@@ -119,5 +170,6 @@ def test_redacted_serialization_returns_references_without_raw_secret_fields() -
     }
     serialized = json.dumps(redacted)
     assert "password" not in serialized.lower().replace("username_password", "")
+    assert "token" not in serialized.lower()
     assert "private_key" not in serialized.lower()
     assert "certificate_pem" not in serialized.lower()

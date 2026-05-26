@@ -103,7 +103,9 @@ def test_read_only_adapter_reads_configured_nodes_and_emits_factory_events(
         opcua={**_load_fixture("opcua_connection_profile.json")["opcua"], "node_ids": node_ids},
     )
     profile_store_path = tmp_path / "connection_profiles.json"
-    _write_profiles(profile_store_path, [profile])
+    disabled_opcua = _opcua_profile_data(id="disabled-opcua", enabled=False)
+    enabled_mqtt = _load_fixture("mqtt_connection_profile.json")
+    _write_profiles(profile_store_path, [disabled_opcua, enabled_mqtt, profile])
     events_store = JsonlEventStore(tmp_path / "events.jsonl")
     reader = RecordingOpcUaReader(
         {

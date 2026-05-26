@@ -96,7 +96,13 @@ def test_bacnet_adapter_reads_configured_objects_and_emits_factory_events(
 ) -> None:
     profile_store_path = tmp_path / "connection_profiles.json"
     profile = _bacnet_profile_data()
-    _write_profiles(profile_store_path, [profile])
+    disabled_bacnet = _bacnet_profile_data(
+        id="disabled-bacnet",
+        enabled=False,
+        health_state="disabled",
+    )
+    enabled_mqtt = _load_fixture("mqtt_connection_profile.json")
+    _write_profiles(profile_store_path, [disabled_bacnet, enabled_mqtt, profile])
     events_store = JsonlEventStore(tmp_path / "events.jsonl")
     reader = RecordingBacnetObjectReader(
         [

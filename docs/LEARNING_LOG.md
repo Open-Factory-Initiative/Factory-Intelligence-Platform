@@ -174,6 +174,66 @@ Rendered QA should verify `document.documentElement.scrollWidth` does not exceed
 When a route has a fixed sidebar, choose responsive breakpoints based on the
 remaining content area, not just the full viewport width.
 
+## 2026-05-26 - Connector diagnostics test hardening
+
+### What changed
+
+Expanded connector configuration and diagnostics tests for protocol connection
+schemas, API redaction, read-only adapter fake clients, and Workbench UI flows.
+
+### Why it matters
+
+Connection management touches industrial systems, so the safety boundary needs
+test coverage as well as implementation. These tests make sure profiles stay
+schema-validated, browser responses stay redacted, adapters keep reading only
+configured sources, and the operator console continues to show diagnostics
+without adding writeback behavior.
+
+### How it works
+
+The coverage stays on the existing contracts and pages. Schema tests exercise
+invalid profile shapes and forbidden raw secret fields. API tests verify CRUD,
+test-connection, and redaction behavior. Adapter tests use injected fake
+protocol clients/readers, and Playwright covers disabled profile creation,
+diagnostics, and Tag/Source Browser inspection.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/connections`, `/protocol-diagnostics`, and `/tag-source-browser`.
+
+### How to test it
+
+```bash
+make test
+make lint
+make typecheck
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+cd apps/web && npm run test:e2e
+```
+
+### Key files
+
+- `packages/factory-events/tests/test_connection_profile_contracts.py`
+- `services/api/tests/test_connection_profiles_api.py`
+- `services/ingestion/tests/test_opcua_read_only_adapter.py`
+- `services/ingestion/tests/test_mqtt_read_only_adapter.py`
+- `services/ingestion/tests/test_bacnet_read_only_adapter.py`
+- `apps/web/tests/app-shell.test.mjs`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+
+### What to learn next
+
+After PR #231 lands, retarget the connector diagnostics coverage PR to `main`
+and keep future connector runtime tests centered on explicit read-only behavior.
+
 ## 2026-05-25 - Tag/Source Browser
 
 ### What changed
