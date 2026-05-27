@@ -2,6 +2,7 @@ x-fip-runtime-environment: &fip-runtime-environment
   FACTORY_STORAGE_BACKEND: postgres
   DATABASE_URL: postgresql://postgres:postgres@postgres:5432/factory_intelligence
   FIP_API_URL: http://api:8000
+  FACTORY_CONNECTION_PROFILES_STORE: ${FACTORY_CONNECTION_PROFILES_STORE:-.local/storage/connection_profiles.json}
 
 x-fip-python-service: &fip-python-service
   build:
@@ -86,7 +87,9 @@ services:
     environment:
       <<: *fip-runtime-environment
       DEMO_FACTORY_HOST: ${DEMO_FACTORY_HOST:-host.docker.internal}
-      DEMO_FACTORY_OPCUA_ENDPOINT: ${DEMO_FACTORY_OPCUA_ENDPOINT:-opc.tcp://host.docker.internal:4840/ofi/demo}
+      DEMO_FACTORY_OPCUA_ENDPOINT: ${DEMO_FACTORY_OPCUA_ENDPOINT:-opc.tcp://host.docker.internal:4840/freeopcua/server/}
+      DEMO_FACTORY_MQTT_ENDPOINT: ${DEMO_FACTORY_MQTT_ENDPOINT:-mqtt://host.docker.internal:1883}
+      DEMO_FACTORY_BACNET_ENDPOINT: ${DEMO_FACTORY_BACNET_ENDPOINT:-host.docker.internal:47808}
       CONNECTOR_INTERVAL_SECONDS: ${CONNECTOR_INTERVAL_SECONDS:-30}
       FACTORY_EVENTS_STORE: /app/.local/storage/opcua_demo_events.jsonl
     extra_hosts:

@@ -87,9 +87,9 @@ Use these fixture endpoints only in local development, docs, tests, or demos:
 | FIP Workbench | `http://127.0.0.1:3000` | Local Next.js operator console. |
 | Playwright API | `http://127.0.0.1:8001` | Isolated API port used by browser tests. |
 | Playwright Workbench | `http://127.0.0.1:3001` | Isolated web port used by browser tests. |
-| Demo-Factory OPC-UA server | `opc.tcp://localhost:4840/ofi/demo` | External local OPC-UA fixture for read-only connector validation. |
-| Local MQTT broker placeholder | `mqtt://localhost:1883` | Development broker URL documented in `.env.example`; use only with approved local fixtures. |
-| BACnet fixture profile | `192.0.2.20:47808` | Documentation/test profile address from the reserved TEST-NET range, not a real device. |
+| Demo-Factory OPC-UA server | `opc.tcp://localhost:4840/freeopcua/server/` | External local OPC-UA fixture for read-only connector validation. |
+| Demo-Factory MQTT broker | `mqtt://localhost:1883` | Development broker URL documented in `.env.example`; use only with approved local fixtures. |
+| Demo-Factory BACnet fixture | `localhost:47808` | Local demo BACnet UDP endpoint for read-only CR-01 object references. |
 | Demo-Factory checkout | `~/Documents/Open Factory Initiative/Demo-Factory` | Optional sibling repo used to compare local protocol service behavior. |
 
 When comparing FIP diagnostics against the sibling Demo-Factory project, the

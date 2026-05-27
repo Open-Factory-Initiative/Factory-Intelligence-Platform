@@ -1,0 +1,25 @@
+{
+  "id": "demo_factory_mqtt_readonly",
+  "name": "Demo-Factory MQTT Read Only",
+  "protocol": "mqtt",
+  "enabled": true,
+  "description": "Read-only Demo-Factory MQTT fixture for CR-01 Sparkplug-style JSON payloads. Default source context remains unmapped until source-to-FactoryEvent mapping is expanded.",
+  "endpoint": "mqtt://host.docker.internal:1883",
+  "acquisition": {
+    "mode": "subscribe",
+    "subscription_interval_seconds": 1
+  },
+  "mapping_reference": "mappings/demo-factory/mqtt/unmapped-cr01-v1",
+  "health_state": "unknown",
+  "created_at": "2026-05-27T12:00:00Z",
+  "updated_at": "2026-05-27T12:00:00Z",
+  "mqtt": {
+    "client_id": "fip-demo-factory-readonly",
+    "topic_filters": [
+      "spBv1.0/OpenFactory/DBIRTH/DemoEdgeNode/CR-01",
+      "spBv1.0/OpenFactory/DDATA/DemoEdgeNode/CR-01"
+    ],
+    "qos": 0,
+    "use_tls": false
+  }
+}

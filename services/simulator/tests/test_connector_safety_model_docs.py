@@ -67,9 +67,9 @@ def test_connector_safety_model_documents_local_demo_factory_fixture_endpoints()
         "http://127.0.0.1:3000",
         "http://127.0.0.1:8001",
         "http://127.0.0.1:3001",
-        "opc.tcp://localhost:4840/ofi/demo",
+        "opc.tcp://localhost:4840/freeopcua/server/",
         "mqtt://localhost:1883",
-        "192.0.2.20:47808",
+        "localhost:47808",
         "~/Documents/Open Factory Initiative/Demo-Factory",
         "does not inspect Demo-Factory runtime state directly",
     ]

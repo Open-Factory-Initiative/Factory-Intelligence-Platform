@@ -48,10 +48,13 @@ The default Compose services use explicit runtime variables:
 | Variable | Default | Used by |
 | --- | --- | --- |
 | `DATABASE_URL` | `postgresql://postgres:postgres@postgres:5432/factory_intelligence` | API, connector worker, Sentinel worker |
+| `FACTORY_CONNECTION_PROFILES_STORE` | `.local/storage/connection_profiles.json` | API and connector profile loading |
 | `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Workbench browser bundle |
 | `FIP_API_URL` | `http://api:8000` | Container-to-container API target |
 | `DEMO_FACTORY_HOST` | `host.docker.internal` | Connector worker source host note |
-| `DEMO_FACTORY_OPCUA_ENDPOINT` | `opc.tcp://host.docker.internal:4840/ofi/demo` | Connector worker read-only source endpoint |
+| `DEMO_FACTORY_OPCUA_ENDPOINT` | `opc.tcp://host.docker.internal:4840/freeopcua/server/` | Demo-Factory OPC-UA source endpoint |
+| `DEMO_FACTORY_MQTT_ENDPOINT` | `mqtt://host.docker.internal:1883` | Demo-Factory MQTT source endpoint |
+| `DEMO_FACTORY_BACNET_ENDPOINT` | `host.docker.internal:47808` | Demo-Factory BACnet source endpoint |
 | `CONNECTOR_INTERVAL_SECONDS` | `30` | Connector worker schedule interval |
 | `SENTINEL_INTERVAL_SECONDS` | `60` | Process Sentinel worker schedule interval |
 
@@ -108,6 +111,43 @@ make compose-logs
 make compose-config
 make compose-down
 ```
+
+## Load Demo-Factory Connection Fixtures
+
+Checked-in read-only Demo-Factory connection profile fixtures live in:
+
+```text
+packages/test-fixtures/demo-factory-connection-profiles/
+```
+
+For direct local API development, copy the combined fixture store into the
+default local profile path:
+
+```bash
+mkdir -p .local/storage
+cp packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+  .local/storage/connection_profiles.json
+```
+
+For Docker Compose, point the API and connector services at the fixture store
+inside the image:
+
+```bash
+FACTORY_CONNECTION_PROFILES_STORE=/app/packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+  docker compose -f infra/docker/docker-compose.yml up --build
+```
+
+Or use the same variable with the Makefile wrapper:
+
+```bash
+FACTORY_CONNECTION_PROFILES_STORE=/app/packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+  make compose-up
+```
+
+The fixtures use `host.docker.internal` so FIP containers can reach the
+separate Demo-Factory stack running on the host. Override `DEMO_FACTORY_HOST`
+and the protocol endpoint variables if your Docker runtime needs a different
+host address.
 
 ## Inspect FIP
 

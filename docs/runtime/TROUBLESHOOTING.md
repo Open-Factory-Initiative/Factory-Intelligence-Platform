@@ -129,8 +129,18 @@ The FIP Compose connector worker uses these default local source variables:
 
 ```env
 DEMO_FACTORY_HOST=host.docker.internal
-DEMO_FACTORY_OPCUA_ENDPOINT=opc.tcp://host.docker.internal:4840/ofi/demo
+DEMO_FACTORY_OPCUA_ENDPOINT=opc.tcp://host.docker.internal:4840/freeopcua/server/
+DEMO_FACTORY_MQTT_ENDPOINT=mqtt://host.docker.internal:1883
+DEMO_FACTORY_BACNET_ENDPOINT=host.docker.internal:47808
 CONNECTOR_INTERVAL_SECONDS=30
+```
+
+If connection profiles are missing in the API, load the checked-in fixture
+store or point Compose at it:
+
+```bash
+FACTORY_CONNECTION_PROFILES_STORE=/app/packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+  docker compose -f infra/docker/docker-compose.yml up --build
 ```
 
 Then use the read-only test endpoint for a configured profile:

@@ -514,6 +514,16 @@ Fixtures for all three supported protocols live in:
 packages/test-fixtures/valid-connection-profiles/
 ```
 
+Demo-Factory-specific local fixtures live in:
+
+```text
+packages/test-fixtures/demo-factory-connection-profiles/
+```
+
+Those fixtures use `host.docker.internal` Docker-to-host endpoints, contain no
+raw secrets, and keep `mapping_reference` values explicitly marked as unmapped
+until the source-to-FactoryEvent mapping work expands them.
+
 Run the contract tests with:
 
 ```bash
