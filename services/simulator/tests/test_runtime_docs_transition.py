@@ -5,6 +5,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[3]
 
 CURRENT_RUNTIME_DOCS = [
+    REPO_ROOT / "DEVELOPMENT_STATUS.md",
     REPO_ROOT / "README.md",
     REPO_ROOT / "FILE_INDEX.md",
     REPO_ROOT / "apps" / "web" / "README.md",
@@ -68,6 +69,16 @@ def test_current_docs_do_not_present_in_repo_generation_as_default_path() -> Non
         "make simulate SCENARIO=gradual_drift",
         "Synthetic Factory Simulator\n",
         "simulator-first",
+        "is being introduced through epic #232",
+        "is being built across epic #232",
+        "is being built across the Dockerized runtime epic",
+        "moving toward the Docker/Demo-Factory runtime direction",
+        "FIP is moving toward this Docker/Demo-Factory runtime path",
+        "Compose services are still landing",
+        "`apps/web` is a placeholder",
+        "the Next.js workbench has not been implemented",
+        "default local MVP flow still uses JSONL storage",
+        "make test-e2e` should print the placeholder message",
     ]
 
     for path in CURRENT_RUNTIME_DOCS:
@@ -90,6 +101,26 @@ def test_runtime_docs_preserve_read_only_safety_boundary() -> None:
 
     for term in required_terms:
         assert term in content
+
+
+def test_development_status_describes_completed_compose_runtime() -> None:
+    status = _read(REPO_ROOT / "DEVELOPMENT_STATUS.md")
+
+    required_terms = [
+        "Last reviewed: 2026-05-27",
+        "`postgres`, `api`, `web`",
+        "`connector-worker`",
+        "`sentinel-worker`",
+        "Demo-Factory runs separately",
+        "FACTORY_STORAGE_BACKEND=postgres",
+        "make compose-smoke",
+        "Next.js Workbench renders",
+        "docs/runtime/DOCKER_COMPOSE.md",
+        "docs/runtime/TROUBLESHOOTING.md",
+    ]
+
+    for term in required_terms:
+        assert term in status
 
 
 def test_learning_log_documents_runtime_direction_without_rewriting_history() -> None:

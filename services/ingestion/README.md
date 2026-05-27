@@ -5,7 +5,7 @@ FactoryEvent contracts and persists normalized events for downstream services.
 
 ## Current Runtime Direction
 
-FIP is moving toward this Docker/Demo-Factory runtime path:
+FIP uses this Docker/Demo-Factory runtime path for local integration:
 
 ```text
 Demo-Factory protocols
@@ -69,9 +69,9 @@ dead-letter records with enough context for debugging.
 
 ## Focused Development
 
-The repository still contains legacy local fixture commands and tests while the
-Dockerized runtime is being completed. Use them only for focused regression
-work on event validation and Process Sentinel behavior.
+The repository still contains legacy local fixture commands and tests. Use them
+only for focused regression work on event validation and Process Sentinel
+behavior when Postgres and the full composed runtime are not needed.
 
 Run the focused ingestion tests from the repository root:
 

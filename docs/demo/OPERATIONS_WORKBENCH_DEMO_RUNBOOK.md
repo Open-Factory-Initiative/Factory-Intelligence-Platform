@@ -3,7 +3,7 @@
 ## Status
 
 This document replaces the old Workbench runbook for the in-repo generated-data
-demo. The Workbench is moving toward the Dockerized FIP runtime where external
+demo. The Workbench now aligns with the Dockerized FIP runtime where external
 Demo-Factory protocol services provide local source data.
 
 ## Current Direction
@@ -31,7 +31,7 @@ cd ../Factory-Intelligence-Platform
 docker compose -f infra/docker/docker-compose.yml up --build
 ```
 
-For focused Workbench development before all Compose services land:
+For focused Workbench development outside the full Compose stack:
 
 ```bash
 make api

@@ -22,6 +22,68 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Dockerized runtime epic status cleanup
+
+### What changed
+
+Updated current runtime status and runbook wording so the documentation treats
+the Docker Compose path from epic #232 as the active local integration runtime,
+not a future placeholder. Added regression coverage for stale wording that
+would reintroduce the old placeholder or simulator-default framing.
+
+### Why it matters
+
+The child issues already supplied the composed API, Workbench, Postgres,
+connector worker, Sentinel worker, external Demo-Factory source fixtures, and
+Compose smoke path. Closing the epic safely requires the entry-point docs to
+match that implemented behavior.
+
+### How it works
+
+The docs now describe Demo-Factory running separately, FIP Compose running the
+platform services, connector ingestion normalizing source readings into
+FactoryEvents, Postgres-backed runtime state in Docker, and Process Sentinel
+reading that stored state. The doc regression test checks those claims and
+blocks stale placeholder language from returning to current runtime docs.
+
+### How to run it
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+
+cd ../Factory-Intelligence-Platform
+make compose-up
+make compose-smoke
+make compose-down
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_runtime_docs_transition.py services/simulator/tests/test_docker_compose_runtime_docs.py
+make lint
+make typecheck
+make test
+cd apps/web && npm test
+```
+
+### Key files
+
+- `DEVELOPMENT_STATUS.md`
+- `README.md`
+- `docs/runtime/DOCKER_COMPOSE.md`
+- `docs/DEMO_RUNBOOK.md`
+- `docs/DEVELOPMENT.md`
+- `apps/web/README.md`
+- `services/ingestion/README.md`
+- `services/simulator/tests/test_runtime_docs_transition.py`
+
+### What to learn next
+
+Keep the Docker Compose smoke path reliable enough to promote into CI without
+turning local Demo-Factory fixtures into production-readiness evidence.
+
 ## 2026-05-27 - Scheduled Process Sentinel worker
 
 ### What changed
