@@ -1,6 +1,6 @@
 # API Service
 
-FastAPI shell for the simulator-backed Process Sentinel MVP.
+FastAPI shell for the Factory Intelligence Platform MVP.
 
 The API currently exposes:
 
@@ -62,9 +62,9 @@ tracked as separate follow-up work.
 
 ## Governed Recommendation Audit Reads
 
-The simulator-backed demo API records local governed recommendation decisions
-and local audit events when a reviewer approves, rejects, or defers a
-recommendation. These endpoints expose that local demo trail:
+The local MVP API records governed recommendation decisions and local audit
+events when a reviewer approves, rejects, or defers a recommendation. These
+endpoints expose that local demo trail:
 
 - `GET /recommendations?status=needs_review` - list pending review items.
 - `GET /recommendations/{recommendation_id}/decisions` - read reviewer,
@@ -88,8 +88,8 @@ http://localhost:3001
 ```
 
 Override the comma-separated list with `FACTORY_API_CORS_ORIGINS` when testing a
-different local web origin. This is intended for the simulator-backed Workbench
-demo path so client-side recommendation decisions can call the API directly.
+different local web origin. This is intended for local Workbench development so
+client-side recommendation decisions can call the API directly.
 
 Example:
 

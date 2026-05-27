@@ -3,9 +3,9 @@
 ## Purpose
 
 This contract defines the evidence timeline shape the Operations Workbench can
-expect for the simulator-backed Process Sentinel demo. It covers the MVP API
-response only; it does not define charting, generated clients, advanced
-analytics, or Factory Memory retrieval.
+expect from the current Process Sentinel API. It covers the MVP API response
+only; it does not define charting, generated clients, advanced analytics, or
+Factory Memory retrieval.
 
 ## Endpoint
 

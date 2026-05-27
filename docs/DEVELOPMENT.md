@@ -50,23 +50,42 @@ git checkout -b docs/codex-starter-kit
 For implementation:
 
 ```bash
-git checkout -b feat/simulator-vertical-slice
+git checkout -b feat/read-only-runtime-slice
 ```
 
 ## Local Development Target
 
-The current MVP skeleton supports a backend-first local loop:
+The current direction is a Docker Compose runtime that consumes external
+Demo-Factory protocol data through read-only connectors.
+
+Start Demo-Factory separately from a sibling checkout:
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+```
+
+Start FIP from this repository:
+
+```bash
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml up --build
+docker compose -f infra/docker/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml logs -f
+curl http://localhost:8000/health
+docker compose -f infra/docker/docker-compose.yml down
+```
+
+Some Compose services are still landing through the Dockerized runtime epic. For
+focused API or Workbench development before the full composed stack is
+available, run:
 
 ```bash
 make setup
-make simulate SCENARIO=gradual_drift
-make ingest INPUT=.local/events/gradual_drift.jsonl
-make sentinel-run
 make api
+cd apps/web
+npm run dev
 ```
-
-This generates simulator events, validates and stores them in `.local/`, runs
-Process Sentinel, and starts the FastAPI API.
 
 Use `make api-reload` when you want the FastAPI process to restart after file
 changes. The default `make api` command avoids file watching so it is more
@@ -93,7 +112,7 @@ Open `http://127.0.0.1:3000` for the Workbench and
 Current skeleton components:
 
 - `packages/factory-events` — shared event contracts
-- `services/simulator` — deterministic scenario generator
+- `services/simulator` — legacy local fixture code, not the default runtime path
 - `services/ingestion` — validation and dead-letter handling
 - `services/process-sentinel` — drift rules, evidence, recommendations
 - `services/api` — FastAPI endpoints for the MVP state
@@ -130,7 +149,6 @@ DATABASE_URL=postgresql://postgres:postgres@localhost:5432/factory_intelligence
 MQTT_BROKER_URL=mqtt://localhost:1883
 APP_ENV=development
 LOG_LEVEL=info
-SIMULATOR_SEED=42
 FACTORY_EVENTS_STORE=.local/storage/events.jsonl
 SENTINEL_STATE_DIR=.local/storage/sentinel
 ```

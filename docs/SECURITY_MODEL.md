@@ -2,7 +2,9 @@
 
 ## MVP Security Posture
 
-The MVP is local-development-first and simulator-first. It should not be connected to real industrial control systems.
+The MVP is local-development-first and external-source-first through
+Demo-Factory fixtures and read-only connectors. It should not be connected to
+real industrial control systems by default.
 
 ## Security Principles
 
@@ -11,7 +13,7 @@ The MVP is local-development-first and simulator-first. It should not be connect
 - Use least privilege
 - Separate recommendations from actions
 - Audit human decisions
-- Make demo/simulator behavior explicit
+- Make local fixture behavior explicit
 - Do not build unsafe industrial writeback paths
 
 ## Secrets

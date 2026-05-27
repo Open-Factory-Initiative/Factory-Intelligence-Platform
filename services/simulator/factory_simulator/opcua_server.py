@@ -234,7 +234,7 @@ async def run_server(
 ) -> None:
     endpoint = _endpoint(host, port, endpoint_path)
     LOGGER.warning(
-        "OPC UA demo simulator is simulator-backed demo infrastructure, "
+        "OPC UA demo simulator is legacy local fixture infrastructure, "
         "not a production OPC UA connector."
     )
     LOGGER.info(

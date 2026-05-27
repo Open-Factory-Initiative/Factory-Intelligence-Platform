@@ -9,7 +9,7 @@ The platform should be modular enough for contributors to use individual compone
 ## Architectural Goals
 
 1. **Open-source and inspectable**
-2. **Simulator-first development**
+2. **External-source local development**
 3. **Interoperable with industrial systems**
 4. **Evidence-backed recommendations**
 5. **Human-governed actions**
@@ -24,13 +24,13 @@ The platform should be modular enough for contributors to use individual compone
 ```mermaid
 flowchart TB
     subgraph DevSources["Development Sources"]
-        S1["Synthetic Factory Simulator"]
-        S2["Seeded Scenarios"]
+        S1["Demo-Factory protocol services"]
+        S2["Configured OPC-UA, MQTT, and BACnet fixtures"]
     end
 
     subgraph Ingestion["Ingestion Layer"]
-        I1["Simulator Adapter"]
-        I2["MQTT Adapter Stub"]
+        I1["Read-only Connector Worker"]
+        I2["Protocol Adapters"]
         I3["CSV/API Adapter Stub"]
     end
 
@@ -174,10 +174,10 @@ recommendations, RCA/CAPA drafts, or Workbench views consume it. The operator
 console may show connection health, mapping state, source inventory, and
 redacted diagnostics, but those screens remain read-only.
 
-Local Demo-Factory endpoints are development and test fixtures only. They help
-contributors compare protocol diagnostics against local simulator-backed
-services, but they are not production dependencies and do not prove production
-readiness. See `docs/CONNECTOR_SAFETY_MODEL.md` for the protocol profile
+Local Demo-Factory endpoints are development and test fixtures only. They are
+external local protocol sources for connector diagnostics; they are not
+production dependencies and do not prove production readiness. See
+`docs/CONNECTOR_SAFETY_MODEL.md` for the protocol profile
 assumptions, local fixture endpoints, and forbidden writeback classes.
 
 ## Future AI Architecture
@@ -210,7 +210,7 @@ local-first, model-agnostic, and governed:
 
 The source layer represents systems that produce data:
 
-- Synthetic simulator
+- External Demo-Factory protocol services
 - MQTT brokers
 - OPC UA servers
 - MES APIs
@@ -219,7 +219,8 @@ The source layer represents systems that produce data:
 - CSV uploads
 - Manual notes
 
-The MVP should start with the simulator and adapter stubs.
+The current runtime direction starts with external Demo-Factory fixtures and
+read-only protocol adapters.
 
 ### 2. Ingestion Layer
 
@@ -374,17 +375,8 @@ sequenceDiagram
 
 ### `services/simulator`
 
-Generates synthetic factory data.
-
-Should support:
-
-- Assets
-- Lines
-- Work orders
-- Process measurements
-- Quality measurements
-- Drift scenarios
-- Seeded deterministic test scenarios
+Legacy local fixture code retained for existing tests and compatibility checks.
+It is not the default FIP runtime source.
 
 ### `services/ingestion`
 

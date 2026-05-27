@@ -83,11 +83,11 @@ Use these fixture endpoints only in local development, docs, tests, or demos:
 
 | Fixture | Endpoint or command | Purpose |
 | --- | --- | --- |
-| FIP API | `http://127.0.0.1:8000` | Local FastAPI API for the simulator-backed platform state. |
+| FIP API | `http://127.0.0.1:8000` | Local FastAPI API for platform state. |
 | FIP Workbench | `http://127.0.0.1:3000` | Local Next.js operator console. |
 | Playwright API | `http://127.0.0.1:8001` | Isolated API port used by browser tests. |
 | Playwright Workbench | `http://127.0.0.1:3001` | Isolated web port used by browser tests. |
-| Demo OPC-UA server | `opc.tcp://localhost:4840/ofi/demo` | Local simulator-backed OPC-UA namespace for demo reads. |
+| Demo-Factory OPC-UA server | `opc.tcp://localhost:4840/ofi/demo` | External local OPC-UA fixture for read-only connector validation. |
 | Local MQTT broker placeholder | `mqtt://localhost:1883` | Development broker URL documented in `.env.example`; use only with approved local fixtures. |
 | BACnet fixture profile | `192.0.2.20:47808` | Documentation/test profile address from the reserved TEST-NET range, not a real device. |
 | Demo-Factory checkout | `~/Documents/Open Factory Initiative/Demo-Factory` | Optional sibling repo used to compare local protocol service behavior. |
@@ -107,7 +107,8 @@ pages read FIP API data. This means FIP does not inspect Demo-Factory runtime st
 
 ## Data Flow
 
-Readings from protocol adapters must follow the same path as simulator events:
+Readings from protocol adapters must follow the same path as other accepted
+source events:
 
 ```text
 Configured protocol source

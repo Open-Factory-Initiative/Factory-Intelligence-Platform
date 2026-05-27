@@ -2,360 +2,173 @@
 
 **Open-source infrastructure for intelligent, connected, and AI-ready factories.**
 
-Factory Intelligence Platform is the first major platform project from the **Open Factory Initiative**. It is designed to become a modular Factory Intelligence Layer that connects industrial data sources, normalizes factory events, detects quality/process drift, supports evidence-based investigations, and enables governed AI-assisted workflows across manufacturing operations.
+Factory Intelligence Platform is an Open Factory Initiative project for a
+modular Factory Intelligence Layer. The platform consumes factory observations,
+normalizes them into FactoryEvents, detects operational and quality risk, shows
+evidence-backed investigation context, and supports governed human-reviewed
+recommendation workflows.
 
-> Status: early-stage open-source project. The first vertical slice is **Process Sentinel**, a quality drift and deviation intelligence workflow.
+> Status: early-stage open-source project. The current direction is a
+> Docker Compose microservices runtime that consumes external Demo-Factory
+> protocol data through read-only connectors.
 
-## What This Platform Does
+## Runtime Direction
 
-The platform helps manufacturing teams answer questions such as:
-
-- What is happening in the factory right now?
-- Which process signals changed before quality drift appeared?
-- Which work orders, assets, lines, materials, and batches are affected?
-- What evidence supports a recommended containment action?
-- What should a quality engineer review before approving action?
-- What did the plant learn from similar prior incidents?
-
-## MVP Vertical Slice
-
-The first end-to-end MVP should be intentionally narrow:
+Demo-Factory is now the separate local source/simulation repository. This
+repository owns the intelligence platform runtime:
 
 ```text
-Synthetic Factory Simulator
-→ Ingestion Worker
-→ Factory Event Store / Unified Namespace
-→ Process Sentinel Drift Detection
-→ Evidence Timeline
-→ Governed Recommendation Queue
-→ Web UI Workbench
-→ RCA / CAPA Draft Export
-→ Factory Memory
+Demo-Factory protocols
+-> FIP read-only connector worker
+-> FactoryEvent ingestion and storage
+-> Process Sentinel worker
+-> FastAPI API
+-> Next.js Operations Workbench
 ```
+
+The in-repo generator and demo targets remain as legacy fixtures for tests and
+backward-compatible local checks. They are not the default FIP runtime path.
 
 ## Target Architecture
 
 ```mermaid
 flowchart LR
-    subgraph Sources["Factory Data Sources"]
-        Simulator["Synthetic Factory Simulator"]
-        MQTT["MQTT / OPC UA / CSV / API"]
+    subgraph Sources["External Factory Data Sources"]
+        DF["Demo-Factory protocol services"]
+        OPC["OPC-UA"]
+        MQTT["MQTT"]
+        BAC["BACnet"]
         MES["MES / QMS / CMMS / ERP"]
     end
 
     subgraph Platform["Factory Intelligence Platform"]
-        Ingestion["Ingestion Services"]
-        UNS["Unified Factory Event Model"]
-        Store["Operational + Time-Series Store"]
+        Connectors["Read-only connector workers"]
+        Events["Unified FactoryEvent model"]
+        Store["Postgres event store"]
         Sentinel["Process Sentinel"]
-        Evidence["Evidence Timeline Service"]
-        Governance["Governed Action Service"]
-        API["API Gateway"]
-    end
-
-    subgraph Apps["User Applications"]
+        Evidence["Evidence timeline"]
+        Governance["Governed recommendations"]
+        API["FastAPI API"]
         UI["Operations Workbench"]
-        Reports["RCA / CAPA Drafts"]
-        Memory["Factory Memory"]
     end
 
-    Sources --> Ingestion
-    Ingestion --> UNS
-    UNS --> Store
+    Sources --> Connectors
+    Connectors --> Events
+    Events --> Store
     Store --> Sentinel
     Sentinel --> Evidence
     Evidence --> Governance
     Governance --> API
     API --> UI
-    API --> Reports
-    API --> Memory
 ```
 
-## Suggested Initial Stack
-
-This starter documentation assumes the initial implementation will use:
-
-- **Backend:** Python + FastAPI
-- **Frontend:** TypeScript + React / Next.js
-- **Database:** PostgreSQL
-- **Time-series patterns:** TimescaleDB-compatible schema design
-- **Eventing:** MQTT-first local dev path; Kafka/Redpanda-compatible later
-- **Testing:** Pytest, Playwright, contract tests, integration tests, and end-to-end tests
-- **Documentation:** Markdown, Mermaid diagrams, ADRs, and contributor guides
-- **AI workflows:** Human-approved recommendations with evidence and audit logs
-
-These choices are intentionally open-source-friendly and practical for a Codex-assisted MVP.
-
-## Repository Structure
-
-Recommended structure:
+## Current Repository Shape
 
 ```text
-.
-├── AGENTS.md
-├── PLANS.md
-├── CODE_REVIEW.md
-├── README.md
-├── CONTRIBUTING.md
-├── SECURITY.md
-├── SUPPORT.md
-├── GOVERNANCE.md
-├── ROADMAP.md
-├── docs/
-│   ├── START_HERE_FOR_CODEX.md
-│   ├── ARCHITECTURE.md
-│   ├── PRODUCT_REQUIREMENTS.md
-│   ├── MVP_SCOPE.md
-│   ├── DOMAIN_MODEL.md
-│   ├── DATA_CONTRACTS.md
-│   ├── DEVELOPMENT.md
-│   ├── TESTING.md
-│   ├── DOCUMENTATION.md
-│   ├── LEARNING_MODE.md
-│   ├── GOVERNED_ACTIONS.md
-│   ├── UNIFIED_NAMESPACE.md
-│   ├── OBSERVABILITY.md
-│   ├── SECURITY_MODEL.md
-│   └── decisions/
-├── prompts/
-│   ├── README.md
-│   └── *.md
-├── apps/
-│   └── web/
-├── services/
-│   ├── api/
-│   ├── ingestion/
-│   ├── simulator/
-│   └── process-sentinel/
-├── packages/
-│   ├── factory-events/
-│   └── test-fixtures/
-└── infra/
-    └── docker/
+apps/web                  Next.js Operations Workbench
+services/api              FastAPI endpoints over FIP state
+services/ingestion        Event validation and read-only protocol adapters
+services/process-sentinel Drift rules, evidence, recommendations, state store
+services/simulator        Legacy local fixture code, not the default runtime
+packages/factory-events   Shared event and connection profile contracts
+packages/test-fixtures    Contract and connector fixture data
+infra/docker              Local Compose configuration
+docs                      Architecture, safety, runtime, and contributor docs
+prompts                   Codex implementation prompts
 ```
 
-## Current MVP Skeleton
+## Safety Boundary
 
-The first executable skeleton now focuses on the simulator-backed Process
-Sentinel workflow:
+FIP is read-only by default for industrial protocols. It must not:
 
-```text
-services/simulator          Deterministic normal/drift/excursion events
-packages/factory-events     Shared Pydantic event contracts
-services/ingestion          Event validation, dead-letter handling, local storage
-services/process-sentinel   Explainable drift rules, evidence, recommendations
-services/api                FastAPI endpoints over stored MVP state
-apps/web                    Operations Workbench for the local manufacturer demo
-infra/docker                Local PostgreSQL configuration
-```
+- write to PLCs, DCS, SCADA, OPC-UA nodes, MQTT topics, BACnet objects, or
+  equipment controllers;
+- perform arbitrary tag writes;
+- change machine parameters;
+- release, quarantine, hold, or otherwise disposition product;
+- write to QMS/MES records;
+- claim production readiness, validated GxP use, electronic signatures, or
+  compliance validation from local development fixtures.
 
-The default developer loop uses JSONL files under `.local/` so contributors can
-run tests without a database. PostgreSQL is included for the durable storage path
-and initialized with the MVP schema.
+See `docs/CONNECTOR_SAFETY_MODEL.md` for the current connector safety model.
 
-## Local Setup
+## Local Runtime Commands
 
-Prerequisites:
-
-- Git
-- Python 3.12+
-- Make
-- Docker Desktop or another Docker Compose-compatible runtime
-
-Clone the repository and install the Python development environment:
+The Compose runtime is being introduced through epic #232. Start Demo-Factory
+separately when validating external local protocol sources:
 
 ```bash
-git clone https://github.com/Open-Factory-Initiative/Factory-Intelligence-Platform.git
-cd Factory-Intelligence-Platform
-make setup
+cd ../Demo-Factory
+docker compose up -d --build
 ```
 
-`make setup` creates a repo-local `.venv` and installs development dependencies
-from `requirements-dev.txt`. The first run needs network access to PyPI unless
-the packages are already available in your local pip cache.
+Start the FIP Compose stack from this repository:
 
-If the repository is already cloned, run setup from the repository root:
+```bash
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml up --build
+docker compose -f infra/docker/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml logs -f
+curl http://localhost:8000/health
+docker compose -f infra/docker/docker-compose.yml down
+```
+
+Some Compose services are still landing in follow-up issues. Until then,
+contributors can run the API and Workbench directly for focused development:
 
 ```bash
 make setup
-```
-
-Optional: create a local environment file from the checked-in template:
-
-```bash
-cp .env.example .env
-```
-
-The current backend skeleton does not require `.env` for the default JSONL path;
-the template documents the local paths and future PostgreSQL configuration.
-
-Run the simulator-backed Process Sentinel flow:
-
-```bash
-make simulate SCENARIO=gradual_drift
-make ingest INPUT=.local/events/gradual_drift.jsonl
-make sentinel-run
 make api
-```
-
-## Run the demo
-
-Use this path when you want to show the current simulator-backed Process
-Sentinel manufacturer demo from a clean local state.
-
-The demo is intentionally local and simulator-backed:
-
-- It does not connect to a real plant, customer system, production batch
-  record, QMS, MES, SCADA, PLC, or equipment controller.
-- Recommendations are advisory and human-reviewed.
-- It does not perform autonomous control.
-- It does not perform product disposition, QMS/MES writeback, or compliance validation.
-
-From the repository root, prepare deterministic demo state:
-
-```bash
-make demo
-```
-
-`make demo` runs:
-
-```bash
-make demo-reset
-make demo-data
-make demo-ingest
-make demo-sentinel-run
-make demo-api-smoke
-```
-
-Expected output includes:
-
-```text
-accepted_events: 70
-dead_letter_count: 0
-sentinel complete: detections=1 evidence=2 recommendations=1
-demo api smoke passed
-```
-
-Expected demo IDs:
-
-```text
-Detection: det_fill_weight_gradual_drift
-Recommendation: rec_fill_weight_gradual_drift
-```
-
-After `make demo` completes, start the API in one terminal:
-
-```bash
-make api EVENTS_STORE=.local/storage/fill_weight_drift_demo_events.jsonl SENTINEL_STATE_DIR=.local/storage/fill_weight_drift_demo_sentinel
-```
-
-Start the Workbench in another terminal:
-
-```bash
 cd apps/web
 npm run dev
 ```
 
-Open the Workbench:
-
-```text
-http://127.0.0.1:3000
-```
-
-The demo proves the first Process Sentinel workflow can run end to end with
-local generated data:
-
-- A deterministic synthetic factory scenario is generated and ingested.
-- Process Sentinel produces one clear fill-weight drift detection.
-- The Workbench shows the detection, readable evidence timeline, and factory
-  context.
-- A governed recommendation is available for human approve, reject, or defer
-  review.
-- The recommendation decision is recorded in local demo state.
-- An RCA/CAPA draft preview is generated for human review.
-
-Post-demo work is still separate from this local demo:
-
-- It does not prove production readiness.
-- It does not prove validated GxP use.
-- It does not include authentication/RBAC or enterprise audit controls.
-- It does not include real plant integration, cloud deployment, or closed-loop industrial writeback.
-
-The demo commands write only generated files under `.local/`, which is ignored
-by Git. See `docs/DEMO_RUNBOOK.md` for the technical demo flow,
-`docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md` for the Workbench browser
-checklist, `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md` for the manufacturer
-pre-call checklist, talk track, demo boundaries, and post-demo feedback prompts,
-`docs/demo/PRE_DEMO_CHECKLIST.md` for the final call-prep checklist, and
-`docs/demo/TROUBLESHOOTING.md` for local demo failure recovery.
-
-Simulator scenarios can be selected with `SCENARIO=normal`,
-`SCENARIO=gradual_drift`, or `SCENARIO=sudden_excursion`. Use `SEED`, `COUNT`,
-`DURATION_MINUTES`, and `OUTPUT` to reproduce specific JSONL event streams; see
-`services/simulator/README.md` for the full simulator workflow and ingestion
-handoff.
-
-Then open:
+Open:
 
 ```text
 http://127.0.0.1:8000/docs
+http://127.0.0.1:3000
 ```
 
-Use `make api-reload` instead of `make api` when you want Uvicorn to watch files
-and restart automatically during local development.
+## Documentation
 
-To start the optional local PostgreSQL service:
+- `docs/DEMO_RUNBOOK.md` - current Docker/Demo-Factory runtime direction and
+  transition notes.
+- `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md` - Workbench runtime notes
+  for the operator console.
+- `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md` - manufacturer discussion framing.
+- `docs/demo/TROUBLESHOOTING.md` - runtime troubleshooting checks.
+- `docs/DEVELOPMENT.md` - local development workflow.
+- `docs/ARCHITECTURE.md` - platform architecture and connector boundaries.
+- `docs/CONNECTOR_SAFETY_MODEL.md` - read-only connector safety model.
+- `docs/TESTING.md` - test strategy and commands.
+- `docs/START_HERE_FOR_CODEX.md` - Codex workflow entry point.
 
-```bash
-make dev-db
-```
+## Validation
 
-The default MVP commands still use JSONL storage under `.local/`; PostgreSQL is
-present so durable storage work can evolve without changing the repo structure.
-
-Run validation commands before opening a pull request:
+Run these before opening a pull request:
 
 ```bash
 make lint
 make typecheck
 make test
-make test-unit
-make test-integration
-make test-contract
-make test-e2e
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
 ```
-
-`make test-e2e` runs the local Operations Workbench Playwright smoke test for
-the simulator-backed demo path.
 
 ## Working With Codex
 
-Start here:
-
-1. Read `docs/START_HERE_FOR_CODEX.md`.
-2. Copy this documentation pack into the repository root.
-3. Run Codex from the repository root.
-4. Ask Codex to inspect the repo and produce a plan before creating code.
-5. Run prompts in `prompts/` sequentially.
-6. Require tests and docs for every meaningful change.
-
-A good first Codex prompt is:
-
-```text
-Read AGENTS.md, PLANS.md, CODE_REVIEW.md, docs/START_HERE_FOR_CODEX.md, docs/ARCHITECTURE.md, docs/MVP_SCOPE.md, and docs/TESTING.md.
-
-Do not write code yet. Inspect the repository and propose an execution plan for creating the initial Factory Intelligence Platform MVP skeleton. Include repo structure, first services, test strategy, and documentation updates. Ask me only for blockers that cannot be resolved from the docs.
-```
+Start with `docs/START_HERE_FOR_CODEX.md`. Ask Codex to inspect the current
+repository and issue before editing, keep work scoped to one issue, add or
+update tests, and update `docs/LEARNING_LOG.md` after meaningful changes.
 
 ## Contributing
 
-New contributors should start with [CONTRIBUTING.md](./CONTRIBUTING.md). It
-explains the project mission, local setup, issue workflow, branch naming, pull
-request expectations, test commands, and how to find beginner-friendly work.
-
-The current open-source foundation status is summarized in
-[docs/PROJECT_FOUNDATION.md](./docs/PROJECT_FOUNDATION.md), including the files
-that satisfy the foundation epic acceptance criteria.
+New contributors should start with [CONTRIBUTING.md](./CONTRIBUTING.md). The
+project foundation status is summarized in
+[docs/PROJECT_FOUNDATION.md](./docs/PROJECT_FOUNDATION.md).
 
 ## License
 

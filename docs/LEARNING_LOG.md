@@ -22,6 +22,71 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - Runtime documentation direction cleanup
+
+### What changed
+
+Rewrote the current runtime docs and prompts so FIP no longer presents the
+in-repo simulator as the default development or demo path. The current direction
+is Docker Compose plus external Demo-Factory protocol data consumed through
+read-only connectors.
+
+### Why it matters
+
+Demo-Factory now owns local source simulation. FIP docs should teach
+contributors to treat protocol data as an external source, normalize readings
+into FactoryEvents, and keep industrial writeback out of the MVP runtime.
+
+### How it works
+
+The docs now describe this flow:
+
+```text
+Demo-Factory protocols
+-> FIP read-only connector worker
+-> FactoryEvent ingestion and storage
+-> Process Sentinel worker
+-> FastAPI API
+-> Next.js Workbench
+```
+
+Historical entries were preserved so earlier simulator-backed learning context
+remains available, but new contributor-facing docs point to the Docker and
+external-source runtime direction.
+
+### How to run it
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml up --build
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_runtime_docs_transition.py
+make test
+cd apps/web && npm test
+make docs
+```
+
+### Key files
+
+- `README.md`
+- `docs/DEMO_RUNBOOK.md`
+- `docs/demo/`
+- `prompts/03-synthetic-factory-simulator.md`
+- `services/simulator/tests/test_runtime_docs_transition.py`
+
+### What to learn next
+
+Use the rewritten runtime docs as the baseline while implementing the remaining
+Dockerized runtime issues for Postgres storage, connector workers, Sentinel
+scheduling, and Compose smoke tests.
+
 ## 2026-05-26 - Connector management epic readiness
 
 ### What changed
