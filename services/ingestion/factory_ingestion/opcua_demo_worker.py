@@ -26,7 +26,7 @@ from factory_simulator.opcua_demo import (
     OpcUaDemoNode,
 )
 
-from factory_ingestion.storage import JsonlEventStore
+from factory_ingestion.storage import EventStore, event_store_from_config
 
 DEFAULT_OPCUA_ENDPOINT = "opc.tcp://localhost:4840/ofi/demo"
 DEFAULT_OPCUA_POLL_COUNT = 6
@@ -49,7 +49,7 @@ class OpcUaDemoIngestionResult:
     poll_count: int
     poll_interval_seconds: float
     emitted_count: int
-    events_store_path: Path
+    events_store_target: str
 
 
 def _node_id(node: OpcUaDemoNode) -> str:
@@ -76,8 +76,8 @@ async def read_demo_snapshot(endpoint_url: str) -> dict[str, Any]:
         msg = (
             "unable to read OPC UA demo server at "
             f"{endpoint_url}. Start it with "
-            "`docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator` "
-            "or verify the endpoint URL."
+            "`cd ../Demo-Factory && docker compose up -d --build` "
+            "or verify DEMO_FACTORY_OPCUA_ENDPOINT."
         )
         raise OpcUaDemoServerUnavailableError(msg) from exc
     return values
@@ -178,7 +178,7 @@ def build_events_from_snapshot(
 async def run_opcua_demo_worker(
     *,
     endpoint_url: str,
-    events_store: JsonlEventStore,
+    events_store: EventStore,
     poll_count: int = DEFAULT_OPCUA_POLL_COUNT,
     poll_interval_seconds: float = DEFAULT_OPCUA_POLL_INTERVAL_SECONDS,
     reader: SnapshotReader = read_demo_snapshot,
@@ -222,7 +222,7 @@ async def run_opcua_demo_worker(
         poll_count=poll_count,
         poll_interval_seconds=poll_interval_seconds,
         emitted_count=emitted_count,
-        events_store_path=events_store.path,
+        events_store_target=_event_store_target(events_store),
     )
 
 
@@ -234,7 +234,7 @@ def format_opcua_demo_summary(result: OpcUaDemoIngestionResult) -> str:
             f"poll_count: {result.poll_count}",
             f"poll_interval_seconds: {result.poll_interval_seconds:g}",
             f"emitted_events: {result.emitted_count}",
-            f"accepted_output: {result.events_store_path}",
+            f"accepted_output: {result.events_store_target}",
             "demo_boundary: simulator-backed demo OPC UA source; not a production connector",
         ]
     )
@@ -247,6 +247,17 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--events-store",
         type=Path,
         default=Path(".local/storage/opcua_demo_events.jsonl"),
+    )
+    parser.add_argument(
+        "--storage-backend",
+        choices=("jsonl", "postgres"),
+        default=None,
+        help="Storage backend override. Defaults to FACTORY_STORAGE_BACKEND or jsonl.",
+    )
+    parser.add_argument(
+        "--database-url",
+        default=None,
+        help="Postgres URL when storage backend is postgres. Defaults to DATABASE_URL.",
     )
     parser.add_argument("--poll-count", type=int, default=DEFAULT_OPCUA_POLL_COUNT)
     parser.add_argument(
@@ -261,7 +272,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         result = asyncio.run(
             run_opcua_demo_worker(
                 endpoint_url=args.endpoint,
-                events_store=JsonlEventStore(args.events_store),
+                events_store=event_store_from_config(
+                    events_store_path=args.events_store,
+                    database_url=args.database_url,
+                    storage_backend=args.storage_backend,
+                ),
                 poll_count=args.poll_count,
                 poll_interval_seconds=args.poll_interval,
             )
@@ -272,6 +287,16 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     print(format_opcua_demo_summary(result))
     return 0
+
+
+def _event_store_target(events_store: EventStore) -> str:
+    path = getattr(events_store, "path", None)
+    if path is not None:
+        return str(path)
+    database_url = getattr(events_store, "database_url", None)
+    if database_url is not None:
+        return "postgres event store"
+    return type(events_store).__name__
 
 
 def _measurement_context(snapshot: dict[str, Any], *, asset_id: str | None) -> EventContext:

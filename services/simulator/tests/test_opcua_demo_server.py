@@ -66,14 +66,8 @@ def test_opcua_demo_compose_service_is_documented_and_demo_scoped() -> None:
     readme = SIMULATOR_README.read_text(encoding="utf-8")
     namespace_doc = NAMESPACE_DOC.read_text(encoding="utf-8")
 
-    required_terms = [
-        "opcua-simulator",
-        "infra/docker/opcua-simulator.Dockerfile",
-        "4840:4840",
-        "OPCUA_DEMO_SCENARIO: fill_weight_drift_demo",
-    ]
-    for term in required_terms:
-        assert term in compose
+    assert "opcua-simulator:" not in compose
+    assert "infra/docker/opcua-simulator.Dockerfile" not in compose
 
     assert '"python", "-m", "factory_simulator.opcua_server"' in dockerfile
     assert "no longer the default Factory Intelligence Platform" in readme

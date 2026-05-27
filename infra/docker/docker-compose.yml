@@ -1,6 +1,18 @@
 x-fip-runtime-environment: &fip-runtime-environment
   FACTORY_STORAGE_BACKEND: postgres
   DATABASE_URL: postgresql://postgres:postgres@postgres:5432/factory_intelligence
+  FIP_API_URL: http://api:8000
+
+x-fip-python-service: &fip-python-service
+  build:
+    context: ../..
+    dockerfile: infra/docker/python-runtime.Dockerfile
+  environment:
+    <<: *fip-runtime-environment
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
 
 services:
   postgres:
@@ -20,17 +32,117 @@ services:
       timeout: 5s
       retries: 10
 
-  opcua-simulator:
-    build:
-      context: ../..
-      dockerfile: infra/docker/opcua-simulator.Dockerfile
-    environment:
-      OPCUA_DEMO_HOST: 0.0.0.0
-      OPCUA_DEMO_PORT: "4840"
-      OPCUA_DEMO_ENDPOINT_PATH: /ofi/demo
-      OPCUA_DEMO_SCENARIO: fill_weight_drift_demo
+  api:
+    <<: *fip-python-service
+    command:
+      - uvicorn
+      - factory_api.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
     ports:
-      - "4840:4840"
+      - "8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5).read()",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build:
+      context: ../../apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${NEXT_PUBLIC_API_BASE_URL:-http://localhost:8000}
+      FIP_API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000').then((r) => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  connector-worker:
+    <<: *fip-python-service
+    environment:
+      <<: *fip-runtime-environment
+      DEMO_FACTORY_HOST: ${DEMO_FACTORY_HOST:-host.docker.internal}
+      DEMO_FACTORY_OPCUA_ENDPOINT: ${DEMO_FACTORY_OPCUA_ENDPOINT:-opc.tcp://host.docker.internal:4840/ofi/demo}
+      CONNECTOR_INTERVAL_SECONDS: ${CONNECTOR_INTERVAL_SECONDS:-30}
+      FACTORY_EVENTS_STORE: /app/.local/storage/opcua_demo_events.jsonl
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python -m factory_ingestion.opcua_demo_worker \
+            --endpoint "$$DEMO_FACTORY_OPCUA_ENDPOINT" \
+            --events-store "$$FACTORY_EVENTS_STORE" \
+            --storage-backend "$$FACTORY_STORAGE_BACKEND" \
+            --database-url "$$DATABASE_URL" \
+            --poll-count 1 \
+            --poll-interval 0
+          sleep "$$CONNECTOR_INTERVAL_SECONDS"
+        done
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, factory_ingestion.opcua_demo_worker; raise SystemExit(0 if os.getenv('DEMO_FACTORY_OPCUA_ENDPOINT') else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  sentinel-worker:
+    <<: *fip-python-service
+    environment:
+      <<: *fip-runtime-environment
+      SENTINEL_INTERVAL_SECONDS: ${SENTINEL_INTERVAL_SECONDS:-60}
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          python -m process_sentinel.cli \
+            --storage-backend "$$FACTORY_STORAGE_BACKEND" \
+            --database-url "$$DATABASE_URL"
+          sleep "$$SENTINEL_INTERVAL_SECONDS"
+        done
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import os, process_sentinel.cli; raise SystemExit(0 if os.getenv('SENTINEL_INTERVAL_SECONDS') else 1)",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 volumes:
   factory_postgres_data:

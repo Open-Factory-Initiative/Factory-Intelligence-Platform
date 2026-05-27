@@ -22,10 +22,11 @@ OPCUA_ENDPOINT ?= opc.tcp://localhost:4840/ofi/demo
 OPCUA_POLL_COUNT ?= 6
 OPCUA_POLL_INTERVAL ?= 1
 OPCUA_EVENTS_STORE ?= .local/storage/opcua_demo_events.jsonl
+COMPOSE_FILE ?= infra/docker/docker-compose.yml
 PYTHONPATH := packages/factory-events:services/simulator:services/ingestion:services/process-sentinel:services/api
 export PYTHONPATH
 
-.PHONY: help setup dev dev-db simulate ingest opcua-demo-ingest sentinel-run demo demo-reset demo-data demo-ingest demo-sentinel-run demo-api-smoke api api-reload test test-unit test-integration test-contract test-e2e lint typecheck docs
+.PHONY: help setup dev dev-db compose-up compose-down compose-ps compose-logs compose-config simulate ingest opcua-demo-ingest sentinel-run demo demo-reset demo-data demo-ingest demo-sentinel-run demo-api-smoke api api-reload test test-unit test-integration test-contract test-e2e lint typecheck docs
 
 help:
 	@echo "Factory Intelligence Platform"
@@ -33,6 +34,11 @@ help:
 	@echo "Available commands:"
 	@echo "  make setup              Install Python development dependencies"
 	@echo "  make dev-db             Start local PostgreSQL with Docker Compose"
+	@echo "  make compose-up         Start the FIP Compose runtime"
+	@echo "  make compose-down       Stop the FIP Compose runtime"
+	@echo "  make compose-ps         List FIP Compose services"
+	@echo "  make compose-logs       Follow FIP Compose logs"
+	@echo "  make compose-config     Validate the FIP Compose file"
 	@echo "  make simulate           Generate simulator JSONL events"
 	@echo "  make ingest             Validate and ingest simulator events"
 	@echo "  make opcua-demo-ingest  Poll the local demo OPC UA server into FactoryEvents"
@@ -68,7 +74,22 @@ dev:
 	@echo "  make api"
 
 dev-db:
-	docker compose -f infra/docker/docker-compose.yml up -d
+	docker compose -f $(COMPOSE_FILE) up -d postgres
+
+compose-up:
+	docker compose -f $(COMPOSE_FILE) up --build
+
+compose-down:
+	docker compose -f $(COMPOSE_FILE) down
+
+compose-ps:
+	docker compose -f $(COMPOSE_FILE) ps
+
+compose-logs:
+	docker compose -f $(COMPOSE_FILE) logs -f
+
+compose-config:
+	docker compose -f $(COMPOSE_FILE) config
 
 simulate:
 	$(PYTHON) -m factory_simulator.cli --scenario $(SCENARIO) --seed $(SEED) $(if $(DURATION_MINUTES),--duration-minutes $(DURATION_MINUTES),--count $(COUNT)) --output $(OUTPUT)
