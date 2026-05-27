@@ -21,8 +21,12 @@ type NavGroup = {
 
 const navGroups: NavGroup[] = [
   {
+    items: [{ href: "/", label: "Overview" }],
+    label: "Platform",
+  },
+  {
     items: [
-      { href: "/", label: "Overview" },
+      { href: "/process-sentinel", label: "Process Sentinel" },
       { href: "/detections", label: "Detections" },
       { href: "/recommendations", label: "Recommendations" },
       { href: "/rca-capa-draft", label: "RCA/CAPA Draft" },

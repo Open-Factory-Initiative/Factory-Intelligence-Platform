@@ -38,6 +38,159 @@ def test_health_endpoint(tmp_path: Path) -> None:
     assert "Deprecated compatibility field" in health["simulator_backed_migration_note"]
 
 
+def test_context_question_endpoint_answers_supported_detection_question(
+    tmp_path: Path,
+) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+
+    response = client.post(
+        "/context/questions",
+        json={"question": "What is the most important finding right now?"},
+    )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["question"] == "What is the most important finding right now?"
+    assert body["confidence"] == "supported"
+    assert "highest-priority finding" in body["answer"]
+    assert "det_fill_weight_gradual_drift" in body["answer"]
+    assert body["sources"] == [
+        {
+            "type": "detection",
+            "id": "det_fill_weight_gradual_drift",
+            "label": (
+                "Advisory: fill weight is trending upward, which may move the affected "
+                "work order toward the upper quality limit."
+            ),
+            "href": "/detections/det_fill_weight_gradual_drift",
+        }
+    ]
+
+
+def test_context_question_endpoint_uses_evidence_for_why_question(
+    tmp_path: Path,
+) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+
+    response = client.post(
+        "/context/questions",
+        json={"question": "Why was the primary detection flagged?"},
+    )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["confidence"] == "supported"
+    assert "was flagged because" in body["answer"]
+    assert "Baseline average" in body["answer"]
+    assert [source["type"] for source in body["sources"]] == [
+        "detection",
+        "evidence",
+        "evidence",
+    ]
+    assert body["sources"][1]["href"] == "/detections/det_fill_weight_gradual_drift"
+
+
+def test_context_question_endpoint_returns_partial_context_when_field_missing(
+    tmp_path: Path,
+) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+
+    response = client.post(
+        "/context/questions",
+        json={"question": "What is the current batch and shift supervisor?"},
+    )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["confidence"] == "partial"
+    assert "BATCH-DEMO-1007" in body["answer"]
+    assert "shift assignment" in body["answer"]
+    assert {source["type"] for source in body["sources"]} >= {
+        "site",
+        "area",
+        "asset",
+        "batch",
+        "work_order",
+    }
+
+
+def test_context_question_endpoint_answers_recommendation_and_health_questions(
+    tmp_path: Path,
+) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+
+    recommendation_response = client.post(
+        "/context/questions",
+        json={"question": "How many recommendations are pending review?"},
+    )
+    health_response = client.post(
+        "/context/questions",
+        json={"question": "What is the API and source health?"},
+    )
+
+    recommendation = recommendation_response.json()
+    health = health_response.json()
+    assert recommendation_response.status_code == 200
+    assert recommendation["confidence"] == "supported"
+    assert "1 pending governed recommendations" in recommendation["answer"]
+    assert recommendation["sources"][0]["type"] == "recommendation"
+    assert recommendation["sources"][0]["href"] == (
+        "/recommendations?detection_id=det_fill_weight_gradual_drift"
+    )
+    assert health_response.status_code == 200
+    assert health["confidence"] == "supported"
+    assert "external_demo_factory source mode" in health["answer"]
+    assert [source["href"] for source in health["sources"]] == [
+        "/protocol-diagnostics",
+        "/connections",
+    ]
+
+
+def test_context_question_endpoint_fails_safely_for_unsupported_question(
+    tmp_path: Path,
+) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+
+    response = client.post(
+        "/context/questions",
+        json={"question": "Write a CAPA and close the deviation automatically."},
+    )
+
+    body = response.json()
+    assert response.status_code == 200
+    assert body["confidence"] == "unsupported"
+    assert "deterministic questions" in body["answer"]
+    assert body["sources"] == []
+    assert "What is the most important finding right now?" in body["suggested_questions"]
+
+
+def test_context_question_endpoint_rejects_empty_question(tmp_path: Path) -> None:
+    events_store_path, state_dir = seed_state(tmp_path)
+    client = TestClient(
+        create_app(events_store_path=events_store_path, sentinel_state_dir=state_dir)
+    )
+
+    response = client.post("/context/questions", json={"question": "   "})
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "request_validation_failed"
+
+
 def test_event_and_detection_query_endpoints(tmp_path: Path) -> None:
     events_store_path, state_dir = seed_state(tmp_path)
     client = TestClient(

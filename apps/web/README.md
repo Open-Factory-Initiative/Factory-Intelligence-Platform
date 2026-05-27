@@ -86,6 +86,12 @@ RCA/CAPA draft panels should be treated as missing runtime data until
 Demo-Factory, FIP Compose, connector ingestion, and Process Sentinel have all
 run.
 
+The overview dashboard includes a deterministic context question form that
+posts to `POST /context/questions`. It answers only from current browser-safe
+API data such as domain context, Sentinel detections, evidence,
+recommendations, runtime health, and connection profile summaries. It does not
+call an LLM, AI SDK, model gateway, RAG index, or external provider.
+
 For focused Workbench development outside the full Compose stack, run the API
 directly from the repository root:
 
@@ -96,6 +102,7 @@ make api
 ## Routes
 
 - `/` - overview dashboard
+- `/process-sentinel` - Process Sentinel workflow entry point
 - `/connections` - OPC-UA, MQTT, and BACnet profile management with redacted
   credential references
 - `/protocol-diagnostics` - read-only connection health and mapping diagnostics

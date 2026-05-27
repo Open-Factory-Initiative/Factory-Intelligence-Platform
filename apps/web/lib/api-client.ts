@@ -222,6 +222,25 @@ export type RecommendationDecisionRequest = {
   reason: string;
 };
 
+export type ContextQuestionRequest = {
+  question: string;
+};
+
+export type ContextQuestionSource = {
+  type: string;
+  id: string;
+  label: string;
+  href: string;
+};
+
+export type ContextQuestionResponse = {
+  question: string;
+  answer: string;
+  confidence: "supported" | "partial" | "unsupported";
+  sources: ContextQuestionSource[];
+  suggested_questions: string[];
+};
+
 export type ApprovalDecision = {
   approval_id: string;
   recommendation_id: string;
@@ -300,6 +319,11 @@ export const workbenchApi = {
   listEquipment: () => requestJson<Equipment[]>("/equipment"),
   listProcessSignals: () => requestJson<ProcessSignal[]>("/process-signals"),
   listBatches: () => requestJson<Batch[]>("/batches"),
+  askContextQuestion: (request: ContextQuestionRequest) =>
+    requestJson<ContextQuestionResponse>("/context/questions", {
+      body: JSON.stringify(request),
+      method: "POST",
+    }),
   listDetections: () => requestJson<Detection[]>("/sentinel/detections"),
   getDetection: (detectionId: string) =>
     requestJson<Detection>(`/sentinel/detections/${encodeURIComponent(detectionId)}`),

@@ -5,6 +5,7 @@ import {
   ApiErrorPanel,
   StatusBadge,
 } from "./components/demo-state";
+import { ContextQuestionPanel } from "./context-question-panel";
 import {
   type Area,
   type Batch,
@@ -40,6 +41,7 @@ export default async function OverviewPage() {
       <section className="hero">
         <div className="hero-copy">
           <h1>{overview.ok ? overview.context.siteName : "Operations Workbench"}</h1>
+          <ContextQuestionPanel />
           <p className="lead">
             {overview.ok
               ? overview.context.siteDescription

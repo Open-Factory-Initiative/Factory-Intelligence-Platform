@@ -22,6 +22,63 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Overview context questions
+
+### What changed
+
+Added a global overview context question flow and moved Process Sentinel into
+its own workflow entry route at `/process-sentinel`.
+
+### Why it matters
+
+The Workbench landing page now reads as factory-level runtime context instead
+of the first step in the Process Sentinel workflow. Operators can ask supported
+questions about current context, detections, evidence, recommendations, and
+source health without introducing model calls or writeback behavior.
+
+### How it works
+
+The API exposes `POST /context/questions`. The endpoint uses deterministic
+keyword intent matching over existing browser-safe data: domain context,
+Sentinel detections, evidence, recommendations, runtime health, and connection
+profile summaries. Unsupported questions return `confidence: "unsupported"`
+with example questions instead of guessing.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Open `/` for the global overview or `/process-sentinel` for the Sentinel
+workflow entry point.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_api.py
+cd apps/web && npm test
+cd apps/web && npm run test:e2e
+```
+
+### Key files
+
+- `services/api/factory_api/context_questions.py`
+- `services/api/factory_api/main.py`
+- `apps/web/app/context-question-panel.tsx`
+- `apps/web/app/page.tsx`
+- `apps/web/app/process-sentinel/page.tsx`
+- `apps/web/lib/api-client.ts`
+- `docs/demo/OPERATIONS_WORKBENCH_INFORMATION_ARCHITECTURE.md`
+
+### What to learn next
+
+Plan any AI-backed context assistant separately around the documented local
+model gateway and Factory Memory direction, after deterministic browser-safe
+answers remain reliable.
+
 ## 2026-05-27 - Dockerized runtime epic status cleanup
 
 ### What changed

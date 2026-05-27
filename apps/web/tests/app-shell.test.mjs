@@ -9,6 +9,8 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 const requiredRoutes = [
   "app/page.tsx",
+  "app/context-question-panel.tsx",
+  "app/process-sentinel/page.tsx",
   "app/connections/page.tsx",
   "app/connections/connections-workspace.tsx",
   "app/protocol-diagnostics/page.tsx",
@@ -36,8 +38,13 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /operator-sidebar/);
   assert.match(layout, /Workbench navigation/);
   assert.match(layout, /Operator Console/);
+  assert.match(layout, /Platform/);
+  assert.match(layout, /label: "Platform"/);
   assert.match(layout, /Sentinel workflows/);
   assert.match(layout, /Overview/);
+  assert.match(layout, /href: "\/"/);
+  assert.match(layout, /Process Sentinel/);
+  assert.match(layout, /href: "\/process-sentinel"/);
   assert.match(layout, /Detections/);
   assert.match(layout, /Recommendations/);
   assert.match(layout, /RCA\/CAPA Draft/);
@@ -247,8 +254,17 @@ test("operator shell uses the Demo Factory console palette", () => {
 
 test("overview page contains manufacturer demo dashboard content", () => {
   const overview = readFileSync(join(root, "app/page.tsx"), "utf8");
+  const contextQuestion = readFileSync(join(root, "app/context-question-panel.tsx"), "utf8");
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
 
+  assert.match(overview, /ContextQuestionPanel/);
+  assert.match(contextQuestion, /Ask about current factory context/);
+  assert.match(contextQuestion, /workbenchApi\.askContextQuestion/);
+  assert.match(contextQuestion, /Context answer sources/);
+  assert.match(contextQuestion, /suggested_questions/);
+  assert.match(contextQuestion, /supported/);
+  assert.match(contextQuestion, /partial/);
+  assert.match(contextQuestion, /unsupported/);
   assert.match(overview, /Current demo context/);
   assert.match(overview, /Active detections/);
   assert.match(overview, /Pending recommendations/);
@@ -262,6 +278,25 @@ test("overview page contains manufacturer demo dashboard content", () => {
   assert.match(demoState, /API target/);
   assert.match(demoState, /External source expected/);
   assert.match(demoState, /Read-only runtime expected/);
+});
+
+test("process sentinel has a workflow entry route separate from overview", () => {
+  const route = readFileSync(join(root, "app/process-sentinel/page.tsx"), "utf8");
+  const readme = readFileSync(join(root, "README.md"), "utf8");
+  const ia = readFileSync(
+    join(root, "../../docs/demo/OPERATIONS_WORKBENCH_INFORMATION_ARCHITECTURE.md"),
+    "utf8",
+  );
+
+  assert.match(route, /Process Sentinel/);
+  assert.match(route, /Process Sentinel workflow/);
+  assert.match(route, /Open detections/);
+  assert.match(route, /Open recommendations/);
+  assert.match(route, /Open RCA\/CAPA draft/);
+  assert.match(route, /does not perform industrial writeback/);
+  assert.match(readme, /\/process-sentinel/);
+  assert.match(ia, /\/process-sentinel/);
+  assert.match(ia, /Overview is global factory context/);
 });
 
 test("detections pages contain list and detail content", () => {

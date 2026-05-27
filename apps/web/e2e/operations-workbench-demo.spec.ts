@@ -23,6 +23,19 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
   await expect(page.getByText("Read-only diagnostics")).toBeVisible();
   await expect(page.getByText("Writeback")).toBeVisible();
   await expect(page.getByText("Disabled", { exact: true })).toBeVisible();
+  const contextQuestion = page.getByRole("textbox", {
+    name: "Ask about current factory context",
+  });
+  await expect(contextQuestion).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Ask about current factory context" })
+    .fill("What is the most important finding right now?");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await expect(page.getByText("supported", { exact: true })).toBeVisible();
+  await expect(page.getByText("highest-priority finding")).toBeVisible();
+  await page.locator(`a[href="/detections/${detectionId}"]`).first().click();
+  await expect(page.getByRole("heading", { name: "Detection detail" })).toBeVisible();
+  await page.locator('a[href="/"]').first().click();
   await page.locator('a[href="/connections"]').first().click();
   const duplicateSourceProfiles = await createDuplicateSourceConnectionProfiles(page);
   await page.locator('a[href="/protocol-diagnostics"]').first().click();
@@ -87,7 +100,7 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
   await expect(page.getByRole("region", { name: "Local API connection state" })).toBeVisible();
   await expect(page.getByText("API target").first()).toBeVisible();
   await expect(page.getByText("Health", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("external_demo_factory")).toBeVisible();
+  await expect(page.getByText("external_demo_factory").first()).toBeVisible();
   await expect(page.getByRole("heading", { name: "Greenville Demo Site" })).toBeVisible();
   await expect(page.getByText("Active detections")).toBeVisible();
   await expect(page.getByText("Pending recommendations")).toBeVisible();
