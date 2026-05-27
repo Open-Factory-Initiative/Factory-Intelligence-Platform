@@ -94,8 +94,8 @@ See `docs/CONNECTOR_SAFETY_MODEL.md` for the current connector safety model.
 
 ## Local Runtime Commands
 
-The Compose runtime is being introduced through epic #232. Start Demo-Factory
-separately when validating external local protocol sources:
+The Compose runtime from epic #232 is the current local integration path. Start
+Demo-Factory separately when validating external local protocol sources:
 
 ```bash
 cd ../Demo-Factory

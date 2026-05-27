@@ -84,9 +84,7 @@ Use `docker compose down` for normal shutdown. Use
 `docker compose -f infra/docker/docker-compose.yml down -v` only when you
 intentionally want to delete FIP named volumes such as local Postgres data.
 
-Some Compose services are still landing through the Dockerized runtime epic. For
-focused API or Workbench development before the full composed stack is
-available, run:
+For focused API or Workbench development outside the full composed stack, run:
 
 ```bash
 make setup
@@ -121,10 +119,12 @@ Current skeleton components:
 
 - `packages/factory-events` — shared event contracts
 - `services/simulator` — legacy local fixture code, not the default runtime path
-- `services/ingestion` — validation and dead-letter handling
+- `services/ingestion` — read-only connector worker, validation, and
+  dead-letter handling
 - `services/process-sentinel` — drift rules, evidence, recommendations
 - `services/api` — FastAPI endpoints for the MVP state
-- `infra/docker` — PostgreSQL compose config
+- `infra/docker` — Docker Compose runtime for Postgres, API, Workbench,
+  connector worker, and Sentinel worker
 
 ## Connector Fixture Safety
 

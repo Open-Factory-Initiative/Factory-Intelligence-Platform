@@ -2,10 +2,9 @@
 
 Next.js operator-console shell for the Factory Intelligence Platform.
 
-The Workbench is moving toward the Docker/Demo-Factory runtime direction:
-external Demo-Factory protocol services feed FIP read-only connectors, which
-normalize readings into FactoryEvents for Process Sentinel, the API, and the
-Workbench.
+The Workbench is part of the Docker/Demo-Factory runtime path: external
+Demo-Factory protocol services feed FIP read-only connectors, which normalize
+readings into FactoryEvents for Process Sentinel, the API, and the Workbench.
 
 ## Local Startup
 
@@ -87,7 +86,7 @@ RCA/CAPA draft panels should be treated as missing runtime data until
 Demo-Factory, FIP Compose, connector ingestion, and Process Sentinel have all
 run.
 
-For focused Workbench development before all Compose services land, run the API
+For focused Workbench development outside the full Compose stack, run the API
 directly from the repository root:
 
 ```bash

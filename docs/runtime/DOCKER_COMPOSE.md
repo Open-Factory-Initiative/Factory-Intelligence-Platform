@@ -16,10 +16,10 @@ Demo-Factory protocols
 -> Next.js Workbench
 ```
 
-The Dockerized runtime is being built across epic #232. The FIP Compose stack
-now defines the API, Workbench, connector worker, Process Sentinel worker, and
-Postgres service shape. `make compose-smoke` provides the current local
-end-to-end smoke path for this composed runtime.
+The Dockerized runtime from epic #232 is the current local integration path.
+The FIP Compose stack defines the API, Workbench, connector worker, Process
+Sentinel worker, and Postgres service shape. `make compose-smoke` provides the
+local end-to-end smoke path for this composed runtime.
 
 ## Dependency Order
 

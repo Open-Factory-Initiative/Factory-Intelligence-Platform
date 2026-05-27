@@ -54,15 +54,15 @@ Use `docker compose down` for normal shutdown. Use
 `docker compose -f infra/docker/docker-compose.yml down -v` only when you
 intentionally want to delete FIP named volumes such as local Postgres data.
 
-The Compose runtime is being built across the Dockerized runtime epic. Some
-services may be placeholders until the child issues for API/web images,
-connector worker, Postgres-backed runtime storage, Sentinel worker, and Compose
-smoke tests land.
+The Compose runtime is the current local integration path for FIP. It includes
+the API, Workbench, Postgres, read-only connector worker, and Process Sentinel
+worker. Use `make compose-smoke` with Demo-Factory already running separately
+to verify API health, connector ingestion, Process Sentinel state, and
+Workbench rendering.
 
 ## Focused Local Development
 
-For focused API or Workbench development before the full Compose stack is
-available:
+For focused API or Workbench development outside the full Compose stack:
 
 ```bash
 make setup
