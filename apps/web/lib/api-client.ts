@@ -1,4 +1,4 @@
-import { apiBaseUrl } from "./api-config";
+import { apiBaseUrl, getRequestApiBaseUrl } from "./api-config";
 
 export type HealthResponse = {
   status: string;
@@ -385,7 +385,7 @@ function postDecision(
 }
 
 async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const response = await fetch(`${getRequestApiBaseUrl()}${path}`, {
     ...init,
     cache: "no-store",
     headers: {

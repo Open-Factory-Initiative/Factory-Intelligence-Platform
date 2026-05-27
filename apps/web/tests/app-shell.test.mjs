@@ -438,7 +438,11 @@ test("app shell keeps integration endpoint details in diagnostics copy", () => {
   const readme = readFileSync(join(root, "README.md"), "utf8");
 
   assert.match(config, /NEXT_PUBLIC_API_BASE_URL/);
+  assert.match(config, /FIP_API_URL/);
+  assert.match(config, /getRequestApiBaseUrl/);
+  assert.match(config, /typeof window !== "undefined"/);
   assert.match(client, /apiBaseUrl/);
+  assert.match(client, /getRequestApiBaseUrl\(\)/);
   assert.match(client, /local FIP API/);
   assert.match(config, /http:\/\/127\.0\.0\.1:8000/);
   assert.match(demoState, /Integration details/);

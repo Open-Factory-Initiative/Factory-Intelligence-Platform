@@ -22,6 +22,58 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Docker Workbench API routing fix
+
+### What changed
+
+Updated the Workbench API URL resolution so server-rendered requests use the
+Compose-internal API service URL while browser-facing UI keeps the public host
+API URL.
+
+### Why it matters
+
+The Dockerized Workbench runs Next.js inside the `web` container. From that
+container, `localhost:8000` points back at the web container, not the FastAPI
+service. Using `FIP_API_URL=http://api:8000` for server-side requests prevents
+false API connection errors when the host API health check is already passing.
+
+### How it works
+
+`NEXT_PUBLIC_API_BASE_URL` remains the public browser target and integration
+display value. Server-side fetches call a runtime resolver that prefers
+`FIP_API_URL` when no browser `window` is present, then falls back to the public
+API URL for direct local development.
+
+### How to run it
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up -d --build web
+curl http://localhost:8000/health
+curl http://localhost:3000
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run typecheck
+cd apps/web && npm run build
+.venv/bin/python -m pytest services/simulator/tests/test_docker_compose_runtime_docs.py
+```
+
+### Key files
+
+- `apps/web/lib/api-config.ts`
+- `apps/web/lib/api-client.ts`
+- `apps/web/README.md`
+- `docs/runtime/DOCKER_COMPOSE.md`
+- `services/simulator/tests/test_docker_compose_runtime_docs.py`
+
+### What to learn next
+
+Review other browser/server shared configuration values for the same
+container-networking split before moving the Compose smoke path into CI.
+
 ## 2026-05-27 - Overview context questions
 
 ### What changed

@@ -105,6 +105,14 @@ The FIP stack includes these default services:
 It does not start an in-repo simulator service. Start Demo-Factory separately
 when connector source data is required.
 
+The Workbench intentionally separates browser-visible and server-side API
+targets. Browser requests and displayed integration details use
+`FIP_PUBLIC_API_URL` through `NEXT_PUBLIC_API_BASE_URL`, while server-rendered
+Next.js requests inside the `web` container use `FIP_API_URL`. In Compose, that
+server-side URL should remain `http://api:8000`; `http://localhost:8000` points
+back at the `web` container from inside Docker and can cause the overview to
+show an API connection issue even when the host can reach API health.
+
 The `connector-worker` service runs:
 
 ```bash

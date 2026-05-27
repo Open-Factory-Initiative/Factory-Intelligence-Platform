@@ -106,6 +106,8 @@ def test_docker_compose_runtime_defines_fip_services_without_simulator() -> None
         "${FIP_WEB_PORT:-3000}:3000",
         "FIP_PUBLIC_API_URL",
         "FIP_API_URL: http://api:8000",
+        "http://localhost:8000",
+        "http://api:8000",
         "FACTORY_CONNECTION_PROFILES_STORE",
         "DEMO_FACTORY_HOST",
         "DEMO_FACTORY_OPCUA_ENDPOINT",
@@ -134,6 +136,9 @@ def test_docker_compose_runtime_defines_fip_services_without_simulator() -> None
     ]:
         assert service in runtime_doc
     assert "It does not start an in-repo simulator service." in runtime_doc
+    assert "server-rendered\nNext.js requests" in runtime_doc
+    assert "`web` container use `FIP_API_URL`" in runtime_doc
+    assert "`http://localhost:8000` points\nback at the `web` container" in runtime_doc
 
 
 def test_makefile_includes_compose_wrappers() -> None:
