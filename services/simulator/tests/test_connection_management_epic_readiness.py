@@ -81,7 +81,6 @@ def test_issue_206_operator_console_includes_protocol_and_sentinel_workflows() -
 
     for expected in [
         "operator-sidebar",
-        "Workbench status strip",
         "Global operations toolbar",
         "Configure Connections",
     ]:
@@ -97,13 +96,10 @@ def test_issue_206_operator_console_includes_protocol_and_sentinel_workflows() -
     ]:
         assert expected in shell
 
-    for expected in [
-        "Data freshness",
-        "Historian",
-        "productCopy.dataHealthLabel",
-        "Configure Connections",
-    ]:
-        assert expected in layout
+    assert "Workbench status strip" not in layout
+    assert "Data freshness" not in layout
+    assert "Historian" not in layout
+    assert "sidebar-config-link" not in layout
 
     assert "OPC-UA controls" in connections
     assert "MQTT controls" in connections

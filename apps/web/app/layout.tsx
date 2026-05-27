@@ -3,7 +3,6 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { OperatorNavigation } from "./components/operator-navigation";
-import { productCopy } from "../lib/product-copy";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -27,30 +26,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </Link>
             </div>
             <OperatorNavigation />
-            <section className="status-strip" aria-label="Workbench status strip">
-              <div className="status-strip-heading">
-                <span className="status-label">Data freshness</span>
-                <strong>{productCopy.dataHealthLabel}</strong>
-              </div>
-              <div>
-                <span className="status-dot" aria-hidden="true" />
-                <span>Historian</span>
-                <strong>2 min ago</strong>
-              </div>
-              <div>
-                <span className="status-dot" aria-hidden="true" />
-                <span>LIMS</span>
-                <strong>5 min ago</strong>
-              </div>
-              <div>
-                <span className="status-dot" aria-hidden="true" />
-                <span>MES</span>
-                <strong>3 min ago</strong>
-              </div>
-              <Link className="sidebar-config-link" href="/connections">
-                Configure Connections
-              </Link>
-            </section>
           </aside>
           <div className="operator-workspace">
             <header className="operator-topbar" aria-label="Global operations toolbar">

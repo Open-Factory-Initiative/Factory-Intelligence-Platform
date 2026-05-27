@@ -5367,3 +5367,37 @@ PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127
 Review the live UI against the reference image at desktop and narrow widths,
 then decide whether Detections should remain as a separate list page or become a
 secondary route that reuses the same master-detail Process Sentinel shell.
+
+## 2026-05-27 - Sidebar bottom panel removed
+
+### What changed
+
+Removed the bottom-left sidebar data-freshness panel and its sidebar
+"Configure Connections" button. Connection configuration remains available from
+the top operations toolbar and the Process Sentinel workbench actions.
+
+### Why it was built that way
+
+The reference-style shell should keep the primary navigation quiet and avoid
+extra bottom-left status content when it distracts from the workbench.
+
+### How data flows through it
+
+No data flow changed. The existing Connections route still handles connection
+profile setup and diagnostics; this change only removes duplicate sidebar
+chrome.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Check whether the top toolbar connection action is enough, or whether the
+Connections nav item should be visually emphasized instead.

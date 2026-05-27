@@ -19,11 +19,9 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
   await expect(page.getByText("Connections", { exact: true })).toBeVisible();
   await expect(page.getByText("Protocol Diagnostics", { exact: true })).toBeVisible();
   await expect(page.getByText("Tag/Source Browser", { exact: true })).toBeVisible();
-  const statusStrip = page.getByRole("region", { name: "Workbench status strip" });
-  await expect(statusStrip).toBeVisible();
-  await expect(statusStrip.getByText("Data freshness")).toBeVisible();
-  await expect(statusStrip.getByText("Historian")).toBeVisible();
-  await expect(statusStrip.getByText("LIMS")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Workbench status strip" })).toHaveCount(0);
+  await expect(page.getByText("Data freshness")).toHaveCount(0);
+  await expect(page.getByText("Historian")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Configure Connections" }).first()).toBeVisible();
   const contextQuestion = page.getByRole("textbox", {
     name: "Ask about current factory context",

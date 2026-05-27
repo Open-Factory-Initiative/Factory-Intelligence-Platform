@@ -60,11 +60,11 @@ test("navigation includes the required workbench routes", () => {
   assert.match(shell, /href: "\/tag-source-browser"/);
   assert.match(navigation, /usePathname/);
   assert.match(navigation, /aria-current/);
-  assert.match(layout, /Workbench status strip/);
-  assert.doesNotMatch(layout, /<header className="status-strip"/);
-  assert.match(layout, /Data freshness/);
-  assert.match(layout, /Historian/);
-  assert.match(layout, /productCopy\.dataHealthLabel/);
+  assert.doesNotMatch(layout, /Workbench status strip/);
+  assert.doesNotMatch(layout, /status-strip/);
+  assert.doesNotMatch(layout, /Data freshness/);
+  assert.doesNotMatch(layout, /Historian/);
+  assert.doesNotMatch(layout, /sidebar-config-link/);
   assert.match(layout, /Configure Connections/);
   assert.doesNotMatch(layout, /DemoDataBadge/);
   assert.doesNotMatch(layout, new RegExp("simulator-" + "backed", "i"));
@@ -529,7 +529,7 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(layout, /<main className="page-shell" id="main-content"/);
   assert.match(navigation, /nav aria-label="Primary navigation"/);
   assert.match(layout, /aside className="operator-sidebar"/);
-  assert.match(layout, /section className="status-strip"/);
+  assert.doesNotMatch(layout, /section className="status-strip"/);
   assert.match(demoState, /status-badge-label/);
   assert.match(detail, /aria-label="Evidence timeline ordered oldest to newest"/);
   assert.match(detail, /<ol/);
@@ -542,7 +542,7 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(panel, /Decision actions are disabled until reviewer and reason are entered/);
   assert.match(styles, /\.skip-link/);
   assert.match(styles, /\.operator-sidebar/);
-  assert.match(styles, /\.status-strip/);
+  assert.doesNotMatch(styles, /\.sidebar-config-link/);
   assert.match(styles, /:focus-visible/);
   assert.match(styles, /\.sr-only/);
   assert.match(styles, /--focus-ring: #9ee1d9/);
