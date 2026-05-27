@@ -88,6 +88,66 @@ def test_docker_compose_runtime_defaults_to_postgres_storage() -> None:
         assert term.replace(": ", "=") in runtime_doc
 
 
+def test_docker_compose_runtime_defines_fip_services_without_simulator() -> None:
+    compose = _read(DOCKER_COMPOSE_FILE)
+    runtime_doc = _read(DOCKER_COMPOSE_DOC)
+
+    required_compose_terms = [
+        "python-runtime.Dockerfile",
+        "apps/web",
+        "api:",
+        "web:",
+        "connector-worker:",
+        "sentinel-worker:",
+        "NEXT_PUBLIC_API_BASE_URL",
+        "FIP_API_URL: http://api:8000",
+        "DEMO_FACTORY_HOST",
+        "DEMO_FACTORY_OPCUA_ENDPOINT",
+        "CONNECTOR_INTERVAL_SECONDS",
+        "SENTINEL_INTERVAL_SECONDS",
+        "healthcheck:",
+    ]
+
+    for term in required_compose_terms:
+        assert term in compose
+
+    assert "opcua-simulator:" not in compose
+    assert "infra/docker/opcua-simulator.Dockerfile" not in compose
+
+    for service in [
+        "`postgres`",
+        "`api`",
+        "`web`",
+        "`connector-worker`",
+        "`sentinel-worker`",
+    ]:
+        assert service in runtime_doc
+    assert "It does not start an in-repo simulator service." in runtime_doc
+
+
+def test_makefile_includes_compose_wrappers() -> None:
+    makefile = _read(REPO_ROOT / "Makefile")
+    readme = _read(README)
+
+    for target in [
+        "compose-up:",
+        "compose-down:",
+        "compose-ps:",
+        "compose-logs:",
+        "compose-config:",
+    ]:
+        assert target in makefile
+
+    for command in [
+        "make compose-up",
+        "make compose-ps",
+        "make compose-logs",
+        "make compose-config",
+        "make compose-down",
+    ]:
+        assert command in readme or command in _read(DOCKER_COMPOSE_DOC)
+
+
 def test_runtime_troubleshooting_covers_expected_failure_modes() -> None:
     content = _read(TROUBLESHOOTING_DOC)
 

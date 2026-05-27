@@ -22,6 +22,69 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Compose service images
+
+### What changed
+
+Added Docker build definitions for the shared Python runtime and the Next.js
+Workbench, then expanded the FIP Compose stack to include `postgres`, `api`,
+`web`, `connector-worker`, and `sentinel-worker`. The default FIP Compose file
+no longer starts the in-repo `opcua-simulator`.
+
+### Why it matters
+
+Issue #236 establishes the container shape for the Dockerized runtime without
+turning this issue into connector or Sentinel feature work. Demo-Factory stays
+separate, and the FIP services use explicit configuration for Postgres, API
+URLs, Demo-Factory source endpoints, and worker intervals.
+
+### How it works
+
+`infra/docker/python-runtime.Dockerfile` builds one Python image that can run
+the FastAPI app, the existing OPC-UA demo ingestion entrypoint, or the Process
+Sentinel CLI. Compose supplies different commands for each service. The web
+image builds the Next.js Workbench and exposes it on port `3000`. Postgres
+remains the shared runtime store, initialized from
+`services/ingestion/schema.sql`.
+
+### How to run it
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+
+cd ../Factory-Intelligence-Platform
+make compose-up
+curl http://localhost:8000/health
+make compose-down
+```
+
+### How to test it
+
+```bash
+make compose-config
+make lint
+make typecheck
+make test
+cd apps/web && npm test
+```
+
+### Key files
+
+- `.dockerignore`
+- `infra/docker/python-runtime.Dockerfile`
+- `apps/web/Dockerfile`
+- `infra/docker/docker-compose.yml`
+- `Makefile`
+- `docs/runtime/DOCKER_COMPOSE.md`
+
+### What to learn next
+
+Replace the temporary scheduled connector command with the full read-only
+connector worker runtime from the next issue, then add the Compose smoke path
+that proves API health, ingestion, Sentinel output, and Workbench rendering
+together.
+
 ## 2026-05-26 - Postgres-backed runtime storage
 
 ### What changed

@@ -106,10 +106,20 @@ Start the FIP Compose stack from this repository:
 
 ```bash
 cd ../Factory-Intelligence-Platform
+make compose-up
+make compose-ps
+make compose-logs
+curl http://localhost:8000/health
+make compose-down
+```
+
+The wrappers call `docker compose -f infra/docker/docker-compose.yml ...`.
+The equivalent direct commands are:
+
+```bash
 docker compose -f infra/docker/docker-compose.yml up --build
 docker compose -f infra/docker/docker-compose.yml ps
 docker compose -f infra/docker/docker-compose.yml logs -f
-curl http://localhost:8000/health
 docker compose -f infra/docker/docker-compose.yml down
 ```
 
@@ -117,8 +127,10 @@ Use `docker compose down` for normal shutdown. Use
 `docker compose -f infra/docker/docker-compose.yml down -v` only when you
 intentionally want to delete FIP named volumes, such as local Postgres data.
 
-Some Compose services are still landing in follow-up issues. Until then,
-contributors can run the API and Workbench directly for focused development:
+The FIP Compose stack includes `postgres`, `api`, `web`, `connector-worker`,
+and `sentinel-worker`. It does not start an in-repo simulator container.
+Contributors can still run the API and Workbench directly for focused
+development:
 
 ```bash
 make setup
@@ -158,6 +170,7 @@ Run these before opening a pull request:
 
 ```bash
 docker compose -f infra/docker/docker-compose.yml config
+make compose-config
 make lint
 make typecheck
 make test

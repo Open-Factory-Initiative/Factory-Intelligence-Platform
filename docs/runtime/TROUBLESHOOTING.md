@@ -125,6 +125,14 @@ docker compose -f infra/docker/docker-compose.yml logs -f
 curl http://localhost:8000/connection-profiles
 ```
 
+The FIP Compose connector worker uses these default local source variables:
+
+```env
+DEMO_FACTORY_HOST=host.docker.internal
+DEMO_FACTORY_OPCUA_ENDPOINT=opc.tcp://host.docker.internal:4840/ofi/demo
+CONNECTOR_INTERVAL_SECONDS=30
+```
+
 Then use the read-only test endpoint for a configured profile:
 
 ```bash

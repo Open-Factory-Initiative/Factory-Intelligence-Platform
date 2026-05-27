@@ -16,11 +16,11 @@ Demo-Factory protocols
 -> Next.js Workbench
 ```
 
-The Dockerized runtime is being built across epic #232. Some FIP services may
-remain placeholders until the child issues for Postgres-backed storage, service
-images, connector worker, Sentinel worker, Workbench/API wording, and Compose
-smoke tests land. Keep using the commands below as the shared local runtime
-shape while those pieces are added.
+The Dockerized runtime is being built across epic #232. The FIP Compose stack
+now defines the API, Workbench, connector worker, Process Sentinel worker, and
+Postgres service shape. Follow-up issues continue to harden the connector
+runtime, scheduled Sentinel behavior, API/Workbench wording, and Compose smoke
+tests.
 
 ## Dependency Order
 
@@ -42,6 +42,18 @@ DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence
 
 Use `FACTORY_STORAGE_BACKEND=jsonl` only for focused local tests or direct
 development loops that intentionally avoid Postgres.
+
+The default Compose services use explicit runtime variables:
+
+| Variable | Default | Used by |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgresql://postgres:postgres@postgres:5432/factory_intelligence` | API, connector worker, Sentinel worker |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Workbench browser bundle |
+| `FIP_API_URL` | `http://api:8000` | Container-to-container API target |
+| `DEMO_FACTORY_HOST` | `host.docker.internal` | Connector worker source host note |
+| `DEMO_FACTORY_OPCUA_ENDPOINT` | `opc.tcp://host.docker.internal:4840/ofi/demo` | Connector worker read-only source endpoint |
+| `CONNECTOR_INTERVAL_SECONDS` | `30` | Connector worker schedule interval |
+| `SENTINEL_INTERVAL_SECONDS` | `60` | Process Sentinel worker schedule interval |
 
 ## Start Demo-Factory
 
@@ -74,6 +86,27 @@ rebuilding images, use:
 
 ```bash
 docker compose -f infra/docker/docker-compose.yml up
+```
+
+The FIP stack includes these default services:
+
+- `postgres`
+- `api`
+- `web`
+- `connector-worker`
+- `sentinel-worker`
+
+It does not start an in-repo simulator service. Start Demo-Factory separately
+when connector source data is required.
+
+Equivalent Makefile wrappers are available:
+
+```bash
+make compose-up
+make compose-ps
+make compose-logs
+make compose-config
+make compose-down
 ```
 
 ## Inspect FIP
@@ -151,8 +184,7 @@ When service dependencies or Dockerfiles change, rebuild FIP:
 docker compose -f infra/docker/docker-compose.yml up --build
 ```
 
-If a future issue adds multiple service images and only one service needs a
-rebuild, prefer rebuilding that service by name once it exists:
+If only one service needs a rebuild, prefer rebuilding that service by name:
 
 ```bash
 docker compose -f infra/docker/docker-compose.yml up --build api
