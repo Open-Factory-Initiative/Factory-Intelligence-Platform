@@ -185,8 +185,8 @@ The current demo context uses:
 - `alert_fill_weight_trend_WO_DEMO_1007`
 - `inv_fill_weight_drift_WO_DEMO_1007`
 
-This data intentionally mirrors the simulator-backed Process Sentinel scenario:
-fill weight trends upward, the related quality result fails the upper
+This data intentionally mirrors the Process Sentinel demo scenario: fill weight
+trends upward, the related quality result fails the upper
 specification, a deviation is opened, and the investigation links the quality
 outcome back to the process signals.
 

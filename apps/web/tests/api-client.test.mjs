@@ -10,9 +10,14 @@ const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
 
 const requiredEndpoints = [
   "/health",
+  "/events",
+  "/connection-profiles",
+  "/connection-profiles/${encodeURIComponent(profile.id)}",
+  "/connection-profiles/${encodeURIComponent(connectionId)}/test",
   "/sites",
   "/areas",
   "/equipment",
+  "/process-signals",
   "/batches",
   "/sentinel/detections",
   "/sentinel/detections/${encodeURIComponent(detectionId)}",
@@ -31,9 +36,15 @@ test("typed workbench API client covers demo endpoints", () => {
   }
 
   assert.match(client, /getHealth/);
+  assert.match(client, /listEvents/);
+  assert.match(client, /listConnectionProfiles/);
+  assert.match(client, /createConnectionProfile/);
+  assert.match(client, /updateConnectionProfile/);
+  assert.match(client, /testConnectionProfile/);
   assert.match(client, /listSites/);
   assert.match(client, /listAreas/);
   assert.match(client, /listEquipment/);
+  assert.match(client, /listProcessSignals/);
   assert.match(client, /listBatches/);
   assert.match(client, /listDetections/);
   assert.match(client, /getDetection/);
@@ -47,6 +58,10 @@ test("typed workbench API client covers demo endpoints", () => {
   assert.match(client, /deferRecommendation/);
   assert.match(client, /getRcaCapaDraft/);
   assert.match(client, /export type AuditEvent/);
+  assert.match(client, /export type FactoryEvent/);
+  assert.match(client, /export type ProtocolConnectionProfile/);
+  assert.match(client, /export type ConnectionTestResult/);
+  assert.match(client, /export type ProcessSignal/);
   assert.match(client, /details: Record<string, unknown>/);
 });
 

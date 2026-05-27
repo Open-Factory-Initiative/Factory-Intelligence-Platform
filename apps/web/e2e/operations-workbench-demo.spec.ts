@@ -14,8 +14,77 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#main-content")).toBeFocused();
-  await expect(page.getByText("Simulator-backed demo data").first()).toBeVisible();
-  await expect(page.getByText("Synthetic local scenario; not real plant data.").first()).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Overview" })).toBeVisible();
+  await expect(page.getByText("Connections", { exact: true })).toBeVisible();
+  await expect(page.getByText("Protocol Diagnostics", { exact: true })).toBeVisible();
+  await expect(page.getByText("Tag/Source Browser", { exact: true })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Workbench status strip" })).toBeVisible();
+  await expect(page.getByText("Read-only diagnostics")).toBeVisible();
+  await expect(page.getByText("Writeback")).toBeVisible();
+  await expect(page.getByText("Disabled", { exact: true })).toBeVisible();
+  await page.locator('a[href="/connections"]').first().click();
+  const duplicateSourceProfiles = await createDuplicateSourceConnectionProfiles(page);
+  await page.locator('a[href="/protocol-diagnostics"]').first().click();
+  await expect(page.getByRole("heading", { name: "Protocol Diagnostics" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Protocol and platform health" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Connection Diagnostics" })).toBeVisible();
+  await expect(page.getByRole("table").first()).toContainText("Last test result");
+  await expect(page.getByRole("table").first()).toContainText(
+    duplicateSourceProfiles.displayNames[0],
+  );
+  await expect(page.getByRole("table").first()).toContainText("disabled");
+  await expect(page.getByRole("table").first()).toContainText(
+    "Connection profile is disabled; no protocol test was attempted.",
+  );
+  await expect(page.getByRole("heading", { name: "Source Mapping Table" })).toBeVisible();
+  await expect(page.getByLabel("Search mappings")).toBeVisible();
+  await expect(page.getByText("Local Demo-Factory validation next steps")).toBeVisible();
+  await expect(page.getByText("docker compose ps")).toBeVisible();
+  await page.getByLabel("Search mappings").fill("playwright");
+  await expect(page.getByRole("table").nth(1)).toContainText("playwright");
+  await page.locator('a[href="/tag-source-browser"]').first().click();
+  await expect(page.getByRole("heading", { name: "Tag/Source Browser" })).toBeVisible();
+  await expect(page.getByLabel("Filter by protocol")).toBeVisible();
+  await expect(page.getByLabel("Filter by mapping status")).toBeVisible();
+  await expect(page.getByLabel("Filter by mapped area")).toBeVisible();
+  await expect(page.getByLabel("Filter by mapped asset")).toBeVisible();
+  await expect(page.getByLabel("Filter by quality or status")).toBeVisible();
+  await expect(page.getByLabel("Search source entries")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Source Entries" })).toBeVisible();
+  await expect(page.getByText("Grouped by:")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Source" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByLabel("Search source entries").fill(duplicateSourceProfiles.searchToken);
+  const sourceSummary = page.getByLabel("Filtered source summary");
+  await expect(sourceSummary.getByText("2 entries")).toBeVisible();
+  await expect(sourceSummary.getByText("1 unique source")).toBeVisible();
+  await expect(sourceSummary.getByText("2 disabled")).toBeVisible();
+  await expect(page.getByText("ns=2;s=Line1.FillWeight").first()).toBeVisible();
+  await page.getByText("ns=2;s=Line1.FillWeight").first().click();
+  await expect(page.getByRole("table").first()).toContainText(duplicateSourceProfiles.displayNames[0]);
+  await expect(page.getByRole("table").first()).toContainText(duplicateSourceProfiles.displayNames[1]);
+  await page.getByRole("row", { name: new RegExp(duplicateSourceProfiles.displayNames[0]) }).click();
+  await expect(page.getByRole("dialog", { name: "Source Details" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Source Details" })).toContainText("Copy source/tag");
+  await page.getByRole("button", { name: "Close source details" }).click();
+  await page.getByRole("button", { name: "Connection" }).click();
+  await expect(page.getByRole("button", { name: "Connection" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Asset" }).click();
+  await expect(page.getByRole("button", { name: "Asset" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "FactoryEvent" }).click();
+  await expect(page.getByRole("button", { name: "FactoryEvent" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Flat list" }).click();
+  await expect(page.getByRole("button", { name: "Flat list" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("table").first()).toContainText("Line1.FillWeight");
+  await page.getByLabel("Filter by mapping status").selectOption("mapped");
+  await expect(page.getByText("No sources match the current filters.")).toBeVisible();
+  await page
+    .getByLabel("Active filters")
+    .getByRole("button", { name: "Reset filters" })
+    .click();
+  await page.locator('a[href="/"]').first().click();
+  await expect(page.getByText("Simulator-backed demo data")).toHaveCount(0);
+  await expect(page.getByText("Synthetic local scenario; not real plant data.")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Local API connection state" })).toBeVisible();
   await expect(page.getByText("API target").first()).toBeVisible();
   await expect(page.getByText("Health", { exact: true }).first()).toBeVisible();
@@ -74,6 +143,61 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("status")).toContainText("Next step:");
   await expect(page.getByRole("status")).toContainText("rerun make demo");
 });
+
+async function createDuplicateSourceConnectionProfiles(page: Page) {
+  const createdDisplayNames: string[] = [];
+  const searchToken = `playwright-${Date.now()}`;
+
+  await expect(page.getByRole("heading", { name: "Connections" })).toBeVisible();
+  await expect(page.getByRole("table")).toContainText("Connection display name");
+  await expect(page.getByRole("table")).toContainText("Connection status");
+
+  for (const index of [1, 2]) {
+    const profileId = `${searchToken}-${index}`;
+    const displayName = `Playwright disabled OPC-UA profile ${profileId}`;
+    createdDisplayNames.push(displayName);
+
+    await page.getByRole("button", { name: "Add connection profile" }).click();
+    const modal = page.getByRole("dialog", { name: "Profile definition" });
+    await expect(modal).toBeVisible();
+    await expect(modal.getByText("OPC-UA controls")).toBeVisible();
+    await expect(modal.getByText("MQTT", { exact: true })).toBeVisible();
+    await expect(modal.getByText("BACnet", { exact: true })).toBeVisible();
+    await expect(modal.getByText("does not start ingestion")).toBeVisible();
+    await expect(modal.getByText("does not write to PLC")).toBeVisible();
+    await expect(modal.getByLabel("Enabled for read-only diagnostics")).not.toBeChecked();
+
+    await modal.getByLabel("Profile ID").fill(profileId);
+    await modal.getByLabel("Display name").fill(displayName);
+    await modal.getByLabel("Endpoint").fill("opc.tcp://127.0.0.1:4840/ofi-playwright");
+    await modal.getByLabel("Mapping reference").fill(`mapping://${searchToken}/opcua`);
+    await modal.getByLabel("Node IDs").fill("ns=2;s=Line1.FillWeight");
+    await modal.getByRole("button", { name: "Create profile" }).click();
+
+    await expect(modal.getByRole("status")).toContainText(`Created OPC-UA profile ${profileId}.`);
+    await modal.getByRole("button", { name: "Close profile definition" }).click();
+    const profileRow = page.locator("tr").filter({
+      hasText: displayName,
+    });
+    await expect(profileRow).toContainText("disabled");
+
+    if (index === 1) {
+      await profileRow
+        .getByRole("link", { name: displayName })
+        .click();
+      const prefilledModal = page.getByRole("dialog", {
+        name: `Profile definition: ${displayName}`,
+      });
+      await expect(prefilledModal.getByLabel("Profile ID")).toHaveValue(profileId);
+      await expect(prefilledModal.getByLabel("Display name")).toHaveValue(displayName);
+      await prefilledModal.getByRole("button", { name: "Close profile definition" }).click();
+      await profileRow.getByRole("button", { name: "Test" }).click();
+      await expect(profileRow).toContainText("disabled");
+    }
+  }
+
+  return { displayNames: createdDisplayNames, searchToken };
+}
 
 async function recordDecision(
   page: Page,

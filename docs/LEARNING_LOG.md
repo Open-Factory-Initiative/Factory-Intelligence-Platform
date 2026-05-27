@@ -22,6 +22,988 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - Runtime documentation direction cleanup
+
+### What changed
+
+Rewrote the current runtime docs and prompts so FIP no longer presents the
+in-repo simulator as the default development or demo path. The current direction
+is Docker Compose plus external Demo-Factory protocol data consumed through
+read-only connectors.
+
+### Why it matters
+
+Demo-Factory now owns local source simulation. FIP docs should teach
+contributors to treat protocol data as an external source, normalize readings
+into FactoryEvents, and keep industrial writeback out of the MVP runtime.
+
+### How it works
+
+The docs now describe this flow:
+
+```text
+Demo-Factory protocols
+-> FIP read-only connector worker
+-> FactoryEvent ingestion and storage
+-> Process Sentinel worker
+-> FastAPI API
+-> Next.js Workbench
+```
+
+Historical entries were preserved so earlier simulator-backed learning context
+remains available, but new contributor-facing docs point to the Docker and
+external-source runtime direction.
+
+### How to run it
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml up --build
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_runtime_docs_transition.py
+make test
+cd apps/web && npm test
+make docs
+```
+
+### Key files
+
+- `README.md`
+- `docs/DEMO_RUNBOOK.md`
+- `docs/demo/`
+- `prompts/03-synthetic-factory-simulator.md`
+- `services/simulator/tests/test_runtime_docs_transition.py`
+
+### What to learn next
+
+Use the rewritten runtime docs as the baseline while implementing the remaining
+Dockerized runtime issues for Postgres storage, connector workers, Sentinel
+scheduling, and Compose smoke tests.
+
+## 2026-05-26 - Connector management epic readiness
+
+### What changed
+
+Added an epic-level regression test for the protocol connection management and
+operator console workstream.
+
+### Why it matters
+
+Issue #206 was implemented through a series of smaller schema, API, adapter,
+Workbench, diagnostics, tag/source browser, test, and safety-doc issues. The
+new regression test gives the parent epic one compact guard that checks those
+surfaces still exist together.
+
+### How it works
+
+The test validates the OPC-UA, MQTT, and BACnet profile fixtures with the shared
+contract, checks browser redaction of secret and certificate references, verifies
+read-only structured test-connection errors, confirms the operator console
+contains Sentinel and protocol-operation surfaces, checks read-only adapters
+emit normalized `FactoryEvent` measurements, and asserts the safety docs reject
+writeback and production-readiness claims.
+
+### How to run it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_connection_management_epic_readiness.py
+```
+
+### How to test it
+
+```bash
+make test
+make lint
+make typecheck
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+make docs
+git diff --check
+```
+
+### Key files
+
+- `services/simulator/tests/test_connection_management_epic_readiness.py`
+- `docs/LEARNING_LOG.md`
+
+### What to learn next
+
+Use this test as a parent-epic smoke guard when future connector work changes
+profile contracts, protocol diagnostics, adapter source emission, or operator
+console navigation.
+
+## 2026-05-26 - Connector safety documentation
+
+### What changed
+
+Added a focused connector safety model document and linked it from the
+architecture, security, and development guides. The new doc explains read-only
+connector defaults, OPC-UA/MQTT/BACnet connection profile assumptions, local
+Demo-Factory fixture endpoints, and explicit forbidden writeback behavior.
+
+### Why it matters
+
+The connector-management work now has one practical reference for contributors
+building diagnostics, adapters, and operator-console views without accidentally
+implying industrial control, product disposition, QMS/MES writeback, or
+production readiness.
+
+### How it works
+
+The doc keeps connector reads on the normal data path: configured protocol
+source, read-only adapter, ingestion validation, normalized `FactoryEvent`,
+Process Sentinel/evidence/recommendations, and the operator console. Local
+Demo-Factory endpoints are documented as development/test fixtures only.
+
+### How to run it
+
+Open `docs/CONNECTOR_SAFETY_MODEL.md` when working on connection profiles,
+protocol diagnostics, read-only adapters, or the Tag/Source Browser.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_connector_safety_model_docs.py
+make docs
+git diff --check
+```
+
+### Key files
+
+- `docs/CONNECTOR_SAFETY_MODEL.md`
+- `docs/ARCHITECTURE.md`
+- `docs/SECURITY_MODEL.md`
+- `docs/DEVELOPMENT.md`
+- `services/simulator/tests/test_connector_safety_model_docs.py`
+
+### What to learn next
+
+Review the connector diagnostics UI against this safety model before adding any
+new protocol actions. Any future write path should start with a separate ADR and
+governed-action design, not a small extension to the current read-only profiles.
+
+## 2026-05-26 - CI checkout permissions
+
+### What changed
+
+Added explicit read permissions for repository contents in the GitHub Actions CI
+workflow.
+
+### Why it matters
+
+PR #231 CI failed before any lint, typecheck, or test command could run because
+each job hit a `403` while `actions/checkout` tried to fetch the repository.
+When organization or repository defaults restrict the GitHub Actions token, the
+workflow needs to ask for the read permission it depends on.
+
+### How it works
+
+The workflow-level `permissions` block grants `contents: read` to all jobs. That
+lets checkout read the commit under test while keeping the token scoped to the
+minimum permission needed by the current CI jobs.
+
+### How to run it
+
+Open a pull request or push to `main`; the existing CI workflow will start
+automatically.
+
+### How to test it
+
+```bash
+git diff --check
+```
+
+Then re-run the failed GitHub Actions jobs for PR #231 and confirm they pass
+checkout and continue into the existing lint, typecheck, and test steps.
+
+### Key files
+
+- `.github/workflows/ci.yml`
+
+### What to learn next
+
+Review the workflow warning about Node.js 20-based actions and plan an
+`actions/checkout` upgrade separately from this checkout-permission fix.
+
+## 2026-05-26 - Tag/Source Browser progressive disclosure
+
+### What changed
+
+Redesigned the Tag/Source Browser so the same source inventory appears through
+compact filters, filtered summary counts, grouping controls, collapsible result
+groups, and a read-only Source Details drawer.
+
+### Why it matters
+
+Duplicate source references can appear across multiple connection profiles. The
+default Source grouping collapses those repeated-looking entries so operators
+can understand one tag first, then expand only when they need per-profile
+details.
+
+### How it works
+
+The page still loads connection profiles, process signals, equipment, areas, and
+events through the existing API calls. Client-side helpers derive source entries,
+compute rollups from the filtered results, group by Source, Connection, Asset,
+or FactoryEvent, and move row-level fields into the drawer.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/tag-source-browser`.
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+cd apps/web && npm run build
+```
+
+Rendered QA used the already-running local Workbench at
+`http://127.0.0.1:3000/tag-source-browser` with the local API at
+`http://127.0.0.1:8000`.
+
+### Key files
+
+- `apps/web/app/tag-source-browser/tag-source-browser-workspace.tsx`
+- `apps/web/app/globals.css`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+- `apps/web/tests/app-shell.test.mjs`
+
+### What to learn next
+
+Replace derived mapping state with explicit mapping records when the mapping API
+lands, then move grouping tests from source inspection into data-driven unit
+coverage.
+
+## 2026-05-26 - Tag/Source Browser responsive sizing
+
+### What changed
+
+Fixed a page-level horizontal scrollbar in the Tag/Source Browser when the
+Workbench was resized into a narrower side-by-side window.
+
+### Why it matters
+
+The results tables can still scroll inside their own table wrappers when columns
+need more room, but the whole page should not become wider than the viewport.
+Keeping overflow local makes the diagnostics screen easier to use on split
+screens and smaller laptops.
+
+### How it works
+
+The compact filter toolbar now switches to its two-column responsive layout at a
+larger viewport breakpoint. That accounts for the persistent operator sidebar,
+which reduces the actual content width before the page itself reaches tablet
+breakpoints.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/tag-source-browser` and resize the browser around common split-screen
+widths such as 1280px, 880px, and 760px.
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+```
+
+Rendered QA should verify `document.documentElement.scrollWidth` does not exceed
+`document.documentElement.clientWidth` at the target widths.
+
+### Key files
+
+- `apps/web/app/globals.css`
+
+### What to learn next
+
+When a route has a fixed sidebar, choose responsive breakpoints based on the
+remaining content area, not just the full viewport width.
+
+## 2026-05-26 - Connector diagnostics test hardening
+
+### What changed
+
+Expanded connector configuration and diagnostics tests for protocol connection
+schemas, API redaction, read-only adapter fake clients, and Workbench UI flows.
+
+### Why it matters
+
+Connection management touches industrial systems, so the safety boundary needs
+test coverage as well as implementation. These tests make sure profiles stay
+schema-validated, browser responses stay redacted, adapters keep reading only
+configured sources, and the operator console continues to show diagnostics
+without adding writeback behavior.
+
+### How it works
+
+The coverage stays on the existing contracts and pages. Schema tests exercise
+invalid profile shapes and forbidden raw secret fields. API tests verify CRUD,
+test-connection, and redaction behavior. Adapter tests use injected fake
+protocol clients/readers, and Playwright covers disabled profile creation,
+diagnostics, and Tag/Source Browser inspection.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Then open `/connections`, `/protocol-diagnostics`, and `/tag-source-browser`.
+
+### How to test it
+
+```bash
+make test
+make lint
+make typecheck
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+cd apps/web && npm run test:e2e
+```
+
+### Key files
+
+- `packages/factory-events/tests/test_connection_profile_contracts.py`
+- `services/api/tests/test_connection_profiles_api.py`
+- `services/ingestion/tests/test_opcua_read_only_adapter.py`
+- `services/ingestion/tests/test_mqtt_read_only_adapter.py`
+- `services/ingestion/tests/test_bacnet_read_only_adapter.py`
+- `apps/web/tests/app-shell.test.mjs`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+
+### What to learn next
+
+After PR #231 lands, retarget the connector diagnostics coverage PR to `main`
+and keep future connector runtime tests centered on explicit read-only behavior.
+
+## 2026-05-25 - Tag/Source Browser
+
+### What changed
+
+Added a read-only Tag/Source Browser route under Protocol Operations. It shows
+configured OPC-UA nodes, MQTT topics, and BACnet objects grouped by protocol and
+connection, with filters for protocol, mapping status, mapped area/asset,
+quality or connection status, and search text.
+
+### Why it matters
+
+Operators can inspect configured source references without opening connection
+profile forms or exposing credential material. Mapped rows show Factory
+Intelligence Platform context and link to normalized FactoryEvents when a
+matching event is available.
+
+### How it works
+
+The server page loads existing API data in parallel: connection profiles,
+process signals, equipment, areas, and events. The client workspace derives
+source rows from configured protocol references, maps rows to known process
+signals when possible, and keeps every control read-only.
+
+### How to run it
+
+Start the local API and web app, then open `/tag-source-browser`:
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+```
+
+### What to learn next
+
+The browser currently derives mapping state from existing connection profiles
+and domain/event context. A future mapping API can replace the derivation with
+explicit mapping records and richer validation reasons.
+
+## 2026-05-25 - Protocol Diagnostics Page
+
+### What changed
+
+Added a Protocol Diagnostics Workbench route that shows API-backed health cards
+for OPC-UA, MQTT, BACnet, the FIP API, and ingestion, plus configured
+connection diagnostics and a searchable source mapping table. Follow-up UI
+polish aligned the Protocol Operations pages around the same heading rhythm,
+removed the visible simulator-backed demo data card, and constrained long
+diagnostics tables so local test profiles do not make the page unwieldy. The
+demo runbook, information architecture notes, and safety-copy tests were also
+updated so they keep simulator-backed boundaries without requiring the removed
+visible card.
+
+### Why it matters
+
+This gives operators a Demo-Factory-style diagnostics view without copying
+Demo-Factory state into FIP. The page reads existing FIP API data: connection
+profiles, read-only connection test results, API health, and process signals.
+
+### How it works
+
+The server page loads health, connection profiles, and process signals in
+parallel. It then calls the existing read-only test endpoint for each configured
+connection and passes those results to a small client component. The client
+component summarizes protocol status cards, shows configured connection status
+and readable test messages, and filters the source mapping table in the browser.
+
+### How to run it
+
+Start the local demo API and web app, then open `/protocol-diagnostics`:
+
+```bash
+make demo
+make api
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+cd apps/web && npm run build
+cd apps/web && npm run test:e2e
+```
+
+### What to learn next
+
+The diagnostics page currently derives source mappings from connection profile
+source identifiers and `mapping_reference` values. The next learning step is a
+dedicated tag/source browser backed by explicit mapping records.
+
+## 2026-05-25 - BACnet Read-Only Adapter Foundation
+
+### What changed
+
+Added a read-only BACnet adapter foundation that loads enabled BACnet
+connection profiles, polls configured object references through an injected
+object reader, and emits normalized `process.measurement.recorded`
+FactoryEvents.
+
+### Why it matters
+
+This completes the first foundation pass for the three protocol families in the
+connection-management epic. BACnet data can now follow the same safe path as
+OPC-UA and MQTT: configured source reads become FactoryEvents without adding
+write operations, commandable-property changes, arbitrary object discovery, or
+UI ingestion controls.
+
+### How it works
+
+`load_enabled_bacnet_profiles()` reads the local connection profile store and
+filters to enabled BACnet profiles. `run_bacnet_read_only_adapter()` passes each
+profile to a `BacnetObjectReader`, which reads only configured object
+references for the configured device address, device instance, optional network
+number, and polling interval. Each numeric object reading becomes a process
+measurement event whose source metadata includes the profile ID, device/network
+descriptor, object reference, and poll index. Unavailable devices, missing
+objects, unconfigured objects, stale readings, and nonnumeric values raise clear
+adapter errors.
+
+### How to run it
+
+The foundation is currently exercised from Python code and tests. It reads the
+same local profile store used by the connection profile API and writes to the
+same event store interface used by ingestion.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_bacnet_read_only_adapter.py
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/bacnet_read_only_adapter.py`
+- `services/ingestion/tests/test_bacnet_read_only_adapter.py`
+- `services/ingestion/README.md`
+
+### What to learn next
+
+Add a real BACnet/IP object reader only after connector runtime orchestration,
+network approval, and object mapping rules are defined. Keep BACnet writes and
+commandable-property changes out of this path unless a dedicated ADR approves
+them.
+
+## 2026-05-25 - MQTT Read-Only Adapter Foundation
+
+### What changed
+
+Added a read-only MQTT adapter foundation that loads enabled MQTT connection
+profiles, consumes configured topic filters through an injected message source,
+and emits normalized `process.measurement.recorded` FactoryEvents from
+Sparkplug-style JSON demo payloads.
+
+### Why it matters
+
+This implements the next protocol adapter step after OPC-UA while preserving
+the same safety boundary: configured source reads flow into FactoryEvents, but
+the adapter does not publish commands, browse arbitrary topics, perform
+writeback, or add UI ingestion controls.
+
+### How it works
+
+`load_enabled_mqtt_profiles()` reads the local connection profile store and
+filters to enabled MQTT profiles. `run_mqtt_read_only_adapter()` passes each
+profile to an `MqttMessageSource`, which reads messages from the profile's
+configured topic filters. The adapter validates topic filters, parses
+Sparkplug-style JSON with a `metrics` array, maps numeric metrics into process
+measurement events, and records the profile ID, topic, metric name, adapter
+name, and poll index in source metadata. Broker-unavailable, malformed payload,
+and unmapped topic states raise clear adapter errors.
+
+### How to run it
+
+The foundation is currently exercised from Python code and tests. It reads the
+same local profile store used by the connection profile API and writes to the
+same event store interface used by ingestion.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_mqtt_read_only_adapter.py
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/mqtt_read_only_adapter.py`
+- `services/ingestion/tests/test_mqtt_read_only_adapter.py`
+- `services/ingestion/README.md`
+
+### What to learn next
+
+Add a real broker-backed message source once connector runtime orchestration and
+secret resolution are defined, then keep publish/writeback behavior out of that
+runtime unless a dedicated ADR explicitly approves it.
+
+## 2026-05-24 - OPC-UA Read-Only Adapter Foundation
+
+### What changed
+
+Added a read-only OPC-UA adapter foundation that loads enabled OPC-UA connection
+profiles, reads only the configured node IDs, and emits normalized
+`process.measurement.recorded` FactoryEvents.
+
+### Why it matters
+
+This is the first protocol adapter step after connection profile management. It
+proves the safe data path from configured OPC-UA source reads into the existing
+FactoryEvent ingestion boundary without adding browse-all-tags behavior,
+industrial writeback, or UI ingestion controls.
+
+### How it works
+
+`load_enabled_opcua_profiles()` reads the local connection profile store and
+filters to enabled OPC-UA profiles. `run_opcua_read_only_adapter()` passes each
+profile to an `OpcUaNodeReader`, which is constrained to the profile's
+configured `opcua.node_ids`. Each numeric node value becomes a
+`process.measurement.recorded` event whose source metadata includes the profile
+ID, node ID, and poll index. Unavailable endpoints and bad configured nodes
+raise clear adapter errors.
+
+### How to run it
+
+The foundation is currently exercised from Python code and tests. It reads the
+same local profile store used by the connection profile API and writes to the
+same event store interface used by ingestion.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_opcua_read_only_adapter.py
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/opcua_read_only_adapter.py`
+- `services/ingestion/tests/test_opcua_read_only_adapter.py`
+- `services/ingestion/README.md`
+
+### What to learn next
+
+Add explicit tag/source mapping lookup so `mapping_reference` can provide site,
+line, asset, unit, and signal metadata instead of adapter defaults.
+
+## 2026-05-24 - Connections Workbench page
+
+### What changed
+
+Added the Operations Workbench Connections page for defining OPC-UA, MQTT, and
+BACnet connection profiles. The page now presents a simple Connections title, a
+plus button, and a connections table with connection display name and status.
+The plus button opens the profile definition modal for new profiles, and
+selecting a connection display name link opens the same modal with the selected
+profile values prefilled.
+The modal includes protocol-specific controls, reference-only credential fields,
+disabled/enabled state, current health state, client-side validation errors,
+and a read-only test connection action remains available from the table.
+
+### Why it matters
+
+Connection management is the safe front door for future production-oriented
+protocol adapters. This page lets a contributor rehearse profile creation and
+diagnostic testing without starting ingestion, writing tags, publishing
+commands, or claiming production readiness.
+
+### How it works
+
+`/connections` loads redacted profiles from the existing connection profile API
+and passes them to a client-side workspace. The table is the default page
+surface. Opening the modal from the plus button starts a new
+`ProtocolConnectionProfile`; opening it from a display-name button maps the
+selected profile back into form state. Create and update actions call
+`POST /connection-profiles` or `PUT /connection-profiles/{profile_id}`. The
+table test action calls `POST /connection-profiles/{profile_id}/test`, then
+displays the structured read-only diagnostic status returned by the API.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Open:
+
+```text
+http://127.0.0.1:3000/connections
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+npm run build
+npm run test:e2e
+```
+
+### Key files
+
+- `apps/web/app/connections/page.tsx`
+- `apps/web/app/connections/connections-workspace.tsx`
+- `apps/web/lib/api-client.ts`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+- `apps/web/tests/app-shell.test.mjs`
+
+### What to learn next
+
+Use the same redacted profile and test-result contracts when building the
+Protocol Diagnostics page. Keep actual adapter sessions, ingestion start, tag
+source browsing, and industrial writeback out of this UI until their dedicated
+issues define and test those boundaries.
+
+## 2026-05-23 - Production protocol connector ADR
+
+### What changed
+
+Added ADR 0002 for the production protocol connector architecture and safety
+boundary. The ADR defines a read-only-by-default approach for OPC-UA, MQTT, and
+BACnet connection management before schema, API, adapter, or Workbench UI work
+starts.
+
+### Why it matters
+
+Production protocol connections may point at real industrial networks, so the
+project needs a clear boundary before implementation. The ADR keeps connector
+work focused on safe source reads, secret redaction, normalized FactoryEvents,
+auditable diagnostics, and explicit non-goals for writeback or production
+validation claims.
+
+### How it works
+
+Connection profiles will be backend-owned, validated before use, and redacted in
+browser-facing responses. Test connection behavior is limited to read-only
+diagnostics, and connector output must flow through ingestion and the shared
+FactoryEvent contracts before downstream services consume it.
+
+### How to run it
+
+Read the ADR at:
+
+```text
+docs/decisions/0002-production-protocol-connector-architecture.md
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_production_connector_adr_docs.py
+```
+
+### Key files
+
+- `docs/decisions/0002-production-protocol-connector-architecture.md`
+- `docs/decisions/README.md`
+- `services/simulator/tests/test_production_connector_adr_docs.py`
+
+### What to learn next
+
+Use the ADR to implement the shared connection profile schema without adding
+protocol adapter behavior, UI forms, or writeback controls before the safety
+boundary is covered by tests.
+
+## 2026-05-23 - Protocol connection profile schema
+
+### What changed
+
+Added the shared `ProtocolConnectionProfile` contract for OPC-UA, MQTT, and
+BACnet connection definitions. The change includes protocol-specific config
+blocks, acquisition settings, secret/certificate references, protocol fixtures,
+and contract tests for valid profiles, invalid protocol combinations, and
+redacted serialization.
+
+### Why it matters
+
+Connection management needs a stable contract before API storage, test
+connection routes, adapters, or Workbench forms are built. This keeps later work
+small and makes the safety boundary testable without opening real industrial
+connections.
+
+### How it works
+
+A profile carries common metadata such as `id`, `name`, `protocol`, `enabled`,
+`endpoint`, `mapping_reference`, `health_state`, and UTC timestamps. Exactly one
+protocol block must match the selected protocol. Secret and certificate fields
+store references only, and strict validation rejects raw credential-shaped
+payloads.
+
+### How to run it
+
+Use the schema from the shared package:
+
+```python
+from factory_events import validate_connection_profile
+```
+
+Fixtures live under:
+
+```text
+packages/test-fixtures/valid-connection-profiles/
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest packages/factory-events/tests/test_connection_profile_contracts.py
+make test-contract
+```
+
+### Key files
+
+- `packages/factory-events/factory_events/connection_profiles.py`
+- `packages/factory-events/tests/test_connection_profile_contracts.py`
+- `packages/test-fixtures/valid-connection-profiles/`
+- `docs/DATA_CONTRACTS.md`
+
+### What to learn next
+
+Use this contract to implement the connection profile API and storage layer
+without adding adapter polling, tag browsing, or industrial writeback behavior.
+
+## 2026-05-23 - Connection profile API and storage
+
+### What changed
+
+Added local JSON-backed API endpoints for creating, listing, reading, updating,
+disabling, and deleting protocol connection profiles. The API validates request
+bodies with the shared `ProtocolConnectionProfile` schema and redacts secret and
+certificate reference names before returning browser-facing responses.
+
+### Why it matters
+
+The Workbench and future connector diagnostics need a backend-owned source of
+truth for OPC-UA, MQTT, and BACnet profile definitions. This step adds that
+source of truth without starting protocol ingestion or adding any industrial
+writeback path.
+
+### How it works
+
+`ConnectionProfileStore` persists validated profiles to
+`.local/storage/connection_profiles.json` by default. API responses keep the
+profile shape useful for the browser but replace reference names with
+`configured` and `purpose` metadata. Create/update requests fail validation
+before storage if they do not satisfy the shared schema.
+
+### How to run it
+
+```bash
+make api
+```
+
+Use `FACTORY_CONNECTION_PROFILES_STORE` to point the API at a different local
+JSON profile store when testing.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_connection_profiles_api.py
+make test-integration
+```
+
+### Key files
+
+- `services/api/factory_api/connection_profiles.py`
+- `services/api/factory_api/main.py`
+- `services/api/tests/test_connection_profiles_api.py`
+- `services/api/README.md`
+
+### What to learn next
+
+Use the stored profile contract to build the read-only test-connection API.
+Keep actual protocol polling, subscription workers, and tag browsing separate
+until the test-connection boundary is implemented and tested.
+
+## 2026-05-23 - Read-only connection test API
+
+### What changed
+
+Added `POST /connection-profiles/{profile_id}/test` for read-only connection
+diagnostics over stored OPC-UA, MQTT, and BACnet profiles. The endpoint returns
+status, timing, readable messages, and protocol-specific diagnostic details.
+
+### Why it matters
+
+Operators need to verify a configured source before any adapter or ingestion
+worker is introduced. This step proves the backend contract and response shape
+without opening live protocol sessions, publishing messages, writing tags, or
+starting ingestion.
+
+### How it works
+
+The endpoint reads the stored profile data, validates it with the shared schema,
+skips disabled profiles, and uses deterministic fake protocol clients for
+success and unreachable-target behavior. Results are redacted so credentials,
+tokens, private keys, certificate bodies, and configured reference names are not
+returned to the browser.
+
+### How to run it
+
+```bash
+make api
+```
+
+Create a profile with `POST /connection-profiles`, then call:
+
+```text
+POST /connection-profiles/{profile_id}/test
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_connection_profiles_api.py
+make test-integration
+```
+
+### Key files
+
+- `services/api/factory_api/connection_tests.py`
+- `services/api/factory_api/connection_profiles.py`
+- `services/api/factory_api/main.py`
+- `services/api/tests/test_connection_profiles_api.py`
+
+### What to learn next
+
+Use this diagnostic response shape when building protocol diagnostics UI. Keep
+live adapter implementations and tag/source browsing in their own scoped issues.
+
+## 2026-05-23 - Operator-console Workbench shell
+
+### What changed
+
+Reshaped the Workbench shell into a denser operator-console layout with a
+persistent sidebar, grouped Sentinel navigation, planned protocol-operation
+slots, and a sidebar-embedded status strip for demo mode, API target, read-only
+diagnostics, and disabled writeback. The shell no longer uses a horizontal top
+bar. The shell palette now mirrors Demo Factory more closely: pale steel
+workspace background, dark industrial navigation, white panels, teal
+operational accents, amber warning states, and red danger states.
+
+### Why it matters
+
+The manufacturer demo direction needs the Workbench to feel closer to the
+Demo-Factory operator console while keeping the existing Process Sentinel flow
+available. The visible protocol slots establish the future Connections,
+Protocol Diagnostics, and Tag/Source Browser surfaces without implementing
+their pages or controls in this issue. Matching the sibling demo palette helps
+the two apps feel like related parts of the same Open Factory Initiative demo
+system without changing backend behavior.
+
+### How it works
+
+`app/layout.tsx` owns the shared shell. Existing Sentinel routes still render in
+`#main-content`; the sidebar wraps existing links, non-clickable planned
+protocol slots, and the compact status strip. The status strip is static shell
+context, so it does not start protocol clients or expose writeback actions.
+Shared CSS variables in `app/globals.css` carry the Demo Factory-inspired
+palette through the shell, badges, panels, forms, and timeline states.
+
+### How to run it
+
+```bash
+cd apps/web
+npm run dev
+```
+
+### How to test it
+
+```bash
+cd apps/web
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+### Key files
+
+- `apps/web/app/layout.tsx`
+- `apps/web/app/globals.css`
+- `apps/web/tests/app-shell.test.mjs`
+- `apps/web/e2e/operations-workbench-demo.spec.ts`
+
+### What to learn next
+
+Use the sidebar slots as anchors for the dedicated Connections, Protocol
+Diagnostics, and Tag/Source Browser issues. Keep production writeback controls
+out of the Workbench unless a future governed-action issue explicitly designs
+and tests them.
+
 ## 2026-05-23 - OPC UA demo ingestion worker
 
 ### What changed

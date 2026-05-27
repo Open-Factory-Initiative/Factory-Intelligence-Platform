@@ -9,6 +9,14 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 
 const requiredRoutes = [
   "app/page.tsx",
+  "app/connections/page.tsx",
+  "app/connections/connections-workspace.tsx",
+  "app/protocol-diagnostics/page.tsx",
+  "app/protocol-diagnostics/protocol-diagnostics-workspace.tsx",
+  "app/protocol-diagnostics/loading.tsx",
+  "app/tag-source-browser/page.tsx",
+  "app/tag-source-browser/tag-source-browser-workspace.tsx",
+  "app/tag-source-browser/loading.tsx",
   "app/detections/page.tsx",
   "app/detections/[detectionId]/page.tsx",
   "app/recommendations/page.tsx",
@@ -24,11 +32,217 @@ test("navigation includes the required demo routes", () => {
 
   assert.match(layout, /Skip to main content/);
   assert.match(layout, /id="main-content"/);
+  assert.match(layout, /operator-shell/);
+  assert.match(layout, /operator-sidebar/);
+  assert.match(layout, /Workbench navigation/);
+  assert.match(layout, /Operator Console/);
+  assert.match(layout, /Sentinel workflows/);
   assert.match(layout, /Overview/);
   assert.match(layout, /Detections/);
   assert.match(layout, /Recommendations/);
   assert.match(layout, /RCA\/CAPA Draft/);
-  assert.match(layout, /DemoDataBadge/);
+  assert.match(layout, /Protocol operations/);
+  assert.match(layout, /Connections/);
+  assert.match(layout, /href: "\/connections"/);
+  assert.match(layout, /Protocol Diagnostics/);
+  assert.match(layout, /href: "\/protocol-diagnostics"/);
+  assert.match(layout, /Tag\/Source Browser/);
+  assert.match(layout, /href: "\/tag-source-browser"/);
+  assert.match(layout, /Workbench status strip/);
+  assert.doesNotMatch(layout, /<header className="status-strip"/);
+  assert.match(layout, /Simulator-backed demo/);
+  assert.match(layout, /Read-only diagnostics/);
+  assert.match(layout, /Writeback/);
+  assert.match(layout, /Disabled/);
+  assert.doesNotMatch(layout, /DemoDataBadge/);
+  assert.doesNotMatch(layout, /Simulator-backed demo data/);
+});
+
+test("tag source browser supports read-only source inspection and filters", () => {
+  const page = readFileSync(join(root, "app/tag-source-browser/page.tsx"), "utf8");
+  const workspace = readFileSync(
+    join(root, "app/tag-source-browser/tag-source-browser-workspace.tsx"),
+    "utf8",
+  );
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+  const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
+  const appReadme = readFileSync(join(root, "README.md"), "utf8");
+  const e2e = readFileSync(join(root, "e2e/operations-workbench-demo.spec.ts"), "utf8");
+
+  assert.match(page, /listConnectionProfiles/);
+  assert.match(page, /listProcessSignals/);
+  assert.match(page, /listEquipment/);
+  assert.match(page, /listAreas/);
+  assert.match(page, /listEvents/);
+  assert.match(page, /Promise\.all/);
+  assert.match(page, /TagSourceBrowserWorkspace/);
+  assert.match(workspace, /Tag\/Source Browser/);
+  assert.match(workspace, /Grouped source inventory/);
+  assert.match(workspace, /Search tags, topics, objects, connections/);
+  assert.match(workspace, /Filter by protocol/);
+  assert.match(workspace, /Filter by mapping status/);
+  assert.match(workspace, /Filter by mapped area/);
+  assert.match(workspace, /Filter by mapped asset/);
+  assert.match(workspace, /Filter by quality or status/);
+  assert.match(workspace, /Search source entries/);
+  assert.match(workspace, /SummaryStrip/);
+  assert.match(workspace, /computeSummary/);
+  assert.match(workspace, /groupBySource/);
+  assert.match(workspace, /groupByConnection/);
+  assert.match(workspace, /groupByAsset/);
+  assert.match(workspace, /groupByFactoryEvent/);
+  assert.match(workspace, /Grouped by:/);
+  assert.match(workspace, /Flat list/);
+  assert.match(workspace, /SourceDetailsDrawer/);
+  assert.match(workspace, /Source Details/);
+  assert.match(workspace, /Copy source\/tag/);
+  assert.match(workspace, /Copy source URI\/path/);
+  assert.match(workspace, /Copy FactoryEvent ID\/context/);
+  assert.match(workspace, /mapped/);
+  assert.match(workspace, /unmapped/);
+  assert.match(workspace, /invalid/);
+  assert.match(workspace, /disabled/);
+  assert.match(workspace, /stale/);
+  assert.match(workspace, /good/);
+  assert.match(workspace, /uncertain/);
+  assert.match(workspace, /bad/);
+  assert.match(workspace, /No configured source entries are available yet/);
+  assert.match(workspace, /No sources match the current filters/);
+  assert.match(workspace, /Open FactoryEvent/);
+  assert.match(workspace, /Mapping required before FactoryEvent context is available/);
+  assert.match(workspace, /Mapped to/);
+  assert.match(workspace, /no normalized FactoryEvent has been observed yet/);
+  assert.match(workspace, /sourceReferencesForProfile/);
+  assert.match(workspace, /findMappedSignal/);
+  assert.match(workspace, /findLatestFactoryEvent/);
+  assert.doesNotMatch(workspace, /endpoint/);
+  assert.doesNotMatch(workspace, /auth_secret_ref/);
+  assert.doesNotMatch(workspace, /client_certificate_ref/);
+  assert.doesNotMatch(workspace, /Start ingestion/);
+  assert.doesNotMatch(workspace, /writeback/);
+  assert.match(client, /export type FactoryEvent/);
+  assert.match(client, /listEvents/);
+  assert.match(styles, /tag-source-browser-workspace/);
+  assert.match(styles, /source-filter-toolbar/);
+  assert.match(styles, /source-summary-strip/);
+  assert.match(styles, /segmented-control/);
+  assert.match(styles, /source-result-group/);
+  assert.match(styles, /source-details-drawer/);
+  assert.match(styles, /source-browser-table/);
+  assert.match(appReadme, /\/tag-source-browser/);
+  assert.match(e2e, /tag-source-browser/);
+  assert.match(e2e, /Source Details/);
+  assert.match(e2e, /No sources match the current filters/);
+});
+
+test("protocol diagnostics page uses FIP API data and searchable mapping UI", () => {
+  const page = readFileSync(join(root, "app/protocol-diagnostics/page.tsx"), "utf8");
+  const workspace = readFileSync(
+    join(root, "app/protocol-diagnostics/protocol-diagnostics-workspace.tsx"),
+    "utf8",
+  );
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+  const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
+  const e2e = readFileSync(join(root, "e2e/operations-workbench-demo.spec.ts"), "utf8");
+
+  assert.match(page, /getHealth/);
+  assert.match(page, /listConnectionProfiles/);
+  assert.match(page, /listProcessSignals/);
+  assert.match(page, /testConnectionProfile/);
+  assert.match(page, /Promise\.all/);
+  assert.match(page, /ProtocolDiagnosticsWorkspace/);
+  assert.match(workspace, /Protocol Diagnostics/);
+  assert.match(workspace, /Protocol and platform health/);
+  assert.match(workspace, /Connection Diagnostics/);
+  assert.match(workspace, /Configured connection status/);
+  assert.match(workspace, /Last test result/);
+  assert.match(workspace, /Error or next step/);
+  assert.match(workspace, /Source Mapping Table/);
+  assert.match(workspace, /Search mappings/);
+  assert.match(workspace, /No configured connections were returned by the FIP API/);
+  assert.match(workspace, /No protocol source mappings are available yet/);
+  assert.match(workspace, /No mappings match the current search/);
+  assert.match(workspace, /OPC-UA/);
+  assert.match(workspace, /MQTT/);
+  assert.match(workspace, /BACnet/);
+  assert.match(workspace, /API/);
+  assert.match(workspace, /Ingestion/);
+  assert.match(workspace, /Local Demo-Factory validation next steps/);
+  assert.match(workspace, /docker compose ps/);
+  assert.match(workspace, /tests\/test_protocol_services\.py/);
+  assert.match(workspace, /This page reads FIP API data only/);
+  assert.doesNotMatch(workspace, /Start ingestion/);
+  assert.doesNotMatch(workspace, /writeback/);
+  assert.match(client, /export type ProcessSignal/);
+  assert.match(styles, /protocol-diagnostics-workspace/);
+  assert.match(styles, /diagnostics-card-grid/);
+  assert.match(styles, /search-field/);
+  assert.match(e2e, /protocol-diagnostics/);
+  assert.match(e2e, /Source Mapping Table/);
+  assert.match(e2e, /Connection profile is disabled; no protocol test was attempted/);
+});
+
+test("connections page supports read-only protocol profile setup", () => {
+  const page = readFileSync(join(root, "app/connections/page.tsx"), "utf8");
+  const workspace = readFileSync(
+    join(root, "app/connections/connections-workspace.tsx"),
+    "utf8",
+  );
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+
+  assert.doesNotMatch(page, /Read-only connection management/);
+  assert.doesNotMatch(page, /Configured API target/);
+  assert.doesNotMatch(page, /Test connection only checks/);
+  assert.match(page, /listConnectionProfiles/);
+  assert.match(page, /ConnectionsWorkspace/);
+  assert.match(workspace, /Protocol Operations/);
+  assert.match(workspace, /Connections/);
+  assert.match(workspace, /Add connection profile/);
+  assert.match(workspace, /Profile definition/);
+  assert.match(workspace, /role="dialog"/);
+  assert.doesNotMatch(workspace, /Configured connections/);
+  assert.doesNotMatch(workspace, /Connection profiles/);
+  assert.match(workspace, /Connection display name/);
+  assert.match(workspace, /Connection status/);
+  assert.match(workspace, /connection-name-link/);
+  assert.match(workspace, /href={`#connection-profile-/);
+  assert.match(workspace, /profileToFormState/);
+  assert.match(workspace, /OPC-UA controls/);
+  assert.match(workspace, /MQTT controls/);
+  assert.match(workspace, /BACnet controls/);
+  assert.match(workspace, /Secret reference ID/);
+  assert.match(workspace, /raw passwords, tokens, private keys, or certificate/);
+  assert.match(workspace, /createConnectionProfile/);
+  assert.match(workspace, /updateConnectionProfile/);
+  assert.match(workspace, /testConnectionProfile/);
+  assert.match(workspace, /Validation errors/);
+  assert.match(workspace, /Last test result/);
+  assert.match(workspace, /Enabled for read-only diagnostics/);
+  assert.match(workspace, /does not start ingestion/);
+  assert.match(workspace, /does not\s+write to PLC/);
+  assert.doesNotMatch(workspace, /Start ingestion/);
+  assert.doesNotMatch(workspace, /writeback controls/);
+  assert.match(styles, /connections-workspace/);
+  assert.match(styles, /connection-table/);
+  assert.match(styles, /modal-backdrop/);
+  assert.doesNotMatch(workspace, /connections-actions/);
+});
+
+test("operator shell uses the Demo Factory console palette", () => {
+  const styles = readFileSync(join(root, "app/globals.css"), "utf8");
+
+  assert.match(styles, /--background: #e8eef3/);
+  assert.match(styles, /--surface: #ffffff/);
+  assert.match(styles, /--text: #16202a/);
+  assert.match(styles, /--muted: #526579/);
+  assert.match(styles, /--border: #d3dee7/);
+  assert.match(styles, /--nav: #101820/);
+  assert.match(styles, /--nav-2: #1d2b36/);
+  assert.match(styles, /--accent: #0f766e/);
+  assert.match(styles, /--warning: #b45309/);
+  assert.match(styles, /--danger: #b91c1c/);
+  assert.match(styles, /background: var\(--nav\)/);
+  assert.match(styles, /background: var\(--nav-2\)/);
 });
 
 test("overview page contains manufacturer demo dashboard content", () => {
@@ -99,7 +313,7 @@ test("detections pages contain list and detail content", () => {
   assert.match(detail, /recommendations\?detection_id=/);
   assert.match(detail, /RCA\/CAPA draft/);
   assert.match(detail, /rca-capa-draft\?detection_id=/);
-  assert.match(detail, /Simulator-backed demo data/);
+  assert.doesNotMatch(detail, /Simulator-backed demo data/);
   assert.match(detail, /Simulator-backed evidence/);
   assert.match(demoState, /function StatusBadge/);
   assert.match(styles, /status-badge/);
@@ -187,7 +401,7 @@ test("app shell documents configurable API base URL", () => {
   assert.match(demoState, /make demo/);
   assert.match(demoState, /make api/);
   assert.match(demoState, /NEXT_PUBLIC_API_BASE_URL/);
-  assert.match(demoState, /Synthetic local scenario; not real plant data/);
+  assert.doesNotMatch(demoState, /Synthetic local scenario; not real plant data/);
   assert.match(readme, /NEXT_PUBLIC_API_BASE_URL/);
 });
 
@@ -234,6 +448,8 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(layout, /className="skip-link"/);
   assert.match(layout, /<main className="page-shell" id="main-content"/);
   assert.match(layout, /nav aria-label="Primary navigation"/);
+  assert.match(layout, /aside className="operator-sidebar"/);
+  assert.match(layout, /section className="status-strip"/);
   assert.match(demoState, /status-badge-label/);
   assert.match(detail, /aria-label="Evidence timeline ordered oldest to newest"/);
   assert.match(detail, /<ol/);
@@ -245,18 +461,21 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
   assert.match(panel, /id="decision-submit-status"/);
   assert.match(panel, /Decision actions are disabled until reviewer and reason are entered/);
   assert.match(styles, /\.skip-link/);
+  assert.match(styles, /\.operator-sidebar/);
+  assert.match(styles, /\.status-strip/);
   assert.match(styles, /:focus-visible/);
   assert.match(styles, /\.sr-only/);
-  assert.match(styles, /outline: 3px solid #cfe7db/);
+  assert.match(styles, /--focus-ring: #9ee1d9/);
+  assert.match(styles, /outline: 3px solid var\(--focus-ring\)/);
 
   const contrastPairs = [
-    ["#18201c", "#ffffff", "body text on cards"],
-    ["#607066", "#ffffff", "muted text on cards"],
-    ["#0f4d3b", "#e8f5ee", "success badge"],
-    ["#8b5a10", "#fff8e7", "warning badge"],
-    ["#9f2d35", "#fff0f1", "danger badge"],
-    ["#315f9f", "#eef4ff", "info badge"],
-    ["#ffffff", "#176b52", "primary action"],
+    ["#16202a", "#ffffff", "body text on cards"],
+    ["#526579", "#ffffff", "muted text on cards"],
+    ["#0b5d57", "#d7f4eb", "success badge"],
+    ["#b45309", "#fff3d6", "warning badge"],
+    ["#b91c1c", "#fde2e2", "danger badge"],
+    ["#1e40af", "#dbeafe", "info badge"],
+    ["#ffffff", "#0f766e", "primary action"],
   ];
 
   for (const [foreground, background, label] of contrastPairs) {
@@ -286,10 +505,10 @@ test("operations workbench docs link to the demo runbook", async () => {
   assert.match(rootReadme, /docs\/demo\/OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
   assert.match(appReadme, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
   assert.match(manufacturerRunbook, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
-  assert.match(operationsRunbook, /Simulator-backed demo data/);
-  assert.match(operationsRunbook, /BATCH-DEMO-1007/);
+  assert.match(operationsRunbook, /external Demo-Factory protocol data/);
+  assert.match(operationsRunbook, /read-only connector worker/);
   assert.match(operationsRunbook, /governed recommendation/);
-  assert.match(operationsRunbook, /not production data/);
+  assert.match(operationsRunbook, /Do not claim production readiness/);
 });
 
 test("demo polish keeps pages readable without raw JSON panels", () => {
@@ -310,8 +529,7 @@ test("demo polish keeps pages readable without raw JSON panels", () => {
   }
 
   assert.match(styles, /badge-row/);
-  assert.match(styles, /min-width: 881px/);
-  assert.match(styles, /max-width: 1240px/);
+  assert.match(styles, /max-width: 1340px/);
   assert.match(styles, /metric-grid/);
 });
 

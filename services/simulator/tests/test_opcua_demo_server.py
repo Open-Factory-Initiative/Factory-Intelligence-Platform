@@ -76,16 +76,18 @@ def test_opcua_demo_compose_service_is_documented_and_demo_scoped() -> None:
         assert term in compose
 
     assert '"python", "-m", "factory_simulator.opcua_server"' in dockerfile
-    assert "docker compose -f infra/docker/docker-compose.yml up --build opcua-simulator" in readme
-    assert "opc.tcp://localhost:4840/ofi/demo" in readme
-    assert "simulator-backed demo" in readme
-    assert "not a production OPC UA connector" in readme
+    assert "no longer the default Factory Intelligence Platform" in readme
+    assert "runtime source" in readme
+    assert "legacy tests" in readme
+    assert "docs/DEMO_RUNBOOK.md" in readme
+    assert "not a" in readme
+    assert "production OPC-UA connector" in readme
 
     for term in [
-        "line_2.line_speed",
-        "drift_active",
-        "scenario",
-        "normal operation mode",
+        "Demo-Factory OPC-UA Fixture Notes",
+        "read-only adapters",
+        "opc.tcp://localhost:4840/ofi/demo",
+        "FIP does not write OPC-UA nodes",
     ]:
         assert term in namespace_doc
 
@@ -143,7 +145,7 @@ def test_opcua_demo_server_serves_normal_mode_values(caplog: pytest.LogCaptureFi
         }
 
     asyncio.run(exercise_server())
-    assert "simulator-backed demo infrastructure" in caplog.text
+    assert "legacy local fixture infrastructure" in caplog.text
     assert "OPC UA demo simulator listening endpoint=opc.tcp://127.0.0.1:" in caplog.text
     assert "scenario=fill_weight_drift_demo" in caplog.text
 

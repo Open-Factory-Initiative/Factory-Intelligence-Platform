@@ -452,6 +452,97 @@ human-reviewed; high-impact action still requires the governed approval flow.
 - Unknown event types must be rejected or sent to a dead-letter path.
 - Schema changes require tests and documentation updates.
 
+## Protocol Connection Profiles
+
+Production-oriented protocol connectors use `ProtocolConnectionProfile` in:
+
+```text
+packages/factory-events/factory_events/connection_profiles.py
+```
+
+This contract defines connection profiles only. It does not store profiles,
+open network connections, read tags, browse sources, or write to industrial
+systems.
+
+Common profile fields:
+
+- `id`: stable profile identity.
+- `name`: operator-facing profile name.
+- `protocol`: one of `opcua`, `mqtt`, or `bacnet`.
+- `enabled`: whether the profile may be used by later read-only connector work.
+- `description`: optional human-readable context.
+- `endpoint`: protocol endpoint or network address.
+- `acquisition`: poll or subscription settings.
+- `mapping_reference`: reference to the source-to-FactoryEvent mapping.
+- `health_state`: one of `unknown`, `healthy`, `degraded`, `failed`, or
+  `disabled`.
+- `created_at` and `updated_at`: timezone-aware UTC timestamps.
+
+Protocol-specific config blocks:
+
+- `opcua`: node IDs, namespace URIs, security mode/policy, auth secret
+  reference, client certificate reference, and trusted server certificate
+  reference.
+- `mqtt`: client ID, topic filters, QoS, TLS flag, auth secret reference, CA
+  certificate reference, and client certificate reference.
+- `bacnet`: device instance, object references, and optional network number.
+
+Validation rules:
+
+- Exactly one protocol-specific config block must be present.
+- The config block must match `protocol`.
+- MQTT profiles must use subscription acquisition.
+- BACnet profiles must use polling acquisition.
+- Poll acquisition requires `poll_interval_seconds`.
+- Subscription acquisition requires `subscription_interval_seconds`.
+- `updated_at` must be greater than or equal to `created_at`.
+- Raw secret, token, private key, or certificate body fields are not part of the
+  schema and are rejected by strict validation.
+
+Secret and certificate handling:
+
+- Profiles contain only `SecretReference` and `CertificateReference` objects.
+- References use stable names such as `local/mqtt/packaging/client-auth`.
+- Raw passwords, tokens, private keys, and certificate PEM bodies must not be
+  committed to fixtures, docs, or browser-facing responses.
+- Browser/API serialization should use `to_redacted_dict()`, which returns the
+  profile with references preserved and raw secret values absent.
+
+Fixtures for all three supported protocols live in:
+
+```text
+packages/test-fixtures/valid-connection-profiles/
+```
+
+Run the contract tests with:
+
+```bash
+.venv/bin/python -m pytest packages/factory-events/tests/test_connection_profile_contracts.py
+```
+
+The API service exposes local profile management endpoints backed by the same
+contract:
+
+- `POST /connection-profiles`
+- `GET /connection-profiles`
+- `GET /connection-profiles/{profile_id}`
+- `PUT /connection-profiles/{profile_id}`
+- `POST /connection-profiles/{profile_id}/disable`
+- `POST /connection-profiles/{profile_id}/test`
+- `DELETE /connection-profiles/{profile_id}`
+
+API responses are browser-facing and redact secret/certificate reference names.
+The local JSON store keeps the configured references so backend-only follow-up
+work can test connections without asking the browser to hold secrets or
+certificate locations.
+
+The test endpoint returns a structured diagnostic result with `connection_id`,
+`protocol`, `status`, `checked_at`, `duration_ms`, `message`, and
+protocol-specific `diagnostics`. Current tests use fake protocol clients for
+deterministic read-only behavior. Results must not include raw credentials,
+tokens, private keys, certificates, or configured secret/certificate reference
+names.
+
 ## Versioning
 
 Use semantic-style schema versions:

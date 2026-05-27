@@ -1,30 +1,32 @@
-# Prompt 03: Synthetic Factory Simulator
+# Prompt 03: External Source Runtime Fixtures
 
-Act as a senior simulation engineer and manufacturing software engineer.
+Act as a senior manufacturing software engineer building a read-only factory
+intelligence runtime.
 
-Goal: implement a deterministic synthetic factory simulator for local development and testing.
+Goal: define the next narrow slice for consuming external Demo-Factory protocol
+data through FIP connectors.
 
-Simulator must support:
+Runtime direction:
 
-- One demo site
-- One area
-- One line
-- Three to five assets
-- Work orders
-- Process measurements
-- Quality measurements
-- Seeded random generation
-- Normal scenario
-- Gradual drift scenario
-- Sudden excursion scenario
+```text
+Demo-Factory protocols
+-> FIP read-only connector worker
+-> FactoryEvent ingestion and storage
+-> Process Sentinel worker
+-> FastAPI API
+-> Next.js Workbench
+```
 
 Requirements:
 
-- Use shared event contracts
-- Provide CLI or script to generate scenario data
-- Include unit tests
-- Include fixture snapshots
-- Document how to run scenarios
-- Update `docs/LEARNING_LOG.md`
+- Do not build or extend an in-repo source simulator as the default path.
+- Treat Demo-Factory as a separate local source/simulation repository.
+- Keep connector behavior read-only.
+- Use existing `ProtocolConnectionProfile` and `FactoryEvent` contracts.
+- Document fixture endpoints and environment assumptions.
+- Add tests for redaction, source normalization, and safety boundaries.
+- Update `docs/LEARNING_LOG.md`.
 
-Do not implement ingestion service or UI in this prompt.
+Do not implement industrial writeback, arbitrary tag writes, product
+disposition, QMS/MES writeback, production validation, or cloud deployment in
+this prompt.
