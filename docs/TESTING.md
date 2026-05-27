@@ -69,22 +69,31 @@ make test-integration
 make test-contract
 make test-e2e
 make demo-api-smoke
+make compose-smoke
 make lint
 make typecheck
 ```
 
 `make test-e2e` runs the local Operations Workbench Playwright smoke test. The
-current test still exercises the direct local API and Workbench path while the
-Dockerized runtime smoke path is being introduced under #241.
+current test still exercises the direct local API and Workbench path. Use
+`make compose-smoke` for the Dockerized Demo-Factory plus FIP runtime path.
 
 The Playwright smoke test is local-only for now. CI integration is intentionally
 tracked separately in #165 so this issue can keep the first browser workflow
 reliable before hardening it for GitHub Actions.
 
 `make demo-api-smoke` is a legacy backend-only smoke test for generated local
-state. It is retained for compatibility while the Compose smoke path is being
-introduced. Prefer the Docker/Demo-Factory runtime path for new documentation
-and issue work.
+state. It is retained for compatibility. Prefer the Docker/Demo-Factory runtime
+path for new documentation and issue work.
+
+`make compose-smoke` starts or verifies the FIP Compose stack after
+Demo-Factory is already running separately. It checks expected services, API
+runtime metadata, connector-ingested FactoryEvents, readable Process Sentinel
+state, and Workbench rendering.
+
+The smoke target uses `http://localhost:18000` for the FIP API and
+`http://localhost:13000` for the FIP Workbench so it can run alongside the full
+Demo-Factory stack, which may use ports `8000` and `3000`.
 
 ## Docker Compose Runtime Checks
 
@@ -114,6 +123,15 @@ docker compose -f infra/docker/docker-compose.yml logs -f
 curl http://localhost:8000/health
 docker compose -f infra/docker/docker-compose.yml down
 ```
+
+Run the composed smoke path before opening Docker runtime PRs:
+
+```bash
+make compose-smoke
+```
+
+If no FactoryEvents are visible through the API, the smoke command exits
+non-zero with missing-source recovery guidance and Compose log snippets.
 
 Use `docker compose down` for normal shutdown. Use
 `docker compose -f infra/docker/docker-compose.yml down -v` only when a test or

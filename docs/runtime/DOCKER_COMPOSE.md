@@ -18,9 +18,8 @@ Demo-Factory protocols
 
 The Dockerized runtime is being built across epic #232. The FIP Compose stack
 now defines the API, Workbench, connector worker, Process Sentinel worker, and
-Postgres service shape. Follow-up issues continue to harden the connector
-runtime, scheduled Sentinel behavior, API/Workbench wording, and Compose smoke
-tests.
+Postgres service shape. `make compose-smoke` provides the current local
+end-to-end smoke path for this composed runtime.
 
 ## Dependency Order
 
@@ -49,7 +48,9 @@ The default Compose services use explicit runtime variables:
 | --- | --- | --- |
 | `DATABASE_URL` | `postgresql://postgres:postgres@postgres:5432/factory_intelligence` | API, connector worker, Sentinel worker |
 | `FACTORY_CONNECTION_PROFILES_STORE` | `.local/storage/connection_profiles.json` | API and connector profile loading |
-| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000` | Workbench browser bundle |
+| `FIP_API_PORT` | `8000` | Host port for the FIP API |
+| `FIP_WEB_PORT` | `3000` | Host port for the FIP Workbench |
+| `FIP_PUBLIC_API_URL` | `http://localhost:8000` | Workbench browser bundle API target |
 | `FIP_API_URL` | `http://api:8000` | Container-to-container API target |
 | `DEMO_FACTORY_HOST` | `host.docker.internal` | Connector worker source host note |
 | `DEMO_FACTORY_OPCUA_ENDPOINT` | `opc.tcp://host.docker.internal:4840/freeopcua/server/` | Demo-Factory OPC-UA source endpoint |
@@ -136,6 +137,55 @@ make compose-ps
 make compose-logs
 make compose-config
 make compose-down
+```
+
+## Compose Smoke Test
+
+Before opening a PR that touches the Docker runtime, run the Compose smoke test
+with Demo-Factory already running separately:
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+
+cd ../Factory-Intelligence-Platform
+make compose-smoke
+```
+
+The smoke target uses host ports `18000` for the FIP API and `13000` for the
+FIP Workbench so it can run while the full Demo-Factory stack owns ports `8000`
+and `3000`. Override `COMPOSE_SMOKE_API_PORT` and `COMPOSE_SMOKE_WEB_PORT` if
+those ports are busy.
+
+The smoke command starts or verifies the FIP Compose stack with the checked-in
+Demo-Factory connection profile fixtures, short connector/Sentinel polling
+intervals, and Postgres-backed runtime state. It verifies:
+
+- `docker compose -f infra/docker/docker-compose.yml ps` includes `postgres`,
+  `api`, `web`, `connector-worker`, and `sentinel-worker`.
+- `GET http://localhost:18000/health` returns healthy runtime metadata,
+  including `source_mode`, `storage_backend`, and `connector_mode`.
+- Connector ingestion has produced FactoryEvents through the composed API, and
+  `connector-worker` logs show emitted events during the smoke run.
+- Process Sentinel detection state is readable. No detections is an acceptable
+  state when the external-source data has not crossed an advisory rule; inspect
+  `sentinel-worker` logs if detections were expected.
+- The Workbench renders at `http://localhost:3000`.
+
+If no FactoryEvents are available, or if the event store appears to contain
+stale data without current connector emissions, the smoke command exits
+non-zero with missing-source guidance and prints useful `docker compose ps`,
+API, connector-worker, sentinel-worker, and web log output. Start with these
+recovery commands:
+
+```bash
+cd ../Demo-Factory
+docker compose ps
+
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml logs --tail=100 connector-worker
+curl http://localhost:18000/health
 ```
 
 ## Load Demo-Factory Connection Fixtures

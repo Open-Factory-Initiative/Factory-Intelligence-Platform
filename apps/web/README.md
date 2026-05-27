@@ -68,6 +68,17 @@ curl http://localhost:8000/health
 docker compose -f infra/docker/docker-compose.yml down
 ```
 
+Before opening a runtime PR, use the composed smoke path to verify that the API
+and Workbench render against the Docker stack:
+
+```bash
+make compose-smoke
+```
+
+The smoke target uses `http://localhost:18000` for the FIP API and
+`http://localhost:13000` for the FIP Workbench so it can run beside the full
+Demo-Factory stack.
+
 The Workbench expects the API health endpoint to describe the active runtime
 with `source_mode`, `storage_backend`, and `connector_mode`. In the Docker path,
 that means external Demo-Factory/local protocol sources, Postgres-backed state,
