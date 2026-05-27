@@ -105,7 +105,7 @@ export function RecommendationReviewPanel({
       >
         <p className="form-help" id="decision-form-help">
           Enter a reviewer and decision reason before approving, rejecting, or
-          deferring this simulator-backed recommendation.
+          deferring this external-source recommendation.
         </p>
         <div>
           <label htmlFor="reviewer">Reviewer name</label>

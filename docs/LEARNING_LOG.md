@@ -5007,3 +5007,54 @@ make test-e2e
 
 Before the external demo, walk the route flow with only the keyboard and record
 any remaining non-blocking accessibility debt in the runbook.
+
+## 2026-05-27 - Runtime wording alignment
+
+### What changed
+
+Updated issue #240 runtime wording across the API and Workbench. The API health
+response now reports `source_mode`, `storage_backend`, and `connector_mode`, and
+the Workbench status, recovery, empty, evidence, recommendation, and RCA/CAPA
+draft copy now points to Demo-Factory, the FIP Docker Compose stack, and local
+API health checks.
+
+### Why it was built that way
+
+The runtime now treats Demo-Factory and local protocol services as external
+sources. The smallest useful change was to keep the existing endpoints and page
+structure while replacing source/recovery language and adding tests that guard
+against the old default wording returning.
+
+### How data flows through it
+
+Demo-Factory or local protocol sources feed read-only connector ingestion.
+FactoryEvents are stored in the configured backend, Process Sentinel creates
+detections, evidence, recommendations, and draft investigation text, and the
+Workbench reads that state through the FIP API. No Workbench action performs
+industrial writeback, product disposition, QMS/MES updates, or production CAPA
+creation.
+
+### How to run it
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml up --build
+curl http://localhost:8000/health
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+make test
+make lint
+make typecheck
+```
+
+### What to learn next
+
+Run the full Compose smoke path from issue #241 and confirm the visible
+Workbench recovery copy matches the real failure modes for Demo-Factory,
+connector ingestion, Process Sentinel, API, and web startup.

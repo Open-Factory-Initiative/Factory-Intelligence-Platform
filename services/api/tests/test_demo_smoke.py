@@ -52,6 +52,4 @@ def test_demo_api_smoke_fails_clearly_when_state_is_missing(
 
     assert exit_code == 1
     assert "demo api smoke failed: Missing demo events store" in captured.err
-    assert "Run make demo-data, make demo-ingest, and make demo-sentinel-run first" in (
-        captured.err
-    )
+    assert "Prepare legacy generated events, ingestion, and Sentinel state first" in captured.err

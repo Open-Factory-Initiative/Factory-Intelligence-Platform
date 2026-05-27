@@ -6,7 +6,7 @@ const repoRoot = path.resolve(__dirname, "../../..");
 const detectionId = "det_fill_weight_gradual_drift";
 const recommendationPath = `/recommendations?detection_id=${detectionId}`;
 
-test("walks the simulator-backed Operations Workbench demo path", async ({ page }) => {
+test("walks the external-source Operations Workbench demo path", async ({ page }) => {
   resetDemoState();
 
   await page.goto("/");
@@ -83,12 +83,11 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
     .getByRole("button", { name: "Reset filters" })
     .click();
   await page.locator('a[href="/"]').first().click();
-  await expect(page.getByText("Simulator-backed demo data")).toHaveCount(0);
   await expect(page.getByText("Synthetic local scenario; not real plant data.")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "Local API connection state" })).toBeVisible();
   await expect(page.getByText("API target").first()).toBeVisible();
   await expect(page.getByText("Health", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Simulator-backed demo API")).toBeVisible();
+  await expect(page.getByText("external_demo_factory")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Greenville Demo Site" })).toBeVisible();
   await expect(page.getByText("Active detections")).toBeVisible();
   await expect(page.getByText("Pending recommendations")).toBeVisible();
@@ -97,7 +96,9 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
 
   await page.locator('a[href="/detections"]').first().click();
   await expect(page.getByRole("heading", { name: "Detections" })).toBeVisible();
-  await expect(page.getByText("Process Sentinel detections from the local demo run")).toBeVisible();
+  await expect(
+    page.getByText("Process Sentinel detections from the current external-source event store"),
+  ).toBeVisible();
 
   await page.locator(`a[href="/detections/${detectionId}"]`).click();
   await expect(page.getByRole("heading", { name: "Detection detail" })).toBeVisible();
@@ -141,7 +142,7 @@ test("walks the simulator-backed Operations Workbench demo path", async ({ page 
   await expect(page.getByRole("heading", { name: "Detection detail" })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Detection not found");
   await expect(page.getByRole("status")).toContainText("Next step:");
-  await expect(page.getByRole("status")).toContainText("rerun make demo");
+  await expect(page.getByRole("status")).toContainText("FIP Docker Compose stack");
 });
 
 async function createDuplicateSourceConnectionProfiles(page: Page) {
@@ -235,6 +236,6 @@ function resetDemoState() {
       error instanceof Error && "stdout" in error && "stderr" in error
         ? `\nstdout:\n${String(error.stdout)}\nstderr:\n${String(error.stderr)}`
         : "";
-    throw new Error(`Failed to prepare deterministic demo state with "make demo".${details}`);
+    throw new Error(`Failed to prepare deterministic legacy demo state.${details}`);
   }
 }

@@ -43,7 +43,7 @@ export default async function OverviewPage() {
           <p className="lead">
             {overview.ok
               ? overview.context.siteDescription
-              : "The manufacturer demo overview needs the local FastAPI backend to show current factory context."}
+              : "The manufacturer demo overview needs the local FIP API to show current factory context."}
           </p>
           <div className="hero-actions">
             <Link className="primary-action" href="/detections">
@@ -57,11 +57,15 @@ export default async function OverviewPage() {
             <span className="status-value">{getApiBaseUrl()}</span>
           </div>
           <div className="status-row">
-            <span className="status-label">Demo source</span>
+            <span className="status-label">Source mode</span>
             <span className="status-value">
-              {overview.ok && overview.health.simulator_backed
-                ? "Synthetic Factory Simulator"
-                : "Synthetic Factory Simulator expected"}
+              {overview.ok ? overview.health.source_mode : "Unavailable"}
+            </span>
+          </div>
+          <div className="status-row">
+            <span className="status-label">Connector mode</span>
+            <span className="status-value">
+              {overview.ok ? overview.health.connector_mode : "Unavailable"}
             </span>
           </div>
           <div className="status-row">
@@ -111,7 +115,7 @@ export default async function OverviewPage() {
             <article className="metric-card">
               <span className="status-label">Active detections</span>
               <strong>{overview.activeDetections.length}</strong>
-              <p>Open Process Sentinel cases from simulator-backed data.</p>
+              <p>Open Process Sentinel cases from external-source event data.</p>
             </article>
             <article className="metric-card">
               <span className="status-label">Pending recommendations</span>
@@ -150,8 +154,9 @@ export default async function OverviewPage() {
                 <>
                   <h2>No active detections</h2>
                   <p>
-                    Run <code>make demo</code>, start the local API, and refresh this
-                    page to populate this panel.
+                    Start Demo-Factory, then start the FIP Docker Compose stack
+                    and refresh this page after Process Sentinel stores runtime
+                    detections.
                   </p>
                 </>
               )}
@@ -251,7 +256,7 @@ function buildOverviewContext({
     productName: currentBatch?.product_name ?? "Demo product unavailable",
     siteDescription:
       currentSite?.description ??
-      "Simulator-backed site context will appear when the local FastAPI backend is available.",
+      "External-source site context will appear when the local FIP API is available.",
     siteName: currentSite?.name ?? "Factory Intelligence Platform demo",
     workOrderId: importantDetection?.related_work_order_id ?? "Demo work order unavailable",
   };

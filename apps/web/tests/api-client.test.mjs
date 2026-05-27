@@ -36,6 +36,10 @@ test("typed workbench API client covers demo endpoints", () => {
   }
 
   assert.match(client, /getHealth/);
+  assert.match(client, /source_mode: string/);
+  assert.match(client, /storage_backend: string/);
+  assert.match(client, /connector_mode: string/);
+  assert.match(client, /simulator_backed_migration_note/);
   assert.match(client, /listEvents/);
   assert.match(client, /listConnectionProfiles/);
   assert.match(client, /createConnectionProfile/);

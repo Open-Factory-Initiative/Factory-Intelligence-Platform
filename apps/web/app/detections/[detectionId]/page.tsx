@@ -34,17 +34,17 @@ export default async function DetectionDetailPage({ params }: DetectionDetailPag
         </Link>
         <h1>Detection detail</h1>
         <p className="lead">
-          Read-only Process Sentinel detection context from the local demo API.
+          Read-only Process Sentinel detection context from the local FIP API.
         </p>
       </div>
       {!result.ok && result.notFound ? (
         <MissingDataPanel
-          nextStep="Open the detection list and choose a current demo detection, or rerun make demo if local state was reset."
+          nextStep="Open the detection list and choose a current runtime detection, or check Demo-Factory and the FIP Docker Compose stack if the event store was reset."
           text={
             <>
-            The simulator-backed demo API did not return a detection for{" "}
-            <code>{detectionId}</code>. Open the detection list and choose a
-            current demo detection.
+              The local FIP API did not return a detection for{" "}
+              <code>{detectionId}</code>. Open the detection list and choose a
+              current runtime detection.
             </>
           }
           title="Detection not found"
@@ -131,7 +131,7 @@ export default async function DetectionDetailPage({ params }: DetectionDetailPag
               <h2>RCA/CAPA draft</h2>
               <p>
                 Preview the human-reviewed RCA/CAPA draft language generated
-                from the selected simulator-backed detection.
+                from the selected external-source detection.
               </p>
               <Link
                 className="secondary-action"
@@ -190,10 +190,10 @@ function EvidenceTimeline({ evidenceItems }: { evidenceItems: EvidenceItem[] }) 
       aria-labelledby="evidence-timeline-heading"
     >
       <div>
-        <span className="demo-label">Simulator-backed evidence</span>
+        <span className="demo-label">External-source evidence</span>
         <h2 id="evidence-timeline-heading">Evidence timeline</h2>
         <p>
-          Chronological Process Sentinel evidence from the local demo API. Use
+          Chronological Process Sentinel evidence from the local FIP API. Use
           this to understand why the finding exists before reviewing any
           recommendation.
         </p>
@@ -205,11 +205,11 @@ function EvidenceTimeline({ evidenceItems }: { evidenceItems: EvidenceItem[] }) 
       </section>
       {evidenceItems.length === 0 ? (
         <MissingDataPanel
-          nextStep="Rerun make demo to rebuild the detection and evidence timeline, then refresh this detail page."
+          nextStep="Start Demo-Factory, confirm the FIP Docker Compose stack is running, and check the API health endpoint before refreshing this detail page."
           text={
             <>
-            This detection exists, but the simulator-backed API did not return
-            evidence items for it yet.
+              This detection exists, but the local FIP API did not return
+              evidence items from the current external-source event store yet.
             </>
           }
           title="No evidence available"
@@ -294,12 +294,12 @@ function buildFlagExplanation(detection: Detection): string {
     detection.confidence * 100,
   )}% confidence over ${formatTimeWindow(
     detection,
-  )}. This is advisory simulator-backed context for human review, not an autonomous action.`;
+  )}. This is advisory external-source context for human review, not an autonomous action.`;
 }
 
 function buildTimelineMeaning(evidenceItems: EvidenceItem[]): string {
   if (evidenceItems.length === 0) {
-    return "The detection is present, but there is no supporting timeline evidence available yet in the simulator-backed demo state.";
+    return "The detection is present, but there is no supporting timeline evidence available yet in the current external-source event store.";
   }
 
   const evidenceTypes = [
