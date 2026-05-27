@@ -68,6 +68,14 @@ curl http://localhost:8000/health
 docker compose -f infra/docker/docker-compose.yml down
 ```
 
+The Workbench expects the API health endpoint to describe the active runtime
+with `source_mode`, `storage_backend`, and `connector_mode`. In the Docker path,
+that means external Demo-Factory/local protocol sources, Postgres-backed state,
+and read-only connector behavior. Empty detection, evidence, recommendation, or
+RCA/CAPA draft panels should be treated as missing runtime data until
+Demo-Factory, FIP Compose, connector ingestion, and Process Sentinel have all
+run.
+
 For focused Workbench development before all Compose services land, run the API
 directly from the repository root:
 

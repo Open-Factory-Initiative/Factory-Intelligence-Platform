@@ -68,6 +68,8 @@ def create_app(
     domain_data: DomainData | None = None,
     storage_backend: str | None = None,
     database_url: str | None = None,
+    source_mode: str | None = None,
+    connector_mode: str | None = None,
 ) -> FastAPI:
     resolved_events_store = events_store_path or Path(
         os.getenv("FACTORY_EVENTS_STORE", ".local/storage/events.jsonl")
@@ -83,11 +85,17 @@ def create_app(
         storage_backend or os.getenv("FACTORY_STORAGE_BACKEND", "jsonl")
     ).strip().lower()
     resolved_database_url = database_url or os.getenv("DATABASE_URL")
+    resolved_source_mode = (
+        source_mode or os.getenv("FACTORY_SOURCE_MODE", "external_demo_factory")
+    ).strip().lower()
+    resolved_connector_mode = (
+        connector_mode or os.getenv("FACTORY_CONNECTOR_MODE", "read_only")
+    ).strip().lower()
 
     app = FastAPI(
         title="Factory Intelligence Platform API",
         version="0.1.0",
-        description="Simulator-backed Process Sentinel MVP API.",
+        description="External-source Process Sentinel runtime API.",
     )
     cors_origins = configured_cors_origins()
     if cors_origins:
@@ -156,8 +164,14 @@ def create_app(
     def health() -> dict:
         return {
             "status": "ok",
-            "simulator_backed": True,
+            "source_mode": resolved_source_mode,
             "storage_backend": resolved_storage_backend,
+            "connector_mode": resolved_connector_mode,
+            "simulator_backed": False,
+            "simulator_backed_migration_note": (
+                "Deprecated compatibility field. Use source_mode and connector_mode "
+                "for runtime source metadata."
+            ),
             "events_store": str(resolved_events_store),
             "sentinel_state_dir": str(resolved_state_dir),
             "connection_profiles_store": str(resolved_connection_profiles_store),

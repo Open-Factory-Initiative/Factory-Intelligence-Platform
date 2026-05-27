@@ -36,18 +36,19 @@ export default async function RcaCapaDraftPage({
         <h1>RCA/CAPA Draft</h1>
         <p className="lead">
           Preview investigation-ready RCA/CAPA draft language for the selected
-          simulator-backed Process Sentinel detection. Draft content is human-review
-          required and is not automatically submitted to QMS or MES systems.
+          external-source Process Sentinel detection. Draft content is
+          human-review required and is not automatically submitted to QMS or MES
+          systems.
         </p>
       </div>
       {!result.ok && result.notFound ? (
         <MissingDataPanel
-          nextStep="Open a current demo detection and use its RCA/CAPA draft link, or rerun make demo if local state was reset."
+          nextStep="Open a current runtime detection and use its RCA/CAPA draft link, or check Demo-Factory and the FIP Docker Compose stack if the event store was reset."
           text={
             <>
-            The simulator-backed API did not return an RCA/CAPA draft for{" "}
-            <code>{result.detectionId}</code>. Open a current demo detection and
-            use its RCA/CAPA draft link.
+              The local FIP API did not return an RCA/CAPA draft for{" "}
+              <code>{result.detectionId}</code>. Open a current runtime detection
+              and use its RCA/CAPA draft link.
             </>
           }
           title="Draft not found"
@@ -56,16 +57,16 @@ export default async function RcaCapaDraftPage({
       {!result.ok && !result.notFound ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && !result.draft ? (
         <EmptyState
-          nextStep="Run make demo, then open the draft from a current detection detail page."
-          text="The local API is reachable, but no demo detection is available for draft preview."
+          nextStep="Start Demo-Factory, then start the FIP Docker Compose stack and open the draft from a current detection detail page."
+          text="The local API is reachable, but no external-source detection is available for draft preview yet."
           title="No detection available for draft preview"
         />
       ) : null}
       {result.ok && result.draft ? (
         <div className="data-stack">
           <div className="decision-note">
-            This RCA/CAPA draft is generated from demo detection, evidence, and
-            recommendation state. It is advisory decision support for human
+            This RCA/CAPA draft is generated from runtime detection, evidence,
+            and recommendation state. It is advisory decision support for human
             review only; it is not a validated production record and it does not
             submit anything to QMS or MES.
           </div>
@@ -100,7 +101,7 @@ export default async function RcaCapaDraftPage({
               <div>
                 <dt>Source</dt>
                 <dd>
-                  <StatusBadge tone="info" value="Simulator-backed demo state" />
+                  <StatusBadge tone="info" value="External-source event store" />
                 </dd>
               </div>
             </dl>

@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Operations Workbench",
-  description: "Simulator-backed Factory Intelligence Platform workbench shell.",
+  description: "External-source Factory Intelligence Platform workbench shell.",
 };
 
 type NavItem =
@@ -83,7 +83,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <section className="status-strip" aria-label="Workbench status strip">
               <div>
                 <span className="status-label">Mode</span>
-                <strong>Simulator-backed demo</strong>
+                <strong>External-source runtime</strong>
               </div>
               <div>
                 <span className="status-label">API target</span>

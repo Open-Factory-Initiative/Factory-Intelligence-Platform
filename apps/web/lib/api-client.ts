@@ -2,7 +2,11 @@ import { apiBaseUrl } from "./api-config";
 
 export type HealthResponse = {
   status: string;
-  simulator_backed: boolean;
+  source_mode: string;
+  storage_backend: string;
+  connector_mode: string;
+  simulator_backed?: boolean;
+  simulator_backed_migration_note?: string;
   events_store: string;
   sentinel_state_dir: string;
   connection_profiles_store?: string;
@@ -334,7 +338,7 @@ export function formatApiError(error: unknown): string {
     return `${error.message}${status}`;
   }
   if (error instanceof TypeError) {
-    return "The Workbench could not reach the configured FastAPI demo backend.";
+    return "The Workbench could not reach the local FIP API.";
   }
   if (error instanceof Error) {
     return error.message;

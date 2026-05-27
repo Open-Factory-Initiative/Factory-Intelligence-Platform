@@ -18,15 +18,16 @@ export default async function DetectionsPage() {
       <div>
         <h1>Detections</h1>
         <p className="lead">
-          Process Sentinel detections from the local demo run. Open a detection to
-          inspect the current summary and routing context.
+          Process Sentinel detections from the current external-source event
+          store. Open a detection to inspect the current summary and routing
+          context.
         </p>
       </div>
       {!result.ok ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && result.detections.length === 0 ? (
         <EmptyState
-          nextStep="Run make demo from the repository root, start the local API, then refresh this page."
-          text="The local API is reachable, but it did not return any Process Sentinel detections for the current simulator-backed demo state."
+          nextStep="Start Demo-Factory, then start the FIP Docker Compose stack and check curl http://localhost:8000/health."
+          text="No Process Sentinel detections are available for the current external-source event store yet."
           title="No detections returned"
         />
       ) : null}

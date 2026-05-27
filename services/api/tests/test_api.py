@@ -29,7 +29,13 @@ def test_health_endpoint(tmp_path: Path) -> None:
     response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json()["status"] == "ok"
+    health = response.json()
+    assert health["status"] == "ok"
+    assert health["source_mode"] == "external_demo_factory"
+    assert health["storage_backend"] == "jsonl"
+    assert health["connector_mode"] == "read_only"
+    assert health["simulator_backed"] is False
+    assert "Deprecated compatibility field" in health["simulator_backed_migration_note"]
 
 
 def test_event_and_detection_query_endpoints(tmp_path: Path) -> None:

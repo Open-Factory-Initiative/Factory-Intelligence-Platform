@@ -192,7 +192,9 @@ def build_demo_domain_data() -> DomainData:
                 site_id="greenville_demo_site",
                 name="Greenville Demo Site",
                 timezone="America/New_York",
-                description="Simulator-backed Greenville site used for the manufacturer demo.",
+                description=(
+                    "External-source Greenville site context used for the manufacturer demo."
+                ),
             )
         ],
         areas=[

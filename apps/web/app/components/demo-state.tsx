@@ -50,8 +50,8 @@ export function ApiConnectionBanner({
       <div>
         <strong>Local API connected</strong>
         <span>
-          Workbench data is coming from the configured FastAPI target for this
-          simulator-backed demo.
+          Workbench data is coming from the configured FIP API target for the
+          external-source runtime.
         </span>
       </div>
       <dl className="api-connection-details">
@@ -65,11 +65,11 @@ export function ApiConnectionBanner({
         </div>
         <div>
           <dt>Source</dt>
-          <dd>
-            {health?.simulator_backed
-              ? "Simulator-backed demo API"
-              : "Simulator-backed demo API expected"}
-          </dd>
+          <dd>{health?.source_mode ?? "External source expected"}</dd>
+        </div>
+        <div>
+          <dt>Connector mode</dt>
+          <dd>{health?.connector_mode ?? "Read-only runtime expected"}</dd>
         </div>
       </dl>
     </section>
@@ -84,13 +84,12 @@ export function ApiErrorPanel({
     <div className="state-panel error-panel" role="alert">
       <strong>API connection issue</strong>
       <span>
-        The Workbench could not reach the local simulator-backed API at{" "}
-        <code>{apiBaseUrl}</code>.
+        The Workbench could not reach the local FIP API at <code>{apiBaseUrl}</code>.
       </span>
       <span>
-        Start the demo state with <code>make demo</code>, start the API with{" "}
-        <code>make api</code>, then refresh this page. If the API is using a
-        different port, restart the Workbench with{" "}
+        Start Demo-Factory, then start the FIP Docker Compose stack. Check{" "}
+        <code>curl http://localhost:8000/health</code>, then refresh this page.
+        If the API is using a different port, restart the Workbench with{" "}
         <code>NEXT_PUBLIC_API_BASE_URL</code> set to that target.
       </span>
       <span>Details: {message}</span>
@@ -123,7 +122,7 @@ export function LoadingState({ title = "Loading local demo data" }: LoadingState
     <section className="content-panel loading-panel" aria-busy="true">
       <div className="state-panel" role="status">
         <strong>{title}</strong>
-        <span>Connecting to the local FastAPI demo backend.</span>
+        <span>Connecting to the local FIP API runtime.</span>
       </div>
     </section>
   );

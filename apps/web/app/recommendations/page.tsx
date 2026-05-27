@@ -25,26 +25,27 @@ export default async function RecommendationsPage({
 
   return (
     <section className="content-panel">
-      <span className="demo-label">Simulator-backed governed recommendation</span>
+      <span className="demo-label">External-source governed recommendation</span>
       <div>
         <h1>Recommendation review</h1>
         <p className="lead">
           Review the advisory Process Sentinel recommendation and record a human
-          decision. The demo does not execute industrial writeback.
+          decision. This recommendation is advisory and human-reviewed; no
+          industrial writeback is performed.
         </p>
       </div>
       {!result.ok ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && result.recommendations.length === 0 ? (
         <EmptyState
-          nextStep="Run make demo so Process Sentinel can create the demo recommendation, then refresh this page."
-          text="The local API is reachable, but it did not return any governed recommendations for the current simulator-backed demo state."
+          nextStep="Start Demo-Factory, then start the FIP Docker Compose stack and confirm the API health endpoint is reachable."
+          text="The local API is reachable, but it did not return any governed recommendations for the current external-source event store yet."
           title="No recommendations returned"
         />
       ) : null}
       {result.ok && result.recommendations.length > 0 && !result.selected ? (
         <EmptyState
-          nextStep="Return to the detection list and choose a detection from the current demo run."
-          text={`No recommendation is linked to detection ${detectionId}. Return to the detection list and choose a current demo detection.`}
+          nextStep="Return to the detection list and choose a detection from the current runtime event store."
+          text={`No recommendation is linked to detection ${detectionId}. Return to the detection list and choose a current runtime detection.`}
           title="No linked recommendation found"
         />
       ) : null}
@@ -53,7 +54,8 @@ export default async function RecommendationsPage({
           <div className="decision-note">
             Recommendations are advisory decision support. A named human reviewer
             must approve, reject, or defer before any high-impact action is
-            considered, and this demo records only local simulator state.
+            considered. The Workbench does not perform industrial writeback,
+            product disposition, QMS/MES updates, or production CAPA creation.
           </div>
           <RecommendationReviewPanel initialRecommendation={result.selected} />
           <section className="workflow-links" aria-label="Recommendation workflow links">

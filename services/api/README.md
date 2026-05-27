@@ -17,6 +17,19 @@ DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence
 
 JSONL storage remains available for lightweight local tests.
 
+`GET /health` reports runtime metadata that the Workbench uses for status and
+recovery copy:
+
+- `source_mode` - default `external_demo_factory`, meaning source readings are
+  expected to come from Demo-Factory or local protocol sources outside this API.
+- `storage_backend` - `postgres` in Docker, or `jsonl` for lightweight local
+  tests.
+- `connector_mode` - default `read_only`, matching the MVP safety boundary.
+
+The older `simulator_backed` health field is retained only as a deprecated
+compatibility field and is always `false`. New clients should use
+`source_mode`, `storage_backend`, and `connector_mode`.
+
 The API currently exposes:
 
 - Health and event query endpoints.
@@ -25,7 +38,7 @@ The API currently exposes:
 - Local connection profile CRUD endpoints for OPC-UA, MQTT, and BACnet
   definitions.
 - Process Sentinel detections, evidence, recommendations, and RCA/CAPA draft
-  endpoints over local demo state.
+  endpoints over the configured runtime event store.
 - Governed recommendation review endpoints, including status-filtered
   recommendation lists, decision history, and local audit events.
 

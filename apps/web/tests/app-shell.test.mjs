@@ -50,12 +50,12 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /href: "\/tag-source-browser"/);
   assert.match(layout, /Workbench status strip/);
   assert.doesNotMatch(layout, /<header className="status-strip"/);
-  assert.match(layout, /Simulator-backed demo/);
+  assert.match(layout, /External-source runtime/);
   assert.match(layout, /Read-only diagnostics/);
   assert.match(layout, /Writeback/);
   assert.match(layout, /Disabled/);
   assert.doesNotMatch(layout, /DemoDataBadge/);
-  assert.doesNotMatch(layout, /Simulator-backed demo data/);
+  assert.doesNotMatch(layout, new RegExp("simulator-" + "backed", "i"));
 });
 
 test("tag source browser supports read-only source inspection and filters", () => {
@@ -260,7 +260,8 @@ test("overview page contains manufacturer demo dashboard content", () => {
   assert.match(overview, /API health/);
   assert.match(demoState, /Local API connected/);
   assert.match(demoState, /API target/);
-  assert.match(demoState, /Simulator-backed demo API/);
+  assert.match(demoState, /External source expected/);
+  assert.match(demoState, /Read-only runtime expected/);
 });
 
 test("detections pages contain list and detail content", () => {
@@ -270,7 +271,10 @@ test("detections pages contain list and detail content", () => {
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
   const styles = readFileSync(join(root, "app/globals.css"), "utf8");
 
-  assert.match(list, /Process Sentinel detections from the local demo run/);
+  assert.match(
+    list,
+    /Process Sentinel detections from the current external-source event\s+store/,
+  );
   assert.match(list, /detection.summary/);
   assert.match(list, /detection.severity/);
   assert.match(list, /detection.confidence/);
@@ -313,8 +317,8 @@ test("detections pages contain list and detail content", () => {
   assert.match(detail, /recommendations\?detection_id=/);
   assert.match(detail, /RCA\/CAPA draft/);
   assert.match(detail, /rca-capa-draft\?detection_id=/);
-  assert.doesNotMatch(detail, /Simulator-backed demo data/);
-  assert.match(detail, /Simulator-backed evidence/);
+  assert.doesNotMatch(detail, new RegExp("simulator-" + "backed", "i"));
+  assert.match(detail, /External-source evidence/);
   assert.match(demoState, /function StatusBadge/);
   assert.match(styles, /status-badge/);
   assert.match(styles, /status-badge-danger/);
@@ -396,10 +400,10 @@ test("app shell documents configurable API base URL", () => {
 
   assert.match(config, /NEXT_PUBLIC_API_BASE_URL/);
   assert.match(client, /apiBaseUrl/);
-  assert.match(client, /configured FastAPI demo backend/);
+  assert.match(client, /local FIP API/);
   assert.match(config, /http:\/\/127\.0\.0\.1:8000/);
-  assert.match(demoState, /make demo/);
-  assert.match(demoState, /make api/);
+  assert.match(demoState, /Start Demo-Factory/);
+  assert.match(demoState, /FIP Docker Compose stack/);
   assert.match(demoState, /NEXT_PUBLIC_API_BASE_URL/);
   assert.doesNotMatch(demoState, /Synthetic local scenario; not real plant data/);
   assert.match(readme, /NEXT_PUBLIC_API_BASE_URL/);
@@ -419,20 +423,44 @@ test("workbench state panels distinguish local demo data gaps from API failures"
   assert.match(demoState, /aria-busy="true"/);
   assert.match(demoState, /MissingDataPanel/);
   assert.match(demoState, /loading-panel/);
-  assert.match(overview, /Run <code>make demo<\/code>/);
-  assert.match(detections, /The local API is reachable, but it did not return any Process Sentinel detections/);
-  assert.match(detections, /Run make demo from the repository root/);
+  assert.match(overview, /Start Demo-Factory/);
+  assert.match(detections, /No Process Sentinel detections are available for the current external-source event store yet/);
+  assert.match(detections, /curl http:\/\/localhost:8000\/health/);
   assert.match(detail, /Detection not found/);
   assert.match(detail, /No evidence available/);
-  assert.match(detail, /rerun make demo if local state was reset/);
+  assert.match(detail, /FIP Docker Compose stack/);
   assert.match(recommendations, /No recommendations returned/);
   assert.match(recommendations, /No linked recommendation found/);
-  assert.match(recommendations, /Run make demo so Process Sentinel can create the demo recommendation/);
+  assert.match(recommendations, /current external-source event store yet/);
   assert.match(draft, /Draft not found/);
   assert.match(draft, /No detection available for draft preview/);
-  assert.match(draft, /Run make demo, then open the draft/);
+  assert.match(draft, /Start Demo-Factory/);
   assert.match(styles, /missing-data-panel/);
   assert.match(styles, /min-height: 260px/);
+});
+
+test("workbench runtime copy points to external sources and Docker recovery", () => {
+  const files = [
+    "app/layout.tsx",
+    "app/page.tsx",
+    "app/components/demo-state.tsx",
+    "app/detections/page.tsx",
+    "app/detections/[detectionId]/page.tsx",
+    "app/recommendations/page.tsx",
+    "app/recommendations/recommendation-review-panel.tsx",
+    "app/rca-capa-draft/page.tsx",
+    "lib/api-client.ts",
+  ];
+  const combined = files.map((file) => readFileSync(join(root, file), "utf8")).join("\n");
+
+  assert.match(combined, /Start Demo-Factory/);
+  assert.match(combined, /FIP Docker Compose stack/);
+  assert.match(combined, /The Workbench could not reach the local FIP API/);
+  assert.match(combined, /advisory and human-reviewed/);
+  assert.doesNotMatch(combined, new RegExp("simulator-" + "backed", "i"));
+  assert.doesNotMatch(combined, new RegExp("rerun make" + " demo", "i"));
+  assert.doesNotMatch(combined, new RegExp("make " + "demo-data", "i"));
+  assert.doesNotMatch(combined, new RegExp("local simulator-" + "backed API", "i"));
 });
 
 test("accessibility baseline covers landmarks, focus, forms, badges, and timeline order", () => {

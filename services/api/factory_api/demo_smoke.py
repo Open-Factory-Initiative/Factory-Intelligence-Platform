@@ -132,13 +132,13 @@ def _require_demo_state(events_store_path: Path, sentinel_state_dir: Path) -> No
     if not events_store_path.is_file():
         msg = (
             f"Missing demo events store: {events_store_path}. "
-            "Run make demo-data, make demo-ingest, and make demo-sentinel-run first."
+            "Prepare legacy generated events, ingestion, and Sentinel state first."
         )
         raise DemoSmokeError(msg)
     if not sentinel_state_dir.is_dir():
         msg = (
             f"Missing demo Sentinel state directory: {sentinel_state_dir}. "
-            "Run make demo-sentinel-run first."
+            "Prepare legacy Sentinel state first."
         )
         raise DemoSmokeError(msg)
 
@@ -155,7 +155,7 @@ def _require_demo_state(events_store_path: Path, sentinel_state_dir: Path) -> No
     if missing_state_files:
         msg = (
             f"Demo Sentinel state is missing files: {missing_state_files}. "
-            "Run make demo-sentinel-run first."
+            "Prepare legacy Sentinel state first."
         )
         raise DemoSmokeError(msg)
 
