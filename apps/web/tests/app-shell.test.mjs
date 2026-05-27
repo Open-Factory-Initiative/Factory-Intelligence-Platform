@@ -31,38 +31,41 @@ test("workbench placeholder routes exist", async () => {
 
 test("navigation includes the required workbench routes", () => {
   const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
+  const navigation = readFileSync(join(root, "app/components/operator-navigation.tsx"), "utf8");
+  const shell = `${layout}\n${navigation}`;
 
   assert.match(layout, /Skip to main content/);
   assert.match(layout, /id="main-content"/);
   assert.match(layout, /operator-shell/);
   assert.match(layout, /operator-sidebar/);
   assert.match(layout, /Workbench navigation/);
-  assert.match(layout, /Operator Console/);
-  assert.match(layout, /Platform/);
-  assert.match(layout, /label: "Platform"/);
-  assert.match(layout, /Sentinel workflows/);
-  assert.match(layout, /Overview/);
-  assert.match(layout, /href: "\/"/);
-  assert.match(layout, /Process Sentinel/);
-  assert.match(layout, /href: "\/process-sentinel"/);
-  assert.match(layout, /Detections/);
-  assert.match(layout, /Recommendations/);
-  assert.match(layout, /RCA\/CAPA Draft/);
-  assert.match(layout, /Protocol operations/);
-  assert.match(layout, /Connections/);
-  assert.match(layout, /href: "\/connections"/);
-  assert.match(layout, /Protocol Diagnostics/);
-  assert.match(layout, /href: "\/protocol-diagnostics"/);
-  assert.match(layout, /Tag\/Source Browser/);
-  assert.match(layout, /href: "\/tag-source-browser"/);
+  assert.match(layout, /Global operations toolbar/);
+  assert.match(layout, /Configure Connections/);
+  assert.match(shell, /Platform/);
+  assert.match(shell, /label: "Platform"/);
+  assert.match(shell, /Sentinel workflows/);
+  assert.match(shell, /Overview/);
+  assert.match(shell, /href: "\/"/);
+  assert.match(shell, /Process Sentinel/);
+  assert.match(shell, /href: "\/process-sentinel"/);
+  assert.match(shell, /Detections/);
+  assert.match(shell, /Recommendations/);
+  assert.match(shell, /RCA\/CAPA/);
+  assert.match(shell, /Protocol operations/);
+  assert.match(shell, /Connections/);
+  assert.match(shell, /href: "\/connections"/);
+  assert.match(shell, /Protocol Diagnostics/);
+  assert.match(shell, /href: "\/protocol-diagnostics"/);
+  assert.match(shell, /Tag\/Source Browser/);
+  assert.match(shell, /href: "\/tag-source-browser"/);
+  assert.match(navigation, /usePathname/);
+  assert.match(navigation, /aria-current/);
   assert.match(layout, /Workbench status strip/);
   assert.doesNotMatch(layout, /<header className="status-strip"/);
-  assert.match(layout, /Environment/);
-  assert.match(layout, /Site/);
-  assert.match(layout, /Data health/);
-  assert.match(layout, /Writeback policy/);
-  assert.match(layout, /productCopy\.environmentLabel/);
-  assert.match(layout, /productCopy\.writebackPolicyLabel/);
+  assert.match(layout, /Data freshness/);
+  assert.match(layout, /Historian/);
+  assert.match(layout, /productCopy\.dataHealthLabel/);
+  assert.match(layout, /Configure Connections/);
   assert.doesNotMatch(layout, /DemoDataBadge/);
   assert.doesNotMatch(layout, new RegExp("simulator-" + "backed", "i"));
 });
@@ -237,21 +240,23 @@ test("connections page supports read-only protocol profile setup", () => {
   assert.doesNotMatch(workspace, /connections-actions/);
 });
 
-test("operator shell uses the Demo Factory console palette", () => {
+test("operator shell uses the production operations console palette", () => {
   const styles = readFileSync(join(root, "app/globals.css"), "utf8");
 
-  assert.match(styles, /--background: #e8eef3/);
+  assert.match(styles, /--background: #eef2f6/);
   assert.match(styles, /--surface: #ffffff/);
   assert.match(styles, /--text: #16202a/);
   assert.match(styles, /--muted: #526579/);
   assert.match(styles, /--border: #d3dee7/);
-  assert.match(styles, /--nav: #101820/);
-  assert.match(styles, /--nav-2: #1d2b36/);
+  assert.match(styles, /--nav: #07111b/);
+  assert.match(styles, /--nav-2: #101f2b/);
   assert.match(styles, /--accent: #0f766e/);
   assert.match(styles, /--warning: #b45309/);
   assert.match(styles, /--danger: #b91c1c/);
   assert.match(styles, /background: var\(--nav\)/);
   assert.match(styles, /background: var\(--nav-2\)/);
+  assert.match(styles, /operator-topbar/);
+  assert.match(styles, /sentinel-workbench-grid/);
 });
 
 test("overview page contains production operations dashboard content", () => {
@@ -285,7 +290,7 @@ test("overview page contains production operations dashboard content", () => {
   assert.match(demoState, /validation data source/);
 });
 
-test("process sentinel has a workflow entry route separate from overview", () => {
+test("process sentinel has an operations workbench route separate from overview", () => {
   const route = readFileSync(join(root, "app/process-sentinel/page.tsx"), "utf8");
   const readme = readFileSync(join(root, "README.md"), "utf8");
   const ia = readFileSync(
@@ -294,11 +299,14 @@ test("process sentinel has a workflow entry route separate from overview", () =>
   );
 
   assert.match(route, /Process Sentinel/);
-  assert.match(route, /Process Sentinel workflow/);
-  assert.match(route, /Open detections/);
-  assert.match(route, /Open recommendations/);
-  assert.match(route, /Open RCA\/CAPA draft/);
-  assert.match(route, /does not perform external\s+execution/);
+  assert.match(route, /Detection Queue/);
+  assert.match(route, /Selected Finding/);
+  assert.match(route, /Evidence Timeline/);
+  assert.match(route, /Governed Recommendation/);
+  assert.match(route, /Configure Connections/);
+  assert.match(route, /listDetectionEvidence/);
+  assert.match(route, /listRecommendations/);
+  assert.match(route, /listEquipment/);
   assert.match(readme, /\/process-sentinel/);
   assert.match(ia, /\/process-sentinel/);
   assert.match(ia, /Overview is global factory context/);
@@ -508,6 +516,7 @@ test("workbench runtime copy points to operational sources and integration recov
 
 test("accessibility baseline covers landmarks, focus, forms, badges, and timeline order", () => {
   const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
+  const navigation = readFileSync(join(root, "app/components/operator-navigation.tsx"), "utf8");
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
   const detail = readFileSync(join(root, "app/detections/[detectionId]/page.tsx"), "utf8");
   const panel = readFileSync(
@@ -518,7 +527,7 @@ test("accessibility baseline covers landmarks, focus, forms, badges, and timelin
 
   assert.match(layout, /className="skip-link"/);
   assert.match(layout, /<main className="page-shell" id="main-content"/);
-  assert.match(layout, /nav aria-label="Primary navigation"/);
+  assert.match(navigation, /nav aria-label="Primary navigation"/);
   assert.match(layout, /aside className="operator-sidebar"/);
   assert.match(layout, /section className="status-strip"/);
   assert.match(demoState, /status-badge-label/);

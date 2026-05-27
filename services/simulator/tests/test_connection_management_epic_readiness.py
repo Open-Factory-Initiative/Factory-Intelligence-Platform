@@ -71,6 +71,8 @@ def test_issue_206_test_connection_results_are_read_only_structured_and_redacted
 
 def test_issue_206_operator_console_includes_protocol_and_sentinel_workflows() -> None:
     layout = _content("apps/web/app/layout.tsx")
+    navigation = _content("apps/web/app/components/operator-navigation.tsx")
+    shell = f"{layout}\n{navigation}"
     connections = _content("apps/web/app/connections/connections-workspace.tsx")
     diagnostics = _content(
         "apps/web/app/protocol-diagnostics/protocol-diagnostics-workspace.tsx"
@@ -80,15 +82,26 @@ def test_issue_206_operator_console_includes_protocol_and_sentinel_workflows() -
     for expected in [
         "operator-sidebar",
         "Workbench status strip",
+        "Global operations toolbar",
+        "Configure Connections",
+    ]:
+        assert expected in layout
+
+    for expected in [
         "Sentinel workflows",
         "Protocol operations",
         'href: "/connections"',
         'href: "/protocol-diagnostics"',
         'href: "/tag-source-browser"',
-        "Environment",
-        "Data health",
-        "Writeback policy",
-        "productCopy.writebackPolicyLabel",
+        'href: "/process-sentinel"',
+    ]:
+        assert expected in shell
+
+    for expected in [
+        "Data freshness",
+        "Historian",
+        "productCopy.dataHealthLabel",
+        "Configure Connections",
     ]:
         assert expected in layout
 

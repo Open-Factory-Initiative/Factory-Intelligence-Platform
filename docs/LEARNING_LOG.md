@@ -5322,3 +5322,48 @@ PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127
 Review the operator screens with a narrower viewport and verify that diagnostic
 endpoint details remain available where useful without competing with the case,
 evidence, recommendation, and quality-documentation workflow.
+
+## 2026-05-27 - Reference-style operations shell
+
+### What changed
+
+Reworked the web shell and Process Sentinel page to follow the provided
+operations-console reference: dark left navigation, top operations toolbar,
+sidebar data-freshness panel, compact page chrome, workflow stage strip,
+detection queue, selected finding detail, evidence timeline, and governed
+recommendation panel. Added persistent "Configure Connections" links in the
+top bar, sidebar, and Process Sentinel action area.
+
+### Why it was built that way
+
+The reference emphasizes a dense master-detail workflow rather than separate
+card-heavy demo screens. The implementation keeps the existing API contracts and
+read-only behavior while making connection configuration discoverable through
+the existing Connections route.
+
+### How data flows through it
+
+Process Sentinel now loads detections, recommendations, equipment, and selected
+evidence from the FIP API, then renders the highest-priority case as the
+selected finding. Configuration actions route to the existing read-only
+connection profile workspace; they do not start ingestion or perform industrial
+writeback.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+make test
+make lint
+make typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Review the live UI against the reference image at desktop and narrow widths,
+then decide whether Detections should remain as a separate list page or become a
+secondary route that reuses the same master-detail Process Sentinel shell.
