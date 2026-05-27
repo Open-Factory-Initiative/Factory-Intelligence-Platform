@@ -115,24 +115,19 @@ services:
     <<: *fip-python-service
     environment:
       <<: *fip-runtime-environment
+      SENTINEL_RUN_INTERVAL_SECONDS: ${SENTINEL_RUN_INTERVAL_SECONDS:-60}
       SENTINEL_INTERVAL_SECONDS: ${SENTINEL_INTERVAL_SECONDS:-60}
     command:
-      - sh
-      - -c
-      - |
-        while true; do
-          python -m process_sentinel.cli \
-            --storage-backend "$$FACTORY_STORAGE_BACKEND" \
-            --database-url "$$DATABASE_URL"
-          sleep "$$SENTINEL_INTERVAL_SECONDS"
-        done
+      - python
+      - -m
+      - process_sentinel.worker
     healthcheck:
       test:
         [
           "CMD",
           "python",
           "-c",
-          "import os, process_sentinel.cli; raise SystemExit(0 if os.getenv('SENTINEL_INTERVAL_SECONDS') else 1)",
+          "import os, process_sentinel.worker; raise SystemExit(0 if os.getenv('SENTINEL_RUN_INTERVAL_SECONDS') else 1)",
         ]
       interval: 30s
       timeout: 5s
