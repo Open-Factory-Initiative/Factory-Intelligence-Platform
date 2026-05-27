@@ -22,6 +22,69 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Demo-Factory connection profile fixtures
+
+### What changed
+
+Added checked-in Demo-Factory connection profile fixtures for OPC-UA, MQTT, and
+BACnet, plus a combined `connection_profiles.json` store that can be loaded by
+the FIP API or mounted into the Compose runtime.
+
+### Why it matters
+
+FIP needs safe local protocol source fixtures before the connector worker can
+ingest Demo-Factory data. These profiles describe only read-only diagnostics
+and ingestion boundaries, with no secrets, real plant names, customer data, or
+production credentials.
+
+### How it works
+
+The fixtures validate against the shared `ProtocolConnectionProfile` contract.
+OPC-UA points at the verified Demo-Factory `/freeopcua/server/` endpoint and
+configured Demo-Factory node paths. MQTT uses only CR-01 Sparkplug-style
+DBIRTH/DDATA topic filters. BACnet is disabled by default and lists only the
+configured CR-01 object references. Each profile uses an explicit unmapped
+`mapping_reference` until source-to-FactoryEvent mapping is expanded.
+
+### How to run it
+
+For direct local API development:
+
+```bash
+mkdir -p .local/storage
+cp packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+  .local/storage/connection_profiles.json
+make api
+```
+
+For Compose:
+
+```bash
+FACTORY_CONNECTION_PROFILES_STORE=/app/packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+  make compose-up
+```
+
+### How to test it
+
+```bash
+make test-contract
+make test-integration
+.venv/bin/python -m pytest packages/factory-events/tests/test_demo_factory_connection_profile_fixtures.py
+```
+
+### Key files
+
+- `packages/test-fixtures/demo-factory-connection-profiles/`
+- `packages/factory-events/tests/test_demo_factory_connection_profile_fixtures.py`
+- `docs/runtime/DOCKER_COMPOSE.md`
+- `docs/CONNECTOR_SAFETY_MODEL.md`
+
+### What to learn next
+
+Implement the connector worker runtime that reads these profiles, applies
+source-to-event mappings, and writes normalized FactoryEvents without adding
+industrial writeback.
+
 ## 2026-05-27 - Compose service images
 
 ### What changed

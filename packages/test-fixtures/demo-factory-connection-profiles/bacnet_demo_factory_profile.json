@@ -1,0 +1,27 @@
+{
+  "id": "demo_factory_bacnet_readonly",
+  "name": "Demo-Factory BACnet Read Only",
+  "protocol": "bacnet",
+  "enabled": false,
+  "description": "Read-only Demo-Factory BACnet fixture for CR-01 cleanroom object references. Disabled by default because Docker Desktop BACnet discovery can vary; default source context remains unmapped until source-to-FactoryEvent mapping is expanded.",
+  "endpoint": "host.docker.internal:47808",
+  "acquisition": {
+    "mode": "poll",
+    "poll_interval_seconds": 30
+  },
+  "mapping_reference": "mappings/demo-factory/bacnet/unmapped-cr01-v1",
+  "health_state": "disabled",
+  "created_at": "2026-05-27T12:00:00Z",
+  "updated_at": "2026-05-27T12:00:00Z",
+  "bacnet": {
+    "device_instance": 1001,
+    "object_references": [
+      "analogInput:1.presentValue",
+      "analogInput:2.presentValue",
+      "analogInput:3.presentValue",
+      "analogInput:4.presentValue",
+      "binaryInput:1.presentValue",
+      "binaryInput:2.presentValue"
+    ]
+  }
+}

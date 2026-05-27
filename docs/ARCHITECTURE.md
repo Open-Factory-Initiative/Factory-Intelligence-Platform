@@ -22,143 +22,397 @@ The platform should be modular enough for contributors to use individual compone
 ## MVP Architecture
 
 ```mermaid
-flowchart TB
-    subgraph DevSources["Development Sources"]
-        S1["Demo-Factory protocol services"]
-        S2["Configured OPC-UA, MQTT, and BACnet fixtures"]
-    end
+flowchart LR
+  %% =====================================================
+  %% External systems
+  %% =====================================================
+  subgraph EXT["Pilot Factory Systems"]
+    DELTAV["DeltaV<br/>via OPC-UA"]
+    PLC["PLC / SCADA<br/>via OPC-UA"]
+    HIST["Historian<br/>PI, Canary, IP.21, Aspen, or CSV export"]
+    DOCS["Documents<br/>SOPs, batch records, deviation reports,<br/>manuals, P&amp;IDs"]
+    QMS_OPT["QMS / Deviation System<br/>optional read-only or export"]
+    CMMS_OPT["CMMS / Work Orders<br/>optional read-only or export"]
+  end
 
-    subgraph Ingestion["Ingestion Layer"]
-        I1["Read-only Connector Worker"]
-        I2["Protocol Adapters"]
-        I3["CSV/API Adapter Stub"]
-    end
+  %% =====================================================
+  %% Ingestion and normalization
+  %% =====================================================
+  subgraph INGEST["MVP Ingestion Layer"]
+    OPCUA["OPC-UA Connector<br/>DeltaV, PLCs, skids"]
+    HIST_CONN["Historian / CSV Connector"]
+    DOC_INGEST["Document Ingestion Pipeline<br/>parse, classify, chunk, embed"]
+    MAP["Asset and Tag Mapping<br/>equipment, process area, batch, tag context"]
+    VALIDATE["Source Validation<br/>units, timestamps, quality codes, schemas"]
+  end
 
-    subgraph EventLayer["Factory Event Layer"]
-        E1["Event Validator"]
-        E2["Unified Factory Event Schema"]
-        E3["Event Router"]
-    end
+  %% =====================================================
+  %% MVP data layer
+  %% =====================================================
+  subgraph DATA["MVP Data Layer"]
+    PG["PostgreSQL<br/>users, cases, configs, approvals"]
+    TS["TimescaleDB<br/>process history, events, drift windows"]
+    VEC["pgvector<br/>document and prior-event retrieval"]
+    OBJ["Object Store<br/>documents, evidence packs, exports"]
+    AUDIT_STORE["Immutable Audit Store<br/>append-only audit records"]
+  end
 
-    subgraph Storage["Storage Layer"]
-        DB1["PostgreSQL"]
-        DB2["Time-Series Tables"]
-        DB3["Audit Tables"]
-    end
+  %% =====================================================
+  %% Core services
+  %% =====================================================
+  subgraph CORE["Factory Intelligence Platform MVP Core"]
+    API["Platform API"]
+    AUTH["Identity and RBAC"]
+    ASSET["Asset Context Service"]
+    EVENT["Time-Series and Event Service"]
+    KNOW["Knowledge Retrieval Service"]
+    CASE["Investigation / Case Service"]
+    APPROVAL["Human Approval Service"]
+    AUDIT["Audit and Governance Service"]
+  end
 
-    subgraph Intelligence["Intelligence Services"]
-        PS["Process Sentinel"]
-        DT["Drift Detection Rules"]
-        EV["Evidence Timeline Builder"]
-        REC["Recommendation Builder"]
-    end
+  %% =====================================================
+  %% MVP product module
+  %% =====================================================
+  subgraph PRODUCT["MVP Product Module"]
+    PS["Process Sentinel<br/>quality drift detection<br/>abnormal trend detection<br/>deviation investigation support"]
 
-    subgraph Governance["Governance Layer"]
-        AQ["Approval Queue"]
-        AL["Audit Log"]
-        POL["Policy Rules"]
-    end
+    MEM_SEED["Manufacturing Memory Seed<br/>prior events, known issues,<br/>investigation outcomes"]
 
-    subgraph API["API Layer"]
-        API1["FastAPI App"]
-        API2["OpenAPI Contract"]
-    end
+    INVEST["Investigation Copilot<br/>context builder, hypothesis generator,<br/>evidence summarizer"]
 
-    subgraph UI["Applications"]
-        WEB["Operations Workbench"]
-        RCA["RCA / CAPA Draft Export"]
-        MEM["Factory Memory View"]
-    end
+    REC["Recommendation Builder<br/>next-best actions,<br/>evidence-backed rationale,<br/>approval requirement"]
+  end
 
-    S1 --> I1
-    S2 --> I1
-    I1 --> E1
-    I2 --> E1
-    I3 --> E1
-    E1 --> E2
-    E2 --> E3
-    E3 --> DB1
-    E3 --> DB2
-    DB1 --> PS
-    DB2 --> PS
-    PS --> DT
-    DT --> EV
-    EV --> REC
-    REC --> AQ
-    AQ --> AL
-    AQ --> API1
-    API1 --> API2
-    API1 --> WEB
-    API1 --> RCA
-    API1 --> MEM
+  %% =====================================================
+  %% Human workflow
+  %% =====================================================
+  subgraph HUMAN["Human Workflow"]
+    UI["Factory Intelligence Platform Web App<br/>investigation workspace"]
+    EVIDENCE["Evidence Panel<br/>trends, alarms, documents, prior cases"]
+    OUTPUT["Investigation Output<br/>summary, likely causes,<br/>recommended next steps"]
+    APPROVAL_Q["Human Approval Queue"]
+    REPORT["Evidence Pack / PDF Export"]
+    AUDIT_UI["Audit Explorer"]
+  end
+
+  %% External to ingestion
+  DELTAV --> OPCUA
+  PLC --> OPCUA
+  HIST --> HIST_CONN
+  DOCS --> DOC_INGEST
+  QMS_OPT --> DOC_INGEST
+  CMMS_OPT --> DOC_INGEST
+
+  %% Ingestion to data
+  OPCUA --> MAP
+  HIST_CONN --> MAP
+  DOC_INGEST --> MAP
+  MAP --> VALIDATE
+
+  VALIDATE --> TS
+  VALIDATE --> PG
+  DOC_INGEST --> VEC
+  DOC_INGEST --> OBJ
+
+  %% Data to services
+  PG --> API
+  TS --> EVENT
+  VEC --> KNOW
+  OBJ --> KNOW
+  AUDIT_STORE --> AUDIT
+
+  API --> AUTH
+  API --> ASSET
+  API --> EVENT
+  API --> KNOW
+  API --> CASE
+  API --> APPROVAL
+  API --> AUDIT
+
+  %% Product module
+  API --> PS
+  PS --> EVENT
+  PS --> ASSET
+  PS --> CASE
+  PS --> INVEST
+
+  INVEST --> KNOW
+  INVEST --> EVENT
+  INVEST --> ASSET
+  INVEST --> MEM_SEED
+  INVEST --> REC
+
+  MEM_SEED --> KNOW
+  REC --> APPROVAL
+  REC --> CASE
+
+  %% Human workflow
+  UI --> API
+  UI --> EVIDENCE
+  EVIDENCE --> EVENT
+  EVIDENCE --> KNOW
+  EVIDENCE --> CASE
+
+  REC --> OUTPUT
+  OUTPUT --> UI
+  OUTPUT --> APPROVAL_Q
+  APPROVAL_Q --> APPROVAL
+  APPROVAL --> REPORT
+  REPORT --> UI
+
+  AUDIT_UI --> AUDIT
+
+  %% Audit events
+  OPCUA -.-> AUDIT
+  HIST_CONN -.-> AUDIT
+  DOC_INGEST -.-> AUDIT
+  PS -.-> AUDIT
+  INVEST -.-> AUDIT
+  REC -.-> AUDIT
+  CASE -.-> AUDIT
+  APPROVAL -.-> AUDIT
+  UI -.-> AUDIT
+  AUDIT --> AUDIT_STORE
 ```
 
 ## Long-Term Architecture
 
 ```mermaid
 flowchart LR
-    subgraph External["External Industrial Systems"]
-        ERP["ERP"]
-        MES["MES"]
-        QMS["QMS"]
-        CMMS["CMMS"]
-        LIMS["LIMS"]
-        SCADA["SCADA"]
-        HIST["Historian"]
-        OPC["OPC UA"]
-        MQTT["MQTT"]
-    end
+  %% =========================
+  %% Entry points
+  %% =========================
+  UI["Factory Intelligence Platform Web App"]
+  EXT_API["External API / SDK"]
 
-    subgraph Connectors["Connector Layer"]
-        AD["Adapters"]
-        MAP["Mapping + Normalization"]
-        VAL["Validation"]
-    end
+  %% =========================
+  %% Platform core
+  %% =========================
+  subgraph CORE["Factory Intelligence Platform Core"]
+    API_GW["API Gateway / Platform API"]
+    AUTH["Identity, RBAC, Site Roles"]
+    ASSET["Asset Context Service"]
+    EVENT_SVC["Alarm, Event, and Time-Series Service"]
+    KNOW["Knowledge Retrieval Service"]
+    CASE["Case / Investigation Service"]
+    APPROVAL["Approval Service"]
+    POLICY["Policy and Safety Service"]
+    AUDIT["Audit and Governance Service"]
+    ADMIN["Admin / Connector Configuration Service"]
+  end
 
-    subgraph UNS["Unified Namespace / Event Backbone"]
-        TOPICS["Topic Model"]
-        EVENTS["Factory Events"]
-        STREAMS["Event Streams"]
-    end
+  %% =========================
+  %% Data and event backbone
+  %% =========================
+  subgraph DATA["Shared Platform Data and Event Backbone"]
+    BUS["Redpanda / Kafka Event Backbone"]
+    SCHEMA["Schema Registry"]
+    OPDB["PostgreSQL<br/>platform state"]
+    TSDB["TimescaleDB<br/>time-series history"]
+    VECTOR["pgvector<br/>semantic retrieval"]
+    GRAPH["Asset Knowledge Graph"]
+    OBJECTS["Object Store<br/>documents, evidence, reports"]
+    AUDIT_STORE["Immutable Audit Store"]
+  end
 
-    subgraph Core["Core Platform Services"]
-        ASSET["Asset Context"]
-        ORDER["Work Order Context"]
-        QUALITY["Quality Context"]
-        MATERIAL["Material Context"]
-        USER["User + Role Context"]
-        AUDIT["Audit Context"]
-    end
+  %% =========================
+  %% Edge connectors
+  %% =========================
+  subgraph EDGE["Edge and Enterprise Connectors"]
+    OPCUA["OPC-UA Connector<br/>DeltaV, PLCs, skids, SCADA gateways"]
+    BACNET["BACnet Connector<br/>BMS, HVAC, utilities, meters"]
+    HIST["Historian Connector"]
+    MES["MES / Batch Connector"]
+    CMMS["CMMS / EAM Connector"]
+    ERP["ERP / Materials Connector"]
+    QMS["QMS / LIMS Connector"]
+    SCHED["Scheduling Connector"]
+    DOCS["Document Ingestion Pipeline"]
+    VALIDATE["Source Validation and Normalization"]
+  end
 
-    subgraph Intelligence["Intelligence Layer"]
-        SENT["Process Sentinel"]
-        MAINT["Maintenance Intelligence"]
-        SCHED["Schedule Risk"]
-        MAT["Material Risk"]
-        OPS["Operations Copilot"]
-    end
+  %% =========================
+  %% Microservice product modules
+  %% =========================
+  subgraph PRODUCTS["Product Module Microservices"]
+    PSVC["Process Sentinel Service<br/>quality drift detection<br/>deviation investigation support"]
+    MMSVC["Manufacturing Memory Service<br/>prior event intelligence<br/>known issue library"]
+    CASVC["Compliance Assistant Service<br/>CSA support<br/>validation evidence<br/>audit review assistance"]
+    MISVC["Maintenance Intelligence Service<br/>asset health context<br/>work-order intelligence<br/>equipment-quality risk"]
+    PRSVC["Production Recovery Service<br/>schedule risk<br/>material constraints<br/>line recovery options"]
+    FILSVC["Factory Intelligence Layer Service<br/>cross-domain coordination<br/>quality, production, maintenance,<br/>materials, compliance, operations"]
+  end
 
-    subgraph Governance["Governed Action Layer"]
-        EVID["Evidence Service"]
-        REC["Recommendation Service"]
-        APPROVE["Approval Service"]
-        ACTION["Action Dispatcher"]
-        TRACE["Traceability + Audit"]
-    end
+  %% =========================
+  %% Workflow and AI runtime
+  %% =========================
+  subgraph INTEL["Workflow and Intelligence Runtime"]
+    TEMPORAL["Temporal<br/>durable workflows"]
+    AGENTS["Agent Runtime<br/>LangGraph / typed agents"]
+    TOOLS["Scoped Tool Registry"]
+    MODEL_GW["Model Gateway"]
+    MODELS["Model Providers"]
+  end
 
-    subgraph Experiences["User Experiences"]
-        WORKBENCH["Factory Workbench"]
-        MOBILE["Frontline Mobile"]
-        API["Developer API"]
-        REPORTS["Reports + Exports"]
-    end
+  %% =========================
+  %% Human output/action layer
+  %% =========================
+  subgraph ACTIONS["Human Review, Output, and Action Layer"]
+    OUTPUTS["Recommendations, Evidence Packs,<br/>Deviation Drafts, Work-Order Drafts,<br/>Recovery Plans"]
+    APPROVAL_Q["Human Approval Queue"]
+    ACTION_ROUTER["Approved Action Router"]
+    REPORTS["Reports and Audit Packages"]
+    NOTIFY["Notifications"]
+    AUDIT_UI["Audit Explorer"]
+  end
 
-    External --> Connectors
-    Connectors --> UNS
-    UNS --> Core
-    Core --> Intelligence
-    Intelligence --> Governance
-    Governance --> Experiences
+  %% Entry points
+  UI --> API_GW
+  EXT_API --> API_GW
+
+  %% Core routing
+  API_GW --> AUTH
+  API_GW --> ASSET
+  API_GW --> EVENT_SVC
+  API_GW --> KNOW
+  API_GW --> CASE
+  API_GW --> APPROVAL
+  API_GW --> POLICY
+  API_GW --> AUDIT
+  API_GW --> ADMIN
+
+  %% Product module routing
+  API_GW --> PSVC
+  API_GW --> MMSVC
+  API_GW --> CASVC
+  API_GW --> MISVC
+  API_GW --> PRSVC
+  API_GW --> FILSVC
+
+  %% Product modules use core services, not raw databases directly
+  PSVC --> EVENT_SVC
+  PSVC --> ASSET
+  PSVC --> KNOW
+  PSVC --> CASE
+
+  MMSVC --> KNOW
+  MMSVC --> CASE
+  MMSVC --> ASSET
+
+  CASVC --> AUDIT
+  CASVC --> KNOW
+  CASVC --> CASE
+  CASVC --> APPROVAL
+
+  MISVC --> ASSET
+  MISVC --> EVENT_SVC
+  MISVC --> CMMS
+  MISVC --> CASE
+
+  PRSVC --> MES
+  PRSVC --> ERP
+  PRSVC --> SCHED
+  PRSVC --> CASE
+
+  FILSVC --> PSVC
+  FILSVC --> MMSVC
+  FILSVC --> CASVC
+  FILSVC --> MISVC
+  FILSVC --> PRSVC
+
+  %% Product modules use workflows and agent runtime
+  PSVC --> TEMPORAL
+  MMSVC --> TEMPORAL
+  CASVC --> TEMPORAL
+  MISVC --> TEMPORAL
+  PRSVC --> TEMPORAL
+  FILSVC --> TEMPORAL
+
+  TEMPORAL --> AGENTS
+  AGENTS --> TOOLS
+  TOOLS --> ASSET
+  TOOLS --> EVENT_SVC
+  TOOLS --> KNOW
+  TOOLS --> CASE
+  TOOLS --> APPROVAL
+  TOOLS --> AUDIT
+  AGENTS --> MODEL_GW
+  MODEL_GW --> MODELS
+
+  POLICY --> TOOLS
+  POLICY --> AGENTS
+
+  %% Connectors
+  OPCUA --> VALIDATE
+  BACNET --> VALIDATE
+  HIST --> VALIDATE
+  MES --> VALIDATE
+  CMMS --> VALIDATE
+  ERP --> VALIDATE
+  QMS --> VALIDATE
+  SCHED --> VALIDATE
+  DOCS --> VALIDATE
+
+  VALIDATE --> BUS
+  VALIDATE --> SCHEMA
+
+  %% Event/data flow
+  BUS --> EVENT_SVC
+  BUS --> OPDB
+  BUS --> TSDB
+  BUS --> GRAPH
+  DOCS --> OBJECTS
+  DOCS --> VECTOR
+
+  OPDB --> API_GW
+  TSDB --> EVENT_SVC
+  GRAPH --> ASSET
+  VECTOR --> KNOW
+  OBJECTS --> KNOW
+  AUDIT_STORE --> AUDIT
+
+  %% Product outputs
+  PSVC --> OUTPUTS
+  MMSVC --> OUTPUTS
+  CASVC --> OUTPUTS
+  MISVC --> OUTPUTS
+  PRSVC --> OUTPUTS
+  FILSVC --> OUTPUTS
+
+  OUTPUTS --> UI
+  OUTPUTS --> APPROVAL_Q
+  APPROVAL_Q --> APPROVAL
+  APPROVAL --> ACTION_ROUTER
+
+  ACTION_ROUTER --> CMMS
+  ACTION_ROUTER --> QMS
+  ACTION_ROUTER --> MES
+  ACTION_ROUTER --> ERP
+  ACTION_ROUTER --> SCHED
+  ACTION_ROUTER --> REPORTS
+  ACTION_ROUTER --> NOTIFY
+
+  REPORTS --> UI
+  NOTIFY --> UI
+  AUDIT_UI --> AUDIT
+
+  %% Audit events
+  PSVC -.-> BUS
+  MMSVC -.-> BUS
+  CASVC -.-> BUS
+  MISVC -.-> BUS
+  PRSVC -.-> BUS
+  FILSVC -.-> BUS
+  TEMPORAL -.-> BUS
+  AGENTS -.-> BUS
+  MODEL_GW -.-> BUS
+  APPROVAL -.-> BUS
+  ACTION_ROUTER -.-> BUS
+  API_GW -.-> BUS
+
+  BUS --> AUDIT
+  AUDIT --> AUDIT_STORE
 ```
 
 ## Connector Safety Boundary

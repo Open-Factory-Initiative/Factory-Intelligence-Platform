@@ -1,0 +1,30 @@
+{
+  "id": "demo_factory_opcua_readonly",
+  "name": "Demo-Factory OPC-UA Read Only",
+  "protocol": "opcua",
+  "enabled": true,
+  "description": "Read-only Demo-Factory OPC-UA fixture. Default source context remains unmapped until source-to-FactoryEvent mapping is expanded.",
+  "endpoint": "opc.tcp://host.docker.internal:4840/freeopcua/server/",
+  "acquisition": {
+    "mode": "poll",
+    "poll_interval_seconds": 5
+  },
+  "mapping_reference": "mappings/demo-factory/opcua/unmapped-default-v1",
+  "health_state": "unknown",
+  "created_at": "2026-05-27T12:00:00Z",
+  "updated_at": "2026-05-27T12:00:00Z",
+  "opcua": {
+    "node_ids": [
+      "OpenFactoryDemoSite/Areas/CR-01/CR01/TemperaturePV",
+      "OpenFactoryDemoSite/Areas/CR-01/CR01/RelativeHumidity",
+      "OpenFactoryDemoSite/Areas/CR-01/CR01/DifferentialPressure",
+      "OpenFactoryDemoSite/Areas/CR-01/CR01/ParticleCount05um",
+      "OpenFactoryDemoSite/Areas/CR-01/CR01/EnvironmentalAlarm",
+      "OpenFactoryDemoSite/Areas/FL-401/FL401/UnitsPerMinute"
+    ],
+    "namespace_uris": [
+      "OpenFactoryDemoSite"
+    ],
+    "security_mode": "none"
+  }
+}
