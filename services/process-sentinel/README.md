@@ -33,6 +33,10 @@ Process Sentinel should consume normalized FactoryEvents from storage. It should
 not know whether those events originated from Demo-Factory fixtures, legacy
 generated local fixtures, or future read-only connectors.
 
+Use `docs/runtime/DOCKER_COMPOSE.md` for the local Docker Compose runtime and
+`docs/runtime/TROUBLESHOOTING.md` when Docker, Postgres, connector, API, or
+Workbench checks fail.
+
 ## Focused Development
 
 From the repository root:

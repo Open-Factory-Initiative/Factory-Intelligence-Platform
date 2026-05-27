@@ -19,6 +19,8 @@ CURRENT_RUNTIME_DOCS = [
     REPO_ROOT / "docs" / "MVP_SCOPE.md",
     REPO_ROOT / "docs" / "SECURITY_MODEL.md",
     REPO_ROOT / "docs" / "START_HERE_FOR_CODEX.md",
+    REPO_ROOT / "docs" / "runtime" / "DOCKER_COMPOSE.md",
+    REPO_ROOT / "docs" / "runtime" / "TROUBLESHOOTING.md",
     REPO_ROOT / "prompts" / "03-synthetic-factory-simulator.md",
     REPO_ROOT / "docs" / "demo" / "DEMO_SAFE_COPY_GUIDELINES.md",
     REPO_ROOT / "docs" / "demo" / "MANUFACTURER_DEMO_RUNBOOK.md",

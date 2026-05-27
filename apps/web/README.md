@@ -46,6 +46,10 @@ NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8001 npm run dev
 
 ## Runtime Direction
 
+Use `../../docs/runtime/DOCKER_COMPOSE.md` for the detailed local runtime guide
+and `../../docs/runtime/TROUBLESHOOTING.md` when Docker, API, or Workbench
+startup fails.
+
 Start Demo-Factory separately from its sibling checkout:
 
 ```bash
@@ -58,6 +62,10 @@ Start FIP from this repository:
 ```bash
 cd ../Factory-Intelligence-Platform
 docker compose -f infra/docker/docker-compose.yml up --build
+docker compose -f infra/docker/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml logs -f
+curl http://localhost:8000/health
+docker compose -f infra/docker/docker-compose.yml down
 ```
 
 For focused Workbench development before all Compose services land, run the API
@@ -88,6 +96,8 @@ electronic-signature, or compliance claim.
 
 ## Related Docs
 
+- `../../docs/runtime/DOCKER_COMPOSE.md`
+- `../../docs/runtime/TROUBLESHOOTING.md`
 - `../../docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md`
 - `../../docs/demo/MANUFACTURER_DEMO_RUNBOOK.md`
 - `../../docs/demo/TROUBLESHOOTING.md`

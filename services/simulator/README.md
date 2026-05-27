@@ -19,7 +19,8 @@ in this directory available for legacy tests, historical fixtures, and narrowly
 scoped compatibility checks, but do not present it as the default FIP
 development or demo path.
 
-For current runtime instructions, use `docs/DEMO_RUNBOOK.md`.
+For current runtime instructions, use `docs/runtime/DOCKER_COMPOSE.md`,
+`docs/runtime/TROUBLESHOOTING.md`, and `docs/DEMO_RUNBOOK.md`.
 
 Safety boundary: FIP remains read-only by default. This legacy fixture is not a
 production OPC-UA connector, and FIP must not perform industrial writeback,

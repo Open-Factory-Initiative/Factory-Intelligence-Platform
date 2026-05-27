@@ -5,6 +5,10 @@
 This runbook replaces the old in-repo generated-data demo path as the current
 runtime direction for the Factory Intelligence Platform.
 
+For detailed Docker Compose startup, shutdown, rebuild, logs, health-check,
+reset, expected URL, and troubleshooting commands, use
+`docs/runtime/DOCKER_COMPOSE.md` and `docs/runtime/TROUBLESHOOTING.md`.
+
 Demo-Factory is now the separate local source/simulation repository. FIP should
 consume external Demo-Factory protocol data through read-only connectors, then
 normalize readings into FactoryEvents for Process Sentinel, the API, and the
@@ -45,6 +49,10 @@ docker compose -f infra/docker/docker-compose.yml logs -f
 curl http://localhost:8000/health
 docker compose -f infra/docker/docker-compose.yml down
 ```
+
+Use `docker compose down` for normal shutdown. Use
+`docker compose -f infra/docker/docker-compose.yml down -v` only when you
+intentionally want to delete FIP named volumes such as local Postgres data.
 
 The Compose runtime is being built across the Dockerized runtime epic. Some
 services may be placeholders until the child issues for API/web images,
