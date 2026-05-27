@@ -65,12 +65,11 @@ def test_demo_factory_opcua_fixture_targets_configured_nodes_only() -> None:
     assert profile.opcua.client_certificate_ref is None
     assert profile.opcua.trusted_server_certificate_ref is None
     assert profile.opcua.node_ids == [
-        "OpenFactoryDemoSite/Areas/CR-01/CR01/TemperaturePV",
-        "OpenFactoryDemoSite/Areas/CR-01/CR01/RelativeHumidity",
-        "OpenFactoryDemoSite/Areas/CR-01/CR01/DifferentialPressure",
-        "OpenFactoryDemoSite/Areas/CR-01/CR01/ParticleCount05um",
-        "OpenFactoryDemoSite/Areas/CR-01/CR01/EnvironmentalAlarm",
-        "OpenFactoryDemoSite/Areas/FL-401/FL401/UnitsPerMinute",
+        "OpenFactoryDemoSite/Areas/HVAC/CR-01/CR01_TemperaturePV",
+        "OpenFactoryDemoSite/Areas/HVAC/CR-01/CR01_RelativeHumidity",
+        "OpenFactoryDemoSite/Areas/HVAC/CR-01/CR01_DifferentialPressure",
+        "OpenFactoryDemoSite/Areas/HVAC/CR-01/CR01_ParticleCount05um",
+        "OpenFactoryDemoSite/Areas/Packaging/FL-401/FL401_UnitsPerMinute",
     ]
 
 

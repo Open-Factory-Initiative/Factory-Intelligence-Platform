@@ -55,7 +55,8 @@ The default Compose services use explicit runtime variables:
 | `DEMO_FACTORY_OPCUA_ENDPOINT` | `opc.tcp://host.docker.internal:4840/freeopcua/server/` | Demo-Factory OPC-UA source endpoint |
 | `DEMO_FACTORY_MQTT_ENDPOINT` | `mqtt://host.docker.internal:1883` | Demo-Factory MQTT source endpoint |
 | `DEMO_FACTORY_BACNET_ENDPOINT` | `host.docker.internal:47808` | Demo-Factory BACnet source endpoint |
-| `CONNECTOR_INTERVAL_SECONDS` | `30` | Connector worker schedule interval |
+| `CONNECTOR_POLL_INTERVAL_SECONDS` | `30` | Connector worker poll interval |
+| `CONNECTOR_INTERVAL_SECONDS` | `30` | Backwards-compatible connector interval fallback |
 | `SENTINEL_INTERVAL_SECONDS` | `60` | Process Sentinel worker schedule interval |
 
 ## Start Demo-Factory
@@ -101,6 +102,18 @@ The FIP stack includes these default services:
 
 It does not start an in-repo simulator service. Start Demo-Factory separately
 when connector source data is required.
+
+The `connector-worker` service runs:
+
+```bash
+python -m factory_ingestion.connector_worker
+```
+
+That worker loads enabled connection profiles from
+`FACTORY_CONNECTION_PROFILES_STORE`, calls the read-only OPC UA, MQTT, and
+BACnet adapters, and writes normalized FactoryEvents through the configured
+event store backend. Source unavailability is logged and retried on the next
+poll instead of crashing the whole Compose stack unnecessarily.
 
 Equivalent Makefile wrappers are available:
 

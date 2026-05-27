@@ -22,6 +22,67 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Connector worker runtime
+
+### What changed
+
+Added the long-running read-only connector worker entrypoint and wired the FIP
+Compose `connector-worker` service to run it directly.
+
+### Why it matters
+
+The Docker runtime now has a single ingestion worker that loads enabled
+Demo-Factory connection profiles, runs the existing protocol adapters, and
+writes normalized FactoryEvents through the configured event store backend.
+
+### How it works
+
+`factory_ingestion.connector_worker` builds one event store from
+`FACTORY_STORAGE_BACKEND`, then loops over the OPC UA, MQTT, and BACnet
+read-only adapters. Each adapter remains responsible for the protocol safety
+boundary: configured OPC UA nodes only, configured MQTT topic filters only, and
+configured BACnet objects only. Source failures are logged and retried on the
+next poll.
+
+### How to run it
+
+```bash
+PYTHONPATH=packages/factory-events:services/simulator:services/ingestion:services/process-sentinel:services/api \
+FACTORY_CONNECTION_PROFILES_STORE=packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+FACTORY_STORAGE_BACKEND=jsonl \
+FACTORY_EVENTS_STORE=.local/storage/events.jsonl \
+python -m factory_ingestion.connector_worker --once
+```
+
+For Compose, use:
+
+```bash
+FACTORY_CONNECTION_PROFILES_STORE=/app/packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+make compose-up
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_connector_worker.py
+make test-integration
+make lint
+make typecheck
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/connector_worker.py`
+- `services/ingestion/tests/test_connector_worker.py`
+- `infra/docker/docker-compose.yml`
+- `docs/runtime/DOCKER_COMPOSE.md`
+- `services/ingestion/README.md`
+
+### What to learn next
+
+Expand the real protocol readers behind the same read-only adapter contracts
+once the runtime smoke path is stable.
+
 ## 2026-05-27 - Demo-Factory connection profile fixtures
 
 ### What changed

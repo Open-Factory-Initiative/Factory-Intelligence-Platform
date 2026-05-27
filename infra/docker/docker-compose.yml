@@ -90,31 +90,22 @@ services:
       DEMO_FACTORY_OPCUA_ENDPOINT: ${DEMO_FACTORY_OPCUA_ENDPOINT:-opc.tcp://host.docker.internal:4840/freeopcua/server/}
       DEMO_FACTORY_MQTT_ENDPOINT: ${DEMO_FACTORY_MQTT_ENDPOINT:-mqtt://host.docker.internal:1883}
       DEMO_FACTORY_BACNET_ENDPOINT: ${DEMO_FACTORY_BACNET_ENDPOINT:-host.docker.internal:47808}
+      CONNECTOR_POLL_INTERVAL_SECONDS: ${CONNECTOR_POLL_INTERVAL_SECONDS:-30}
       CONNECTOR_INTERVAL_SECONDS: ${CONNECTOR_INTERVAL_SECONDS:-30}
       FACTORY_EVENTS_STORE: /app/.local/storage/opcua_demo_events.jsonl
     extra_hosts:
       - "host.docker.internal:host-gateway"
     command:
-      - sh
-      - -c
-      - |
-        while true; do
-          python -m factory_ingestion.opcua_demo_worker \
-            --endpoint "$$DEMO_FACTORY_OPCUA_ENDPOINT" \
-            --events-store "$$FACTORY_EVENTS_STORE" \
-            --storage-backend "$$FACTORY_STORAGE_BACKEND" \
-            --database-url "$$DATABASE_URL" \
-            --poll-count 1 \
-            --poll-interval 0
-          sleep "$$CONNECTOR_INTERVAL_SECONDS"
-        done
+      - python
+      - -m
+      - factory_ingestion.connector_worker
     healthcheck:
       test:
         [
           "CMD",
           "python",
           "-c",
-          "import os, factory_ingestion.opcua_demo_worker; raise SystemExit(0 if os.getenv('DEMO_FACTORY_OPCUA_ENDPOINT') else 1)",
+          "import os, factory_ingestion.connector_worker; raise SystemExit(0 if os.getenv('CONNECTOR_POLL_INTERVAL_SECONDS') else 1)",
         ]
       interval: 30s
       timeout: 5s

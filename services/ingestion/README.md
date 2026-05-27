@@ -30,6 +30,36 @@ inside Docker services so connector workers, the API, and Process Sentinel
 share durable state. Use `FACTORY_STORAGE_BACKEND=jsonl` for focused local
 tests that intentionally avoid Postgres.
 
+## Connector Worker Runtime
+
+The read-only connector worker entrypoint is:
+
+```bash
+python -m factory_ingestion.connector_worker
+```
+
+It loads enabled `ProtocolConnectionProfile` records from
+`FACTORY_CONNECTION_PROFILES_STORE`, runs the OPC UA, MQTT, and BACnet
+read-only adapters, and writes normalized FactoryEvents through
+`FACTORY_STORAGE_BACKEND`. The worker loops by default and uses
+`CONNECTOR_POLL_INTERVAL_SECONDS` for the delay between polls. It also accepts
+`CONNECTOR_INTERVAL_SECONDS` as a backwards-compatible fallback.
+
+For a focused one-shot local run against a JSONL store:
+
+```bash
+PYTHONPATH=packages/factory-events:services/simulator:services/ingestion:services/process-sentinel:services/api \
+FACTORY_STORAGE_BACKEND=jsonl \
+FACTORY_CONNECTION_PROFILES_STORE=packages/test-fixtures/demo-factory-connection-profiles/connection_profiles.json \
+FACTORY_EVENTS_STORE=.local/storage/events.jsonl \
+python -m factory_ingestion.connector_worker --once
+```
+
+The worker keeps the protocol safety boundary in the adapters: OPC UA reads
+configured nodes only, MQTT consumes configured topic filters only and does not
+publish command messages, and BACnet reads configured objects only without
+writing commandable properties.
+
 ## Safety Boundary
 
 Ingestion is a validation and persistence boundary. It must not perform

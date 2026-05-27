@@ -90,7 +90,8 @@ class AsyncuaOpcUaNodeReader:
                 values: list[OpcUaNodeValue] = []
                 for node_id in profile.opcua.node_ids:
                     try:
-                        value = await client.get_node(node_id).read_value()
+                        node = await _configured_node(client, profile, node_id)
+                        value = await node.read_value()
                     except Exception as exc:
                         msg = (
                             f"failed to read configured OPC-UA node {node_id} "
@@ -132,6 +133,25 @@ def load_enabled_opcua_profiles(profile_store_path: Path) -> list[ProtocolConnec
         if profile.protocol == "opcua" and profile.enabled:
             profiles.append(profile)
     return profiles
+
+
+async def _configured_node(client, profile: ProtocolConnectionProfile, node_id: str):
+    if _looks_like_opcua_node_id(node_id):
+        return client.get_node(node_id)
+
+    if profile.opcua is None or not profile.opcua.namespace_uris:
+        msg = (
+            f"configured OPC-UA node {node_id} for profile {profile.id} is a browse path, "
+            "but no namespace_uris were configured"
+        )
+        raise OpcUaConfiguredNodeReadError(msg)
+
+    namespace_index = await client.get_namespace_index(profile.opcua.namespace_uris[0])
+    browse_path = [f"{namespace_index}:{segment}" for segment in node_id.split("/") if segment]
+    if not browse_path:
+        msg = f"configured OPC-UA browse path is empty for profile {profile.id}"
+        raise OpcUaConfiguredNodeReadError(msg)
+    return await client.nodes.objects.get_child(browse_path)
 
 
 async def run_opcua_read_only_adapter(
@@ -240,6 +260,16 @@ def _numeric_node_value(
         )
         raise OpcUaConfiguredNodeReadError(msg)
     return float(value)
+
+
+def _looks_like_opcua_node_id(value: str) -> bool:
+    return (
+        value.startswith("ns=")
+        or value.startswith("i=")
+        or value.startswith("s=")
+        or value.startswith("g=")
+        or value.startswith("b=")
+    )
 
 
 def _node_key(node_id: str) -> str:
