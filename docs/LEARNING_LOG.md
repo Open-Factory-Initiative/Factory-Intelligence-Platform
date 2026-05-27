@@ -5401,3 +5401,41 @@ PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127
 
 Check whether the top toolbar connection action is enough, or whether the
 Connections nav item should be visually emphasized instead.
+
+## 2026-05-27 - Dashboard overview redesign
+
+### What changed
+
+Replaced the oversized Overview hero and large metric cards with a compact
+operations dashboard. The new layout includes a command header, single context
+question input, compact KPI row, priority case panel, operational context,
+integration/governance summary, and an Obsidian-style factory context graph.
+
+### Why it was built that way
+
+The previous Overview repeated the same prompt label and made secondary status
+values visually larger than the actual work. The new design makes factory
+relationships visible first while keeping case review and connection
+configuration one click away.
+
+### How data flows through it
+
+The Overview still reads the same FIP API data, with one added read of process
+signals so the graph can show the asset-to-signal relationship. The graph is a
+read-only visualization; it does not change mappings, connections, or
+recommendations.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Replace the static graph positioning with a small reusable graph layout helper
+once more assets, connections, and mappings are available on the Overview.

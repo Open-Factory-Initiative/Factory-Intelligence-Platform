@@ -54,9 +54,13 @@ export function ContextQuestionPanel() {
       aria-labelledby="context-question-heading"
       className="context-question-panel"
     >
-      <h2 id="context-question-heading">Ask about current factory context</h2>
+      <h2 className="sr-only" id="context-question-heading">
+        Ask about current factory context
+      </h2>
       <form className="context-question-form" onSubmit={onSubmit}>
-        <label htmlFor={questionId}>Ask about current factory context</label>
+        <label className="sr-only" htmlFor={questionId}>
+          Ask about current factory context
+        </label>
         <div>
           <input
             id={questionId}

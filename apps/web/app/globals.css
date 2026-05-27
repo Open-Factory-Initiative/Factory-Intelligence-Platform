@@ -1302,6 +1302,286 @@ h3 {
   outline-offset: 1px;
 }
 
+.overview-dashboard {
+  display: grid;
+  gap: 16px;
+}
+
+.overview-dashboard h1 {
+  max-width: none;
+  margin-bottom: 5px;
+  font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+  line-height: 1.15;
+}
+
+.overview-dashboard h2 {
+  margin-bottom: 0;
+  font-size: 1.08rem;
+}
+
+.overview-dashboard p {
+  margin-bottom: 0;
+}
+
+.overview-commandbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.overview-commandbar p {
+  max-width: 680px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.overview-commandbar-actions,
+.overview-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.overview-dashboard .context-question-panel {
+  margin: 0;
+}
+
+.overview-dashboard .context-question-form {
+  grid-template-columns: 1fr;
+}
+
+.overview-dashboard .context-question-form div {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 0;
+}
+
+.overview-dashboard .context-question-form input {
+  min-height: 48px;
+  border: 0;
+  border-radius: 8px 0 0 8px;
+  padding-left: 16px;
+}
+
+.overview-dashboard .context-question-form button {
+  min-width: 94px;
+  border-radius: 0 7px 7px 0;
+}
+
+.overview-summary-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.overview-summary-row article,
+.factory-context-card,
+.priority-case-card,
+.overview-side-card {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: var(--shadow);
+}
+
+.overview-summary-row article {
+  display: grid;
+  min-height: 98px;
+  gap: 5px;
+  align-content: start;
+  padding: 16px;
+}
+
+.overview-summary-row strong {
+  color: var(--text);
+  font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+  line-height: 1.05;
+}
+
+.overview-summary-row small {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 650;
+}
+
+.overview-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(360px, 0.8fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.factory-context-card {
+  display: grid;
+  min-height: 520px;
+  gap: 12px;
+  padding: 18px;
+}
+
+.factory-context-card .section-heading {
+  align-items: center;
+}
+
+.factory-context-card .secondary-action {
+  flex: 0 0 auto;
+}
+
+.factory-context-graph {
+  position: relative;
+  min-height: 430px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background:
+    radial-gradient(circle at 18px 18px, rgb(82 101 121 / 10%) 1px, transparent 1px),
+    #fbfcfd;
+  background-size: 34px 34px;
+}
+
+.factory-context-graph svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.factory-context-graph line {
+  stroke: #b7c5d0;
+  stroke-width: 0.32;
+}
+
+.factory-graph-node {
+  position: absolute;
+  display: grid;
+  min-width: 118px;
+  max-width: 180px;
+  justify-items: center;
+  gap: 5px;
+  color: #46596b;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.factory-graph-node span {
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: #58616a;
+  box-shadow: 0 0 0 5px rgb(88 97 106 / 8%);
+}
+
+.factory-graph-node strong {
+  color: #3c4d5d;
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+
+.factory-graph-node small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 720;
+  text-transform: uppercase;
+}
+
+.factory-graph-node.site {
+  top: 16%;
+  left: 48%;
+}
+
+.factory-graph-node.area {
+  top: 34%;
+  left: 38%;
+}
+
+.factory-graph-node.asset {
+  top: 52%;
+  left: 48%;
+}
+
+.factory-graph-node.signal {
+  top: 66%;
+  left: 60%;
+}
+
+.factory-graph-node.case {
+  top: 70%;
+  left: 36%;
+}
+
+.factory-graph-node.work-order {
+  top: 48%;
+  left: 71%;
+}
+
+.factory-graph-node.recommendation {
+  top: 76%;
+  left: 79%;
+}
+
+.factory-graph-node.historian {
+  top: 52%;
+  left: 22%;
+}
+
+.factory-graph-node.qms {
+  top: 78%;
+  left: 18%;
+}
+
+.factory-graph-node.mes {
+  top: 35%;
+  left: 86%;
+}
+
+.factory-graph-node.asset span,
+.factory-graph-node.case span,
+.factory-graph-node.recommendation span {
+  background: var(--accent);
+}
+
+.priority-case-card,
+.overview-side-card {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+}
+
+.priority-case-card h2 {
+  font-size: 1.18rem;
+  line-height: 1.25;
+}
+
+.compact-detail-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.compact-detail-list div {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+.compact-detail-list dt {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.compact-detail-list dd {
+  margin: 0;
+  color: var(--text);
+  font-size: 0.94rem;
+  font-weight: 700;
+  line-height: 1.38;
+}
+
 .sentinel-console {
   display: grid;
   gap: 16px;
@@ -2494,8 +2774,22 @@ code {
 
   .sentinel-search-row,
   .sentinel-workbench-grid,
-  .sentinel-recommendation-grid {
+  .sentinel-recommendation-grid,
+  .overview-commandbar,
+  .overview-main-grid {
     grid-template-columns: 1fr;
+  }
+
+  .overview-commandbar {
+    display: grid;
+  }
+
+  .overview-commandbar-actions {
+    justify-content: flex-start;
+  }
+
+  .overview-summary-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .sentinel-stage-strip,
@@ -2598,6 +2892,10 @@ code {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  .overview-main-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  }
+
   .source-search-field {
     grid-column: 1 / -1;
   }
@@ -2609,7 +2907,8 @@ code {
 
 @media (max-width: 880px) {
   .sentinel-workbench-grid,
-  .sentinel-recommendation-grid {
+  .sentinel-recommendation-grid,
+  .overview-main-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2660,6 +2959,26 @@ code {
 
   .overview-kpi-strip {
     grid-template-columns: 1fr;
+  }
+
+  .overview-summary-row {
+    grid-template-columns: 1fr;
+  }
+
+  .factory-context-card {
+    min-height: 460px;
+  }
+
+  .factory-context-graph {
+    min-height: 360px;
+  }
+
+  .factory-graph-node {
+    min-width: 94px;
+  }
+
+  .factory-graph-node strong {
+    font-size: 0.78rem;
   }
 
   .diagnostics-card-grid {

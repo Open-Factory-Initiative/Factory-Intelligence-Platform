@@ -21,7 +21,6 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
   await expect(page.getByText("Tag/Source Browser", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "Workbench status strip" })).toHaveCount(0);
   await expect(page.getByText("Data freshness")).toHaveCount(0);
-  await expect(page.getByText("Historian")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Configure Connections" }).first()).toBeVisible();
   const contextQuestion = page.getByRole("textbox", {
     name: "Ask about current factory context",
@@ -101,9 +100,12 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
   await expect(page.getByRole("heading", { name: "Greenville Manufacturing Site" })).toBeVisible();
   await expect(page.getByText("Active Cases")).toBeVisible();
   await expect(page.getByText("Pending Reviews")).toBeVisible();
+  await expect(page.getByText("Factory Context", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Factory context graph" })).toBeVisible();
   await expect(page.getByText("Operational Context")).toBeVisible();
-  await expect(page.getByText("Priority case")).toBeVisible();
+  await expect(page.getByText("Priority Case", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Review case" })).toBeVisible();
+  await expect(page.getByText("Integration & Governance")).toBeVisible();
   await expect(page.getByText("Severity", { exact: true })).toBeVisible();
   await expect(page.getByText("medium", { exact: true })).toBeVisible();
 

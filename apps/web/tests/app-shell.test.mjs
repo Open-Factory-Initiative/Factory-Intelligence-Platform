@@ -278,10 +278,17 @@ test("overview page contains production operations dashboard content", () => {
   assert.match(overview, /Current operational state/);
   assert.match(overview, /Active Cases/);
   assert.match(overview, /Pending Reviews/);
+  assert.match(overview, /Factory Context/);
+  assert.match(overview, /FactoryContextGraph/);
+  assert.match(overview, /Connected operational graph/);
   assert.match(overview, /Operational Context/);
   assert.match(overview, /Priority case/);
   assert.match(overview, /Review case/);
+  assert.match(overview, /Integration & Governance/);
+  assert.match(overview, /listProcessSignals/);
   assert.match(overview, /selectImportantDetection/);
+  assert.doesNotMatch(overview, /hero/);
+  assert.doesNotMatch(overview, /overview-kpi-strip/);
   assert.doesNotMatch(overview, /ApiConnectionBanner/);
   assert.doesNotMatch(overview, /API base URL/);
   assert.match(demoState, /Integration details/);
