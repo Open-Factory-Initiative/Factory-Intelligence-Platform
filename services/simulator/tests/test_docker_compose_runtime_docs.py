@@ -6,6 +6,7 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 README = REPO_ROOT / "README.md"
 DOCKER_COMPOSE_DOC = REPO_ROOT / "docs" / "runtime" / "DOCKER_COMPOSE.md"
 TROUBLESHOOTING_DOC = REPO_ROOT / "docs" / "runtime" / "TROUBLESHOOTING.md"
+DOCKER_COMPOSE_FILE = REPO_ROOT / "infra" / "docker" / "docker-compose.yml"
 
 LINKING_DOCS = [
     REPO_ROOT / "README.md",
@@ -71,6 +72,20 @@ def test_docker_compose_runtime_doc_covers_urls_and_dependency_order() -> None:
 
     for term in required_terms:
         assert term in content
+
+
+def test_docker_compose_runtime_defaults_to_postgres_storage() -> None:
+    compose = _read(DOCKER_COMPOSE_FILE)
+    runtime_doc = _read(DOCKER_COMPOSE_DOC)
+
+    required_terms = [
+        "FACTORY_STORAGE_BACKEND: postgres",
+        "DATABASE_URL: postgresql://postgres:postgres@postgres:5432/factory_intelligence",
+    ]
+
+    for term in required_terms:
+        assert term in compose
+        assert term.replace(": ", "=") in runtime_doc
 
 
 def test_runtime_troubleshooting_covers_expected_failure_modes() -> None:

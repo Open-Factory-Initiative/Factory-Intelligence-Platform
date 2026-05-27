@@ -37,6 +37,12 @@ Use `docs/runtime/DOCKER_COMPOSE.md` for the local Docker Compose runtime and
 `docs/runtime/TROUBLESHOOTING.md` when Docker, Postgres, connector, API, or
 Workbench checks fail.
 
+Runtime storage is selected with `FACTORY_STORAGE_BACKEND`. In Docker, Process
+Sentinel should use `FACTORY_STORAGE_BACKEND=postgres` and
+`DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence`
+so detections, evidence, recommendations, approval decisions, and audit events
+are persisted in the shared Postgres store.
+
 ## Focused Development
 
 From the repository root:

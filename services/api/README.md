@@ -7,6 +7,16 @@ using `docs/runtime/DOCKER_COMPOSE.md`. Use
 `docs/runtime/TROUBLESHOOTING.md` for Docker daemon, port, Postgres, connector,
 API, and Workbench failures.
 
+Runtime storage is selected with `FACTORY_STORAGE_BACKEND`. Docker services
+should use:
+
+```env
+FACTORY_STORAGE_BACKEND=postgres
+DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence
+```
+
+JSONL storage remains available for lightweight local tests.
+
 The API currently exposes:
 
 - Health and event query endpoints.

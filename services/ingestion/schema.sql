@@ -30,12 +30,22 @@ create table if not exists evidence_items (
     evidence_id text primary key,
     detection_id text not null references detections(detection_id),
     evidence_type text not null,
+    severity text not null default 'low',
     evidence_timestamp timestamptz not null,
     title text not null,
     description text not null,
     source_event_ids jsonb not null,
+    related_asset_ids jsonb not null default '[]'::jsonb,
+    related_batch_ids jsonb not null default '[]'::jsonb,
+    related_work_order_ids jsonb not null default '[]'::jsonb,
     score numeric not null
 );
+
+alter table evidence_items
+    add column if not exists severity text not null default 'low',
+    add column if not exists related_asset_ids jsonb not null default '[]'::jsonb,
+    add column if not exists related_batch_ids jsonb not null default '[]'::jsonb,
+    add column if not exists related_work_order_ids jsonb not null default '[]'::jsonb;
 
 create table if not exists recommendations (
     recommendation_id text primary key,
@@ -45,8 +55,12 @@ create table if not exists recommendations (
     rationale text not null,
     risk_level text not null,
     requires_approval boolean not null,
+    evidence_ids jsonb not null default '[]'::jsonb,
     created_at timestamptz not null
 );
+
+alter table recommendations
+    add column if not exists evidence_ids jsonb not null default '[]'::jsonb;
 
 create table if not exists approval_decisions (
     approval_id text primary key,
@@ -66,4 +80,3 @@ create table if not exists audit_events (
     entity_id text not null,
     details jsonb not null default '{}'::jsonb
 );
-
