@@ -19,10 +19,13 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
   await expect(page.getByText("Connections", { exact: true })).toBeVisible();
   await expect(page.getByText("Protocol Diagnostics", { exact: true })).toBeVisible();
   await expect(page.getByText("Tag/Source Browser", { exact: true })).toBeVisible();
-  await expect(page.getByRole("region", { name: "Workbench status strip" })).toBeVisible();
-  await expect(page.getByText("Read-only diagnostics")).toBeVisible();
-  await expect(page.getByText("Writeback")).toBeVisible();
-  await expect(page.getByText("Disabled", { exact: true })).toBeVisible();
+  const statusStrip = page.getByRole("region", { name: "Workbench status strip" });
+  await expect(statusStrip).toBeVisible();
+  await expect(statusStrip.getByText("Environment")).toBeVisible();
+  await expect(statusStrip.getByText("Validation")).toBeVisible();
+  await expect(statusStrip.getByText("Data health")).toBeVisible();
+  await expect(statusStrip.getByText("Writeback policy")).toBeVisible();
+  await expect(statusStrip.getByText("Human approval required")).toBeVisible();
   const contextQuestion = page.getByRole("textbox", {
     name: "Ask about current factory context",
   });
@@ -97,20 +100,20 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
     .click();
   await page.locator('a[href="/"]').first().click();
   await expect(page.getByText("Synthetic local scenario; not real plant data.")).toHaveCount(0);
-  await expect(page.getByRole("region", { name: "Local API connection state" })).toBeVisible();
-  await expect(page.getByText("API target").first()).toBeVisible();
-  await expect(page.getByText("Health", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("external_demo_factory").first()).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Greenville Demo Site" })).toBeVisible();
-  await expect(page.getByText("Active detections")).toBeVisible();
-  await expect(page.getByText("Pending recommendations")).toBeVisible();
+  await expect(page.getByText("API target").first()).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Greenville Manufacturing Site" })).toBeVisible();
+  await expect(page.getByText("Active Cases")).toBeVisible();
+  await expect(page.getByText("Pending Reviews")).toBeVisible();
+  await expect(page.getByText("Operational Context")).toBeVisible();
+  await expect(page.getByText("Priority case")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Review case" })).toBeVisible();
   await expect(page.getByText("Severity", { exact: true })).toBeVisible();
   await expect(page.getByText("medium", { exact: true })).toBeVisible();
 
   await page.locator('a[href="/detections"]').first().click();
   await expect(page.getByRole("heading", { name: "Detections" })).toBeVisible();
   await expect(
-    page.getByText("Process Sentinel detections from the current external-source event store"),
+    page.getByText("Process Sentinel cases generated from monitored process signals"),
   ).toBeVisible();
 
   await page.locator(`a[href="/detections/${detectionId}"]`).click();
@@ -155,7 +158,7 @@ test("walks the external-source Operations Workbench demo path", async ({ page }
   await expect(page.getByRole("heading", { name: "Detection detail" })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Detection not found");
   await expect(page.getByRole("status")).toContainText("Next step:");
-  await expect(page.getByRole("status")).toContainText("FIP Docker Compose stack");
+  await expect(page.getByRole("status")).toContainText("service health");
 });
 
 async function createDuplicateSourceConnectionProfiles(page: Page) {
@@ -219,10 +222,10 @@ async function recordDecision(
   expectedDecision: "approved" | "rejected" | "deferred",
 ) {
   await expect(page.getByRole("button", { name: action })).toBeDisabled();
-  await page.getByLabel("Reviewer name").fill(`quality_engineer_${expectedDecision}`);
+  await page.getByLabel("Reviewer Name").fill(`quality_engineer_${expectedDecision}`);
   await page
     .getByLabel("Decision reason")
-    .fill(`Playwright smoke test recorded a ${expectedDecision} demo decision.`);
+    .fill(`Playwright smoke test recorded a ${expectedDecision} disposition.`);
   await expect(page.getByRole("button", { name: action })).toBeEnabled();
   await expect(page.locator("#decision-submit-status")).toContainText(
     "Decision actions are available.",
@@ -231,7 +234,7 @@ async function recordDecision(
   await page.keyboard.press("Enter");
 
   const feedback = page.locator(".decision-result");
-  await expect(feedback).toContainText(`Demo audit feedback: ${expectedDecision}`);
+  await expect(feedback).toContainText(`Disposition recorded: ${expectedDecision}`);
   await expect(feedback).toContainText(`Reviewer: quality_engineer_${expectedDecision}`);
   await expect(feedback).toContainText(`Updated status: ${expectedDecision}`);
   await expect(feedback).toContainText("not a validated production audit record");

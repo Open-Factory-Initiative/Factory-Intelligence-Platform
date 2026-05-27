@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import {
-  ApiConnectionBanner,
   ApiErrorPanel,
   StatusBadge,
 } from "./components/demo-state";
@@ -14,9 +13,9 @@ import {
   type Recommendation,
   type Site,
   formatApiError,
-  getApiBaseUrl,
   workbenchApi,
 } from "../lib/api-client";
+import { productCopy } from "../lib/product-copy";
 
 export const dynamic = "force-dynamic";
 
@@ -40,58 +39,71 @@ export default async function OverviewPage() {
     <>
       <section className="hero">
         <div className="hero-copy">
-          <h1>{overview.ok ? overview.context.siteName : "Operations Workbench"}</h1>
+          <h1>{overview.ok ? overview.context.siteName : productCopy.siteName}</h1>
           <ContextQuestionPanel />
           <p className="lead">
             {overview.ok
               ? overview.context.siteDescription
-              : "The manufacturer demo overview needs the local FIP API to show current factory context."}
+              : productCopy.siteSubtitle}
           </p>
           <div className="hero-actions">
             <Link className="primary-action" href="/detections">
-              Open detection
+              View active case
             </Link>
           </div>
         </div>
-        <aside className="status-panel" aria-label="Demo configuration">
+        <aside className="status-panel" aria-label="Operational status">
           <div className="status-row">
-            <span className="status-label">API base URL</span>
-            <span className="status-value">{getApiBaseUrl()}</span>
+            <span className="status-label">Environment</span>
+            <span className="status-value">{productCopy.environmentLabel}</span>
           </div>
           <div className="status-row">
-            <span className="status-label">Source mode</span>
-            <span className="status-value">
-              {overview.ok ? overview.health.source_mode : "Unavailable"}
-            </span>
+            <span className="status-label">Data source</span>
+            <span className="status-value">{productCopy.dataSourceLabel}</span>
           </div>
           <div className="status-row">
-            <span className="status-label">Connector mode</span>
-            <span className="status-value">
-              {overview.ok ? overview.health.connector_mode : "Unavailable"}
-            </span>
+            <span className="status-label">Writeback policy</span>
+            <span className="status-value">{productCopy.writebackPolicyLabel}</span>
           </div>
           <div className="status-row">
-            <span className="status-label">API health</span>
+            <span className="status-label">Data health</span>
             <span className="status-value">
               <StatusBadge
                 tone={overview.ok ? "success" : "danger"}
-                value={overview.ok ? overview.health.status : "Unavailable"}
+                value={overview.ok ? overview.dataHealthLabel : "Unavailable"}
               />
             </span>
           </div>
         </aside>
       </section>
 
-      {overview.ok ? (
-        <ApiConnectionBanner apiBaseUrl={getApiBaseUrl()} health={overview.health} />
-      ) : null}
-
       {!overview.ok ? <ApiErrorPanel message={overview.message} /> : null}
 
       {overview.ok ? (
-        <section className="overview-grid" aria-label="Factory demo overview">
+        <section className="overview-kpi-strip" aria-label="Current operational state">
+          <article className="metric-card">
+            <span className="status-label">Active Cases</span>
+            <strong>{overview.activeDetections.length}</strong>
+          </article>
+          <article className="metric-card">
+            <span className="status-label">Pending Reviews</span>
+            <strong>{overview.pendingRecommendations.length}</strong>
+          </article>
+          <article className="metric-card">
+            <span className="status-label">Data Health</span>
+            <strong>{overview.dataHealthLabel}</strong>
+          </article>
+          <article className="metric-card">
+            <span className="status-label">Last Updated</span>
+            <strong>{overview.context.lastUpdated}</strong>
+          </article>
+        </section>
+      ) : null}
+
+      {overview.ok ? (
+        <section className="overview-grid" aria-label="Factory operations overview">
           <article className="overview-panel context-panel">
-            <span className="status-label">Current demo context</span>
+            <span className="status-label">Operational Context</span>
             <h2>{overview.context.areaName}</h2>
             <dl className="context-list">
               <div>
@@ -113,22 +125,22 @@ export default async function OverviewPage() {
             </dl>
           </article>
 
-          <div className="overview-metrics" aria-label="Demo counts">
+          <div className="overview-metrics" aria-label="Integration and policy status">
             <article className="metric-card">
-              <span className="status-label">Active detections</span>
-              <strong>{overview.activeDetections.length}</strong>
-              <p>Open Process Sentinel cases from external-source event data.</p>
+              <span className="status-label">Data source</span>
+              <strong>{productCopy.dataSourceLabel}</strong>
+              <p>Status: {productCopy.integrationStatusLabel}</p>
             </article>
             <article className="metric-card">
-              <span className="status-label">Pending recommendations</span>
-              <strong>{overview.pendingRecommendations.length}</strong>
-              <p>Human-reviewed recommendations awaiting a demo decision.</p>
+              <span className="status-label">Writeback policy</span>
+              <strong>{productCopy.writebackPolicyLabel}</strong>
+              <p>{productCopy.writebackPolicyDetail}</p>
             </article>
           </div>
 
           <article className="overview-panel detection-panel">
             <div>
-              <span className="status-label">Most important detection</span>
+              <span className="status-label">Priority case</span>
               {overview.importantDetection ? (
                 <>
                   <h2>{overview.importantDetection.summary}</h2>
@@ -156,15 +168,14 @@ export default async function OverviewPage() {
                 <>
                   <h2>No active detections</h2>
                   <p>
-                    Start Demo-Factory, then start the FIP Docker Compose stack
-                    and refresh this page after Process Sentinel stores runtime
-                    detections.
+                    No active Process Sentinel cases are available in the
+                    current operational state.
                   </p>
                 </>
               )}
             </div>
             <Link className="secondary-action" href="/detections">
-              Open detection
+              Review case
             </Link>
           </article>
         </section>
@@ -196,7 +207,7 @@ async function loadOverview() {
     return {
       activeDetections,
       context: buildOverviewContext({ areas, batches, equipment, importantDetection, sites }),
-      health,
+      dataHealthLabel: health.status === "ok" ? productCopy.dataHealthLabel : health.status,
       importantDetection,
       ok: true as const,
       pendingRecommendations,
@@ -252,16 +263,21 @@ function buildOverviewContext({
     sites[0];
 
   return {
-    areaName: currentArea?.name ?? "Demo production area",
-    assetName: currentEquipment?.name ?? "Demo asset unavailable",
-    lineDescription: currentArea?.description ?? "Demo line context unavailable",
-    productName: currentBatch?.product_name ?? "Demo product unavailable",
-    siteDescription:
-      currentSite?.description ??
-      "External-source site context will appear when the local FIP API is available.",
-    siteName: currentSite?.name ?? "Factory Intelligence Platform demo",
-    workOrderId: importantDetection?.related_work_order_id ?? "Demo work order unavailable",
+    areaName: currentArea?.name ?? "Production area unavailable",
+    assetName: currentEquipment?.name ?? "Asset unavailable",
+    lastUpdated: importantDetection?.created_at
+      ? formatTimestamp(importantDetection.created_at)
+      : "Current session",
+    lineDescription: currentArea?.description ?? "Line context unavailable",
+    productName: currentBatch?.product_name ?? "Product unavailable",
+    siteDescription: currentSite?.description ?? productCopy.siteSubtitle,
+    siteName: currentSite?.name ?? productCopy.siteName,
+    workOrderId: importantDetection?.related_work_order_id ?? "Work order unavailable",
   };
+}
+
+function formatTimestamp(value: string): string {
+  return value.replace("T", " ").replace("Z", " UTC");
 }
 
 function severityTone(severity: Detection["severity"]) {

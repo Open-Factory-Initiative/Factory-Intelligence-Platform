@@ -67,8 +67,7 @@ def _detect_gradual_fill_weight_drift(
         time_window_start=baseline[0].timestamp,
         time_window_end=recent[-1].timestamp,
         summary=(
-            "Advisory: fill weight is trending upward, which may move the affected "
-            "work order toward the upper quality limit."
+            "Fill weight is trending upward toward the upper quality limit."
         ),
         confidence=min(0.95, 0.55 + delta / 10),
         related_work_order_id=recent[-1].context.work_order_id,
@@ -176,11 +175,11 @@ def _recommendation_for_detection(
     detection: Detection, evidence_items: Sequence[EvidenceItem]
 ) -> Recommendation:
     if detection.severity == "high":
-        action = "Inspect filler operation and hold affected demo work order for quality review."
+        action = "Inspect filler operation and hold the affected work order for quality review."
         rationale = "A process excursion can affect product quality and requires human review."
     else:
         action = (
-            "Inspect filler calibration and increase quality checks for the affected demo work "
+            "Inspect filler calibration and increase quality checks for the affected work "
             "order."
         )
         rationale = "The trend is moving toward the quality limit before confirmed broad failure."

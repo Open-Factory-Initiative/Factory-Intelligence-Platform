@@ -58,16 +58,13 @@ def test_context_question_endpoint_answers_supported_detection_question(
     assert "highest-priority finding" in body["answer"]
     assert "det_fill_weight_gradual_drift" in body["answer"]
     assert body["sources"] == [
-        {
-            "type": "detection",
-            "id": "det_fill_weight_gradual_drift",
-            "label": (
-                "Advisory: fill weight is trending upward, which may move the affected "
-                "work order toward the upper quality limit."
-            ),
-            "href": "/detections/det_fill_weight_gradual_drift",
-        }
-    ]
+            {
+                "type": "detection",
+                "id": "det_fill_weight_gradual_drift",
+                "label": "Fill weight is trending upward toward the upper quality limit.",
+                "href": "/detections/det_fill_weight_gradual_drift",
+            }
+        ]
 
 
 def test_context_question_endpoint_uses_evidence_for_why_question(
@@ -224,8 +221,7 @@ def test_demo_detection_detail_endpoint_exposes_expected_lookup_fields(
     ]
     assert detail_response.json()["detection_id"] == "det_fill_weight_gradual_drift"
     assert detail_response.json()["summary"] == (
-        "Advisory: fill weight is trending upward, which may move the affected "
-        "work order toward the upper quality limit."
+        "Fill weight is trending upward toward the upper quality limit."
     )
     assert "root cause" not in detail_response.json()["summary"].lower()
     assert "caused by" not in detail_response.json()["summary"].lower()
@@ -322,7 +318,7 @@ def test_domain_model_query_endpoints(tmp_path: Path) -> None:
     investigation_response = client.get("/investigations/inv_fill_weight_drift_WO_DEMO_1007")
 
     assert site_response.status_code == 200
-    assert site_response.json()["name"] == "Greenville Demo Site"
+    assert site_response.json()["name"] == "Greenville Manufacturing Site"
     assert signal_response.status_code == 200
     assert signal_response.json()["equipment_id"] == "filler_f_201"
     assert quality_response.status_code == 200
@@ -387,7 +383,7 @@ def test_demo_recommendation_endpoints_expose_review_fields(tmp_path: Path) -> N
     assert recommendation["detection_id"] == "det_fill_weight_gradual_drift"
     assert recommendation["status"] == "needs_review"
     assert recommendation["recommended_action"] == (
-        "Inspect filler calibration and increase quality checks for the affected demo work "
+        "Inspect filler calibration and increase quality checks for the affected work "
         "order."
     )
     assert recommendation["rationale"] == (

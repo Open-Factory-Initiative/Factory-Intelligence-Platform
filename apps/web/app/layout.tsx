@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { getApiBaseUrl } from "../lib/api-client";
+import { productCopy } from "../lib/product-copy";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -86,20 +86,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </nav>
             <section className="status-strip" aria-label="Workbench status strip">
               <div>
-                <span className="status-label">Mode</span>
-                <strong>External-source runtime</strong>
+                <span className="status-label">Environment</span>
+                <strong>{productCopy.environmentLabel}</strong>
               </div>
               <div>
-                <span className="status-label">API target</span>
-                <strong>{getApiBaseUrl()}</strong>
+                <span className="status-label">Site</span>
+                <strong>{productCopy.siteLocationLabel}</strong>
               </div>
               <div>
-                <span className="status-label">Connection policy</span>
-                <strong>Read-only diagnostics</strong>
+                <span className="status-label">Data health</span>
+                <strong>{productCopy.dataHealthLabel}</strong>
               </div>
               <div>
-                <span className="status-label">Writeback</span>
-                <strong>Disabled</strong>
+                <span className="status-label">Writeback policy</span>
+                <strong>{productCopy.writebackPolicyLabel}</strong>
               </div>
             </section>
           </aside>

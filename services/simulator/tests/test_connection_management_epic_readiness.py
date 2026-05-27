@@ -85,9 +85,10 @@ def test_issue_206_operator_console_includes_protocol_and_sentinel_workflows() -
         'href: "/connections"',
         'href: "/protocol-diagnostics"',
         'href: "/tag-source-browser"',
-        "Read-only diagnostics",
-        "Writeback",
-        "Disabled",
+        "Environment",
+        "Data health",
+        "Writeback policy",
+        "productCopy.writebackPolicyLabel",
     ]:
         assert expected in layout
 

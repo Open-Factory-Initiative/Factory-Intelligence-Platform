@@ -17,7 +17,7 @@ def test_demo_domain_links_process_signals_to_quality_and_investigation() -> Non
     investigation = domain.get_investigation_detail("inv_fill_weight_drift_WO_DEMO_1007")
 
     assert site is not None
-    assert site.name == "Greenville Demo Site"
+    assert site.name == "Greenville Manufacturing Site"
     assert area is not None
     assert area.name == "Packaging Area"
     assert filler is not None

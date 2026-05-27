@@ -4,7 +4,6 @@ import { ApiErrorPanel, EmptyState } from "../components/demo-state";
 import {
   type Recommendation,
   formatApiError,
-  getApiBaseUrl,
   workbenchApi,
 } from "../../lib/api-client";
 import { RecommendationReviewPanel } from "./recommendation-review-panel";
@@ -25,20 +24,19 @@ export default async function RecommendationsPage({
 
   return (
     <section className="content-panel">
-      <span className="demo-label">External-source governed recommendation</span>
+      <span className="demo-label">Recommendation pending review</span>
       <div>
         <h1>Recommendation review</h1>
         <p className="lead">
-          Review the advisory Process Sentinel recommendation and record a human
-          decision. This recommendation is advisory and human-reviewed; no
-          industrial writeback is performed.
+          Review the advisory recommendation, supporting evidence, and
+          operational impact before recording a disposition.
         </p>
       </div>
       {!result.ok ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && result.recommendations.length === 0 ? (
         <EmptyState
-          nextStep="Start Demo-Factory, then start the FIP Docker Compose stack and confirm the API health endpoint is reachable."
-          text="The local API is reachable, but it did not return any governed recommendations for the current external-source event store yet."
+          nextStep="Verify the validation data source and service health before refreshing this page."
+          text="The manufacturing data service is reachable, but it did not return any governed recommendations for the current operational state yet."
           title="No recommendations returned"
         />
       ) : null}
@@ -53,9 +51,9 @@ export default async function RecommendationsPage({
         <div className="data-stack">
           <div className="decision-note">
             Recommendations are advisory decision support. A named human reviewer
-            must approve, reject, or defer before any high-impact action is
-            considered. The Workbench does not perform industrial writeback,
-            product disposition, QMS/MES updates, or production CAPA creation.
+            must approve, reject, or defer the recommendation before any
+            external execution, system submission, or quality action is
+            initiated.
           </div>
           <RecommendationReviewPanel initialRecommendation={result.selected} />
           <section className="workflow-links" aria-label="Recommendation workflow links">
@@ -70,7 +68,7 @@ export default async function RecommendationsPage({
                 className="secondary-action"
                 href={`/detections/${result.selected.detection_id}`}
               >
-                Open detection
+                Review case
               </Link>
             </article>
             <article className="data-card compact">
@@ -92,11 +90,6 @@ export default async function RecommendationsPage({
           </section>
         </div>
       ) : null}
-      <div className="api-panel">
-        <p>
-          Configured API target: <code>{getApiBaseUrl()}</code>
-        </p>
-      </div>
     </section>
   );
 }

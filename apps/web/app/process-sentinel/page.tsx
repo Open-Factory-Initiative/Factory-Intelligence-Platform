@@ -15,8 +15,9 @@ export default function ProcessSentinelPage() {
       </div>
       <div className="decision-note">
         Process Sentinel is advisory decision support over the current
-        external-source event store. It does not perform industrial writeback,
-        product disposition, QMS/MES updates, or production CAPA creation.
+        operational event store. It is read-only and does not perform external
+        execution, product disposition, QMS/MES updates, or production CAPA
+        creation.
       </div>
       <section className="workflow-links" aria-label="Process Sentinel workflow">
         <article className="data-card compact">

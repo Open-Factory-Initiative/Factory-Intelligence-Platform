@@ -5227,3 +5227,46 @@ make typecheck
 Run the smoke path with Demo-Factory intentionally stopped once and compare the
 failure output against the runtime troubleshooting guide. Tighten any recovery
 copy that does not lead directly to the missing source, service, or log output.
+
+## 2026-05-27 - Production operations console copy
+
+### What changed
+
+Updated the operator console copy and information hierarchy so Overview,
+Detections, Recommendations, RCA/CAPA Draft, and shared status panels read as a
+validation operations workspace instead of a simulator/demo screen. Added shared
+product copy constants for site, environment, data source, and writeback policy
+labels.
+
+### Why it was built that way
+
+The UI still runs against the same local/API-backed data and remains read-only,
+but simulator and endpoint details are lower-priority diagnostics instead of
+primary operator-facing content. Recommendation and draft screens still state
+that human review is required before external execution or quality submission.
+
+### How data flows through it
+
+The Workbench continues to load site context, detections, evidence,
+recommendations, and RCA/CAPA drafts through the FIP API. The frontend only
+changes labels, grouping of status information, and empty/error copy; no
+writeback or external submission path was added.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+make test
+make lint
+make typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Review the operator screens with a narrower viewport and verify that diagnostic
+endpoint details remain available where useful without competing with the case,
+evidence, recommendation, and quality-documentation workflow.

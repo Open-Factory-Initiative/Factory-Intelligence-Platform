@@ -29,7 +29,7 @@ test("workbench placeholder routes exist", async () => {
   await Promise.all(requiredRoutes.map((route) => access(join(root, route))));
 });
 
-test("navigation includes the required demo routes", () => {
+test("navigation includes the required workbench routes", () => {
   const layout = readFileSync(join(root, "app/layout.tsx"), "utf8");
 
   assert.match(layout, /Skip to main content/);
@@ -57,10 +57,12 @@ test("navigation includes the required demo routes", () => {
   assert.match(layout, /href: "\/tag-source-browser"/);
   assert.match(layout, /Workbench status strip/);
   assert.doesNotMatch(layout, /<header className="status-strip"/);
-  assert.match(layout, /External-source runtime/);
-  assert.match(layout, /Read-only diagnostics/);
-  assert.match(layout, /Writeback/);
-  assert.match(layout, /Disabled/);
+  assert.match(layout, /Environment/);
+  assert.match(layout, /Site/);
+  assert.match(layout, /Data health/);
+  assert.match(layout, /Writeback policy/);
+  assert.match(layout, /productCopy\.environmentLabel/);
+  assert.match(layout, /productCopy\.writebackPolicyLabel/);
   assert.doesNotMatch(layout, /DemoDataBadge/);
   assert.doesNotMatch(layout, new RegExp("simulator-" + "backed", "i"));
 });
@@ -252,10 +254,11 @@ test("operator shell uses the Demo Factory console palette", () => {
   assert.match(styles, /background: var\(--nav-2\)/);
 });
 
-test("overview page contains manufacturer demo dashboard content", () => {
+test("overview page contains production operations dashboard content", () => {
   const overview = readFileSync(join(root, "app/page.tsx"), "utf8");
   const contextQuestion = readFileSync(join(root, "app/context-question-panel.tsx"), "utf8");
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
+  const productCopy = readFileSync(join(root, "lib/product-copy.ts"), "utf8");
 
   assert.match(overview, /ContextQuestionPanel/);
   assert.match(contextQuestion, /Ask about current factory context/);
@@ -265,19 +268,21 @@ test("overview page contains manufacturer demo dashboard content", () => {
   assert.match(contextQuestion, /supported/);
   assert.match(contextQuestion, /partial/);
   assert.match(contextQuestion, /unsupported/);
-  assert.match(overview, /Current demo context/);
-  assert.match(overview, /Active detections/);
-  assert.match(overview, /Pending recommendations/);
-  assert.match(overview, /Most important detection/);
-  assert.match(overview, /Open detection/);
+  assert.match(productCopy, /Greenville Manufacturing Site/);
+  assert.match(productCopy, /Process quality monitoring and recommendation review workspace/);
+  assert.match(overview, /Current operational state/);
+  assert.match(overview, /Active Cases/);
+  assert.match(overview, /Pending Reviews/);
+  assert.match(overview, /Operational Context/);
+  assert.match(overview, /Priority case/);
+  assert.match(overview, /Review case/);
   assert.match(overview, /selectImportantDetection/);
-  assert.match(overview, /ApiConnectionBanner/);
-  assert.match(overview, /API base URL/);
-  assert.match(overview, /API health/);
-  assert.match(demoState, /Local API connected/);
-  assert.match(demoState, /API target/);
-  assert.match(demoState, /External source expected/);
-  assert.match(demoState, /Read-only runtime expected/);
+  assert.doesNotMatch(overview, /ApiConnectionBanner/);
+  assert.doesNotMatch(overview, /API base URL/);
+  assert.match(demoState, /Integration details/);
+  assert.match(demoState, /Integration endpoint/);
+  assert.match(demoState, /productCopy\.dataSourceLabel/);
+  assert.match(demoState, /validation data source/);
 });
 
 test("process sentinel has a workflow entry route separate from overview", () => {
@@ -293,7 +298,7 @@ test("process sentinel has a workflow entry route separate from overview", () =>
   assert.match(route, /Open detections/);
   assert.match(route, /Open recommendations/);
   assert.match(route, /Open RCA\/CAPA draft/);
-  assert.match(route, /does not perform industrial writeback/);
+  assert.match(route, /does not perform external\s+execution/);
   assert.match(readme, /\/process-sentinel/);
   assert.match(ia, /\/process-sentinel/);
   assert.match(ia, /Overview is global factory context/);
@@ -306,10 +311,7 @@ test("detections pages contain list and detail content", () => {
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
   const styles = readFileSync(join(root, "app/globals.css"), "utf8");
 
-  assert.match(
-    list,
-    /Process Sentinel detections from the current external-source event\s+store/,
-  );
+  assert.match(list, /Process Sentinel cases generated from monitored process signals/);
   assert.match(list, /detection.summary/);
   assert.match(list, /detection.severity/);
   assert.match(list, /detection.confidence/);
@@ -320,7 +322,8 @@ test("detections pages contain list and detail content", () => {
   assert.match(list, /formatTimeWindow/);
   assert.match(list, /related_work_order_id/);
   assert.match(list, /related_asset_ids/);
-  assert.match(list, /Open detection/);
+  assert.match(list, /Evidence count/);
+  assert.match(list, /Review case/);
   assert.match(detail, /Detection detail/);
   assert.match(detail, /getDetection/);
   assert.match(detail, /Detection not found/);
@@ -353,7 +356,7 @@ test("detections pages contain list and detail content", () => {
   assert.match(detail, /RCA\/CAPA draft/);
   assert.match(detail, /rca-capa-draft\?detection_id=/);
   assert.doesNotMatch(detail, new RegExp("simulator-" + "backed", "i"));
-  assert.match(detail, /External-source evidence/);
+  assert.match(detail, /Linked evidence/);
   assert.match(demoState, /function StatusBadge/);
   assert.match(styles, /status-badge/);
   assert.match(styles, /status-badge-danger/);
@@ -375,7 +378,7 @@ test("recommendation page contains governed review panel", () => {
   assert.match(page, /RecommendationReviewPanel/);
   assert.match(page, /Recommendations are advisory decision support/);
   assert.match(page, /rca-capa-draft\?detection_id=/);
-  assert.match(panel, /Reviewer name/);
+  assert.match(panel, /Reviewer Name/);
   assert.match(panel, /Decision reason/);
   assert.match(panel, /Approve/);
   assert.match(panel, /Reject/);
@@ -383,7 +386,7 @@ test("recommendation page contains governed review panel", () => {
   assert.match(panel, /approveRecommendation/);
   assert.match(panel, /rejectRecommendation/);
   assert.match(panel, /deferRecommendation/);
-  assert.match(panel, /Demo audit feedback/);
+  assert.match(panel, /Disposition recorded/);
   assert.match(panel, /Recommendation ID/);
   assert.match(panel, /decisionResult\.recommendation_id/);
   assert.match(panel, /Reviewer:/);
@@ -415,19 +418,20 @@ test("RCA CAPA page contains selected detection draft preview", () => {
   assert.match(page, /Evidence summary/);
   assert.match(page, /Recommended containment/);
   assert.match(page, /CAPA placeholder/);
-  assert.match(page, /human-review/);
-  assert.match(page, /not automatically submitted to QMS/);
+  assert.match(page, /Human review/);
+  assert.match(page, /System submission/);
+  assert.match(page, /Not submitted/);
   assert.match(page, /DraftCopyButton/);
   assert.match(page, /formatDraftForCopy/);
   assert.match(page, /StatusBadge/);
   assert.match(copyButton, /navigator\.clipboard\.writeText/);
-  assert.match(copyButton, /Copy draft text/);
+  assert.match(copyButton, /Copy draft/);
   assert.match(styles, /rca-draft-card/);
   assert.match(styles, /draft-section/);
   assert.match(styles, /draft-copy/);
 });
 
-test("app shell documents configurable API base URL", () => {
+test("app shell keeps integration endpoint details in diagnostics copy", () => {
   const config = readFileSync(join(root, "lib/api-config.ts"), "utf8");
   const client = readFileSync(join(root, "lib/api-client.ts"), "utf8");
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
@@ -437,14 +441,13 @@ test("app shell documents configurable API base URL", () => {
   assert.match(client, /apiBaseUrl/);
   assert.match(client, /local FIP API/);
   assert.match(config, /http:\/\/127\.0\.0\.1:8000/);
-  assert.match(demoState, /Start Demo-Factory/);
-  assert.match(demoState, /FIP Docker Compose stack/);
-  assert.match(demoState, /NEXT_PUBLIC_API_BASE_URL/);
+  assert.match(demoState, /Integration details/);
+  assert.match(demoState, /Integration endpoint/);
   assert.doesNotMatch(demoState, /Synthetic local scenario; not real plant data/);
   assert.match(readme, /NEXT_PUBLIC_API_BASE_URL/);
 });
 
-test("workbench state panels distinguish local demo data gaps from API failures", () => {
+test("workbench state panels distinguish operational data gaps from API failures", () => {
   const demoState = readFileSync(join(root, "app/components/demo-state.tsx"), "utf8");
   const overview = readFileSync(join(root, "app/page.tsx"), "utf8");
   const detections = readFileSync(join(root, "app/detections/page.tsx"), "utf8");
@@ -458,23 +461,23 @@ test("workbench state panels distinguish local demo data gaps from API failures"
   assert.match(demoState, /aria-busy="true"/);
   assert.match(demoState, /MissingDataPanel/);
   assert.match(demoState, /loading-panel/);
-  assert.match(overview, /Start Demo-Factory/);
-  assert.match(detections, /No Process Sentinel detections are available for the current external-source event store yet/);
-  assert.match(detections, /curl http:\/\/localhost:8000\/health/);
+  assert.match(overview, /current operational state/);
+  assert.match(detections, /No Process Sentinel cases are available for the current operational state yet/);
+  assert.match(detections, /Verify the validation data source and service health/);
   assert.match(detail, /Detection not found/);
   assert.match(detail, /No evidence available/);
-  assert.match(detail, /FIP Docker Compose stack/);
+  assert.match(detail, /manufacturing data service/);
   assert.match(recommendations, /No recommendations returned/);
   assert.match(recommendations, /No linked recommendation found/);
-  assert.match(recommendations, /current external-source event store yet/);
+  assert.match(recommendations, /current operational state yet/);
   assert.match(draft, /Draft not found/);
   assert.match(draft, /No detection available for draft preview/);
-  assert.match(draft, /Start Demo-Factory/);
+  assert.match(draft, /manufacturing data service/);
   assert.match(styles, /missing-data-panel/);
   assert.match(styles, /min-height: 260px/);
 });
 
-test("workbench runtime copy points to external sources and Docker recovery", () => {
+test("workbench runtime copy points to operational sources and integration recovery", () => {
   const files = [
     "app/layout.tsx",
     "app/page.tsx",
@@ -488,10 +491,11 @@ test("workbench runtime copy points to external sources and Docker recovery", ()
   ];
   const combined = files.map((file) => readFileSync(join(root, file), "utf8")).join("\n");
 
-  assert.match(combined, /Start Demo-Factory/);
-  assert.match(combined, /FIP Docker Compose stack/);
-  assert.match(combined, /The Workbench could not reach the local FIP API/);
-  assert.match(combined, /advisory and human-reviewed/);
+  assert.match(combined, /manufacturing data service/);
+  assert.match(combined, /validation data source/);
+  assert.match(combined, /The Workbench could not reach the configured manufacturing data service/);
+  assert.match(combined, /advisory decision support/);
+  assert.match(combined, /human-reviewed RCA\/CAPA draft/);
   assert.doesNotMatch(combined, new RegExp("simulator-" + "backed", "i"));
   assert.doesNotMatch(combined, new RegExp("rerun make" + " demo", "i"));
   assert.doesNotMatch(combined, new RegExp("make " + "demo-data", "i"));

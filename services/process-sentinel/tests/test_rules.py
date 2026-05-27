@@ -89,8 +89,7 @@ def test_fill_weight_drift_demo_supports_detection_recommendation_and_rca_draft(
     assert [item.detection_type for item in result.detections] == ["quality_drift"]
     assert detection.detection_id == "det_fill_weight_gradual_drift"
     assert detection.summary == (
-        "Advisory: fill weight is trending upward, which may move the affected "
-        "work order toward the upper quality limit."
+        "Fill weight is trending upward toward the upper quality limit."
     )
     assert "root cause" not in detection.summary.lower()
     assert "caused by" not in detection.summary.lower()
