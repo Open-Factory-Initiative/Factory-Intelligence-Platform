@@ -113,6 +113,15 @@ curl http://localhost:8000/health
 make compose-down
 ```
 
+Smoke test the composed runtime before opening Docker runtime PRs:
+
+```bash
+make compose-smoke
+```
+
+The smoke target uses FIP host ports `18000` and `13000` so it can run while
+the full Demo-Factory stack owns ports `8000` and `3000`.
+
 The wrappers call `docker compose -f infra/docker/docker-compose.yml ...`.
 The equivalent direct commands are:
 
@@ -171,6 +180,7 @@ Run these before opening a pull request:
 ```bash
 docker compose -f infra/docker/docker-compose.yml config
 make compose-config
+make compose-smoke
 make lint
 make typecheck
 make test

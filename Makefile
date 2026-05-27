@@ -23,10 +23,14 @@ OPCUA_POLL_COUNT ?= 6
 OPCUA_POLL_INTERVAL ?= 1
 OPCUA_EVENTS_STORE ?= .local/storage/opcua_demo_events.jsonl
 COMPOSE_FILE ?= infra/docker/docker-compose.yml
+COMPOSE_SMOKE_API_PORT ?= 18000
+COMPOSE_SMOKE_WEB_PORT ?= 13000
+COMPOSE_SMOKE_API_URL ?= http://localhost:$(COMPOSE_SMOKE_API_PORT)
+COMPOSE_SMOKE_WEB_URL ?= http://localhost:$(COMPOSE_SMOKE_WEB_PORT)
 PYTHONPATH := packages/factory-events:services/simulator:services/ingestion:services/process-sentinel:services/api
 export PYTHONPATH
 
-.PHONY: help setup dev dev-db compose-up compose-down compose-ps compose-logs compose-config simulate ingest opcua-demo-ingest sentinel-run demo demo-reset demo-data demo-ingest demo-sentinel-run demo-api-smoke api api-reload test test-unit test-integration test-contract test-e2e lint typecheck docs
+.PHONY: help setup dev dev-db compose-up compose-down compose-ps compose-logs compose-config compose-smoke simulate ingest opcua-demo-ingest sentinel-run demo demo-reset demo-data demo-ingest demo-sentinel-run demo-api-smoke api api-reload test test-unit test-integration test-contract test-e2e lint typecheck docs
 
 help:
 	@echo "Factory Intelligence Platform"
@@ -39,6 +43,7 @@ help:
 	@echo "  make compose-ps         List FIP Compose services"
 	@echo "  make compose-logs       Follow FIP Compose logs"
 	@echo "  make compose-config     Validate the FIP Compose file"
+	@echo "  make compose-smoke      Smoke test FIP Compose against Demo-Factory"
 	@echo "  make simulate           Generate simulator JSONL events"
 	@echo "  make ingest             Validate and ingest simulator events"
 	@echo "  make opcua-demo-ingest  Poll the local demo OPC UA server into FactoryEvents"
@@ -90,6 +95,9 @@ compose-logs:
 
 compose-config:
 	docker compose -f $(COMPOSE_FILE) config
+
+compose-smoke:
+	FIP_API_PORT=$(COMPOSE_SMOKE_API_PORT) FIP_WEB_PORT=$(COMPOSE_SMOKE_WEB_PORT) FIP_PUBLIC_API_URL=$(COMPOSE_SMOKE_API_URL) $(PYTHON) -m factory_api.compose_smoke --compose-file $(COMPOSE_FILE) --api-url $(COMPOSE_SMOKE_API_URL) --web-url $(COMPOSE_SMOKE_WEB_URL)
 
 simulate:
 	$(PYTHON) -m factory_simulator.cli --scenario $(SCENARIO) --seed $(SEED) $(if $(DURATION_MINUTES),--duration-minutes $(DURATION_MINUTES),--count $(COUNT)) --output $(OUTPUT)

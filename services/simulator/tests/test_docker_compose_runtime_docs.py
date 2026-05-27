@@ -40,6 +40,7 @@ def test_docker_compose_runtime_doc_includes_required_commands() -> None:
         "docker compose -f infra/docker/docker-compose.yml down",
         "docker compose -f infra/docker/docker-compose.yml down -v",
         "docker compose -f infra/docker/docker-compose.yml config",
+        "make compose-smoke",
     ]
 
     for command in required_commands:
@@ -52,6 +53,7 @@ def test_docker_compose_runtime_doc_includes_required_commands() -> None:
         "curl http://localhost:8000/health",
         "docker compose -f infra/docker/docker-compose.yml down",
         "docker compose -f infra/docker/docker-compose.yml down -v",
+        "make compose-smoke",
     ]:
         assert command in readme
 
@@ -100,6 +102,9 @@ def test_docker_compose_runtime_defines_fip_services_without_simulator() -> None
         "connector-worker:",
         "sentinel-worker:",
         "NEXT_PUBLIC_API_BASE_URL",
+        "${FIP_API_PORT:-8000}:8000",
+        "${FIP_WEB_PORT:-3000}:3000",
+        "FIP_PUBLIC_API_URL",
         "FIP_API_URL: http://api:8000",
         "FACTORY_CONNECTION_PROFILES_STORE",
         "DEMO_FACTORY_HOST",
@@ -141,6 +146,7 @@ def test_makefile_includes_compose_wrappers() -> None:
         "compose-ps:",
         "compose-logs:",
         "compose-config:",
+        "compose-smoke:",
     ]:
         assert target in makefile
 
@@ -150,8 +156,31 @@ def test_makefile_includes_compose_wrappers() -> None:
         "make compose-logs",
         "make compose-config",
         "make compose-down",
+        "make compose-smoke",
     ]:
         assert command in readme or command in _read(DOCKER_COMPOSE_DOC)
+
+
+def test_compose_smoke_docs_describe_runtime_checks() -> None:
+    content = _read(DOCKER_COMPOSE_DOC) + "\n" + _read(REPO_ROOT / "docs" / "TESTING.md")
+    makefile = _read(REPO_ROOT / "Makefile")
+
+    required_terms = [
+        "make compose-smoke",
+        "Demo-Factory already running separately",
+        "`GET http://localhost:18000/health` returns healthy runtime metadata",
+        "ports `18000` for the FIP API and `13000`",
+        "Connector ingestion has produced FactoryEvents",
+        "Process Sentinel detection state is readable",
+        "The Workbench renders at `http://localhost:3000`",
+        "missing-source guidance",
+        "docker compose -f infra/docker/docker-compose.yml logs --tail=100 connector-worker",
+    ]
+
+    for term in required_terms:
+        assert term in content
+
+    assert "$(PYTHON) -m factory_api.compose_smoke" in makefile
 
 
 def test_runtime_troubleshooting_covers_expected_failure_modes() -> None:

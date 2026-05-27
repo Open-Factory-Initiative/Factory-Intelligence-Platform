@@ -5058,3 +5058,53 @@ make typecheck
 Run the full Compose smoke path from issue #241 and confirm the visible
 Workbench recovery copy matches the real failure modes for Demo-Factory,
 connector ingestion, Process Sentinel, API, and web startup.
+
+## 2026-05-27 - Compose smoke test
+
+### What changed
+
+Added the issue #241 Compose smoke path. `make compose-smoke` now starts or
+verifies the FIP Docker Compose stack, checks expected services, validates API
+runtime metadata, confirms connector-ingested FactoryEvents, verifies readable
+Process Sentinel state, and confirms the Workbench renders. The smoke command
+uses FIP host ports `18000` and `13000` so it can run beside the full
+Demo-Factory stack.
+
+### Why it was built that way
+
+The smoke path is a small Python helper under the existing API service package
+so it can reuse the repo-local Python environment and Makefile conventions
+without adding dependencies. It assumes Demo-Factory is already running as the
+external local source fixture and keeps all checks read-only.
+
+### How data flows through it
+
+Demo-Factory protocol sources are consumed by the FIP read-only connector
+worker through checked-in connection fixtures. Events are written to the
+configured Postgres event store, Process Sentinel reads those events and writes
+state, the API exposes health/events/detections, and the smoke helper verifies
+the Workbench can render against the composed API.
+
+### How to run it
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+cd ../Factory-Intelligence-Platform
+make compose-smoke
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_compose_smoke.py
+make test
+make lint
+make typecheck
+```
+
+### What to learn next
+
+Run the smoke path with Demo-Factory intentionally stopped once and compare the
+failure output against the runtime troubleshooting guide. Tighten any recovery
+copy that does not lead directly to the missing source, service, or log output.
