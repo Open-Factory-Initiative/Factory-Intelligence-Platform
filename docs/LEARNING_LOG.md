@@ -22,6 +22,115 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Docker Workbench API routing fix
+
+### What changed
+
+Updated the Workbench API URL resolution so server-rendered requests use the
+Compose-internal API service URL while browser-facing UI keeps the public host
+API URL.
+
+### Why it matters
+
+The Dockerized Workbench runs Next.js inside the `web` container. From that
+container, `localhost:8000` points back at the web container, not the FastAPI
+service. Using `FIP_API_URL=http://api:8000` for server-side requests prevents
+false API connection errors when the host API health check is already passing.
+
+### How it works
+
+`NEXT_PUBLIC_API_BASE_URL` remains the public browser target and integration
+display value. Server-side fetches call a runtime resolver that prefers
+`FIP_API_URL` when no browser `window` is present, then falls back to the public
+API URL for direct local development.
+
+### How to run it
+
+```bash
+docker compose -f infra/docker/docker-compose.yml up -d --build web
+curl http://localhost:8000/health
+curl http://localhost:3000
+```
+
+### How to test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run typecheck
+cd apps/web && npm run build
+.venv/bin/python -m pytest services/simulator/tests/test_docker_compose_runtime_docs.py
+```
+
+### Key files
+
+- `apps/web/lib/api-config.ts`
+- `apps/web/lib/api-client.ts`
+- `apps/web/README.md`
+- `docs/runtime/DOCKER_COMPOSE.md`
+- `services/simulator/tests/test_docker_compose_runtime_docs.py`
+
+### What to learn next
+
+Review other browser/server shared configuration values for the same
+container-networking split before moving the Compose smoke path into CI.
+
+## 2026-05-27 - Overview context questions
+
+### What changed
+
+Added a global overview context question flow and moved Process Sentinel into
+its own workflow entry route at `/process-sentinel`.
+
+### Why it matters
+
+The Workbench landing page now reads as factory-level runtime context instead
+of the first step in the Process Sentinel workflow. Operators can ask supported
+questions about current context, detections, evidence, recommendations, and
+source health without introducing model calls or writeback behavior.
+
+### How it works
+
+The API exposes `POST /context/questions`. The endpoint uses deterministic
+keyword intent matching over existing browser-safe data: domain context,
+Sentinel detections, evidence, recommendations, runtime health, and connection
+profile summaries. Unsupported questions return `confidence: "unsupported"`
+with example questions instead of guessing.
+
+### How to run it
+
+```bash
+make api
+cd apps/web
+npm run dev
+```
+
+Open `/` for the global overview or `/process-sentinel` for the Sentinel
+workflow entry point.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/api/tests/test_api.py
+cd apps/web && npm test
+cd apps/web && npm run test:e2e
+```
+
+### Key files
+
+- `services/api/factory_api/context_questions.py`
+- `services/api/factory_api/main.py`
+- `apps/web/app/context-question-panel.tsx`
+- `apps/web/app/page.tsx`
+- `apps/web/app/process-sentinel/page.tsx`
+- `apps/web/lib/api-client.ts`
+- `docs/demo/OPERATIONS_WORKBENCH_INFORMATION_ARCHITECTURE.md`
+
+### What to learn next
+
+Plan any AI-backed context assistant separately around the documented local
+model gateway and Factory Memory direction, after deterministic browser-safe
+answers remain reliable.
+
 ## 2026-05-27 - Dockerized runtime epic status cleanup
 
 ### What changed
@@ -5170,3 +5279,163 @@ make typecheck
 Run the smoke path with Demo-Factory intentionally stopped once and compare the
 failure output against the runtime troubleshooting guide. Tighten any recovery
 copy that does not lead directly to the missing source, service, or log output.
+
+## 2026-05-27 - Production operations console copy
+
+### What changed
+
+Updated the operator console copy and information hierarchy so Overview,
+Detections, Recommendations, RCA/CAPA Draft, and shared status panels read as a
+validation operations workspace instead of a simulator/demo screen. Added shared
+product copy constants for site, environment, data source, and writeback policy
+labels.
+
+### Why it was built that way
+
+The UI still runs against the same local/API-backed data and remains read-only,
+but simulator and endpoint details are lower-priority diagnostics instead of
+primary operator-facing content. Recommendation and draft screens still state
+that human review is required before external execution or quality submission.
+
+### How data flows through it
+
+The Workbench continues to load site context, detections, evidence,
+recommendations, and RCA/CAPA drafts through the FIP API. The frontend only
+changes labels, grouping of status information, and empty/error copy; no
+writeback or external submission path was added.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+make test
+make lint
+make typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Review the operator screens with a narrower viewport and verify that diagnostic
+endpoint details remain available where useful without competing with the case,
+evidence, recommendation, and quality-documentation workflow.
+
+## 2026-05-27 - Reference-style operations shell
+
+### What changed
+
+Reworked the web shell and Process Sentinel page to follow the provided
+operations-console reference: dark left navigation, top operations toolbar,
+sidebar data-freshness panel, compact page chrome, workflow stage strip,
+detection queue, selected finding detail, evidence timeline, and governed
+recommendation panel. Added persistent "Configure Connections" links in the
+top bar, sidebar, and Process Sentinel action area.
+
+### Why it was built that way
+
+The reference emphasizes a dense master-detail workflow rather than separate
+card-heavy demo screens. The implementation keeps the existing API contracts and
+read-only behavior while making connection configuration discoverable through
+the existing Connections route.
+
+### How data flows through it
+
+Process Sentinel now loads detections, recommendations, equipment, and selected
+evidence from the FIP API, then renders the highest-priority case as the
+selected finding. Configuration actions route to the existing read-only
+connection profile workspace; they do not start ingestion or perform industrial
+writeback.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+make test
+make lint
+make typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Review the live UI against the reference image at desktop and narrow widths,
+then decide whether Detections should remain as a separate list page or become a
+secondary route that reuses the same master-detail Process Sentinel shell.
+
+## 2026-05-27 - Sidebar bottom panel removed
+
+### What changed
+
+Removed the bottom-left sidebar data-freshness panel and its sidebar
+"Configure Connections" button. Connection configuration remains available from
+the top operations toolbar and the Process Sentinel workbench actions.
+
+### Why it was built that way
+
+The reference-style shell should keep the primary navigation quiet and avoid
+extra bottom-left status content when it distracts from the workbench.
+
+### How data flows through it
+
+No data flow changed. The existing Connections route still handles connection
+profile setup and diagnostics; this change only removes duplicate sidebar
+chrome.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Check whether the top toolbar connection action is enough, or whether the
+Connections nav item should be visually emphasized instead.
+
+## 2026-05-27 - Dashboard overview redesign
+
+### What changed
+
+Replaced the oversized Overview hero and large metric cards with a compact
+operations dashboard. The new layout includes a command header, single context
+question input, compact KPI row, priority case panel, operational context,
+integration/governance summary, and an Obsidian-style factory context graph.
+
+### Why it was built that way
+
+The previous Overview repeated the same prompt label and made secondary status
+values visually larger than the actual work. The new design makes factory
+relationships visible first while keeping case review and connection
+configuration one click away.
+
+### How data flows through it
+
+The Overview still reads the same FIP API data, with one added read of process
+signals so the graph can show the asset-to-signal relationship. The graph is a
+read-only visualization; it does not change mappings, connections, or
+recommendations.
+
+### How to run or test it
+
+```bash
+cd apps/web && npm test
+cd apps/web && npm run build
+cd apps/web && npm run lint
+cd apps/web && npm run typecheck
+PLAYWRIGHT_API_PORT=8001 PLAYWRIGHT_WEB_PORT=3001 PLAYWRIGHT_BASE_URL=http://127.0.0.1:3001 npm run test:e2e
+```
+
+### What to learn next
+
+Replace the static graph positioning with a small reusable graph layout helper
+once more assets, connections, and mappings are available on the Overview.

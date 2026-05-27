@@ -28,8 +28,12 @@ http://127.0.0.1:3000
 
 ## API Base URL
 
-The frontend reads the local FastAPI backend URL from
-`NEXT_PUBLIC_API_BASE_URL`.
+The Workbench uses two API targets in Docker-aware runtimes:
+
+- `NEXT_PUBLIC_API_BASE_URL` is the browser-visible FastAPI URL shown in the UI
+  and used by client-side requests.
+- `FIP_API_URL` is the server-side container-to-container API URL used by
+  server-rendered Next.js requests.
 
 Default:
 
@@ -41,6 +45,14 @@ Override without code changes:
 
 ```bash
 NEXT_PUBLIC_API_BASE_URL=http://127.0.0.1:8001 npm run dev
+```
+
+When running through Docker Compose, keep the public URL pointed at the host
+published API port and use the Compose service name for server-side requests:
+
+```text
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+FIP_API_URL=http://api:8000
 ```
 
 ## Runtime Direction
@@ -86,6 +98,12 @@ RCA/CAPA draft panels should be treated as missing runtime data until
 Demo-Factory, FIP Compose, connector ingestion, and Process Sentinel have all
 run.
 
+The overview dashboard includes a deterministic context question form that
+posts to `POST /context/questions`. It answers only from current browser-safe
+API data such as domain context, Sentinel detections, evidence,
+recommendations, runtime health, and connection profile summaries. It does not
+call an LLM, AI SDK, model gateway, RAG index, or external provider.
+
 For focused Workbench development outside the full Compose stack, run the API
 directly from the repository root:
 
@@ -96,6 +114,7 @@ make api
 ## Routes
 
 - `/` - overview dashboard
+- `/process-sentinel` - Process Sentinel workflow entry point
 - `/connections` - OPC-UA, MQTT, and BACnet profile management with redacted
   credential references
 - `/protocol-diagnostics` - read-only connection health and mapping diagnostics

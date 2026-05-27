@@ -24,6 +24,11 @@ from factory_api.connection_profiles import (
     serialize_connection_profile_for_browser,
 )
 from factory_api.connection_tests import test_connection_profile_data
+from factory_api.context_questions import (
+    ContextQuestionRequest,
+    RuntimeContext,
+    answer_context_question,
+)
 from factory_api.domain import DomainData, build_demo_domain_data
 
 DEFAULT_CORS_ORIGINS = (
@@ -160,13 +165,18 @@ def create_app(
     def domain() -> DomainData:
         return resolved_domain_data
 
-    @app.get("/health")
-    def health() -> dict:
+    def runtime_health() -> dict[str, str]:
         return {
             "status": "ok",
             "source_mode": resolved_source_mode,
             "storage_backend": resolved_storage_backend,
             "connector_mode": resolved_connector_mode,
+        }
+
+    @app.get("/health")
+    def health() -> dict:
+        return {
+            **runtime_health(),
             "simulator_backed": False,
             "simulator_backed_migration_note": (
                 "Deprecated compatibility field. Use source_mode and connector_mode "
@@ -176,6 +186,21 @@ def create_app(
             "sentinel_state_dir": str(resolved_state_dir),
             "connection_profiles_store": str(resolved_connection_profiles_store),
         }
+
+    @app.post("/context/questions")
+    def answer_context_question_endpoint(request: ContextQuestionRequest) -> dict:
+        response = answer_context_question(
+            request,
+            RuntimeContext(
+                health=runtime_health(),
+                connection_profiles=connection_profile_store().list_profiles(),
+                domain=domain(),
+                detections=sentinel_store().list_detections(),
+                evidence=sentinel_store().list_evidence(),
+                recommendations=sentinel_store().list_recommendations(),
+            ),
+        )
+        return response.model_dump(mode="json")
 
     @app.get("/events")
     def list_events(event_type: str | None = None) -> list[dict]:

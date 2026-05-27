@@ -190,10 +190,10 @@ def build_demo_domain_data() -> DomainData:
         sites=[
             Site(
                 site_id="greenville_demo_site",
-                name="Greenville Demo Site",
+                name="Greenville Manufacturing Site",
                 timezone="America/New_York",
                 description=(
-                    "External-source Greenville site context used for the manufacturer demo."
+                    "Process quality monitoring and recommendation review workspace."
                 ),
             )
         ],
@@ -244,7 +244,7 @@ def build_demo_domain_data() -> DomainData:
                 batch_id="BATCH-DEMO-1007",
                 site_id="greenville_demo_site",
                 area_id="packaging_area",
-                product_name="OFI Demo Beverage",
+                product_name="Beverage Line Product",
                 status="held",
                 started_at=started_at,
                 ended_at=None,

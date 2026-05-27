@@ -21,7 +21,7 @@ export function DraftCopyButton({ draftText }: DraftCopyButtonProps) {
   return (
     <div className="draft-copy">
       <button onClick={copyDraft} type="button">
-        Copy draft text
+        Copy draft
       </button>
       <span role="status">
         {copyState === "copied" ? "Copied" : null}

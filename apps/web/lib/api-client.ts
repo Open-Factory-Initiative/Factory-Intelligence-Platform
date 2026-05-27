@@ -1,4 +1,4 @@
-import { apiBaseUrl } from "./api-config";
+import { apiBaseUrl, getRequestApiBaseUrl } from "./api-config";
 
 export type HealthResponse = {
   status: string;
@@ -222,6 +222,25 @@ export type RecommendationDecisionRequest = {
   reason: string;
 };
 
+export type ContextQuestionRequest = {
+  question: string;
+};
+
+export type ContextQuestionSource = {
+  type: string;
+  id: string;
+  label: string;
+  href: string;
+};
+
+export type ContextQuestionResponse = {
+  question: string;
+  answer: string;
+  confidence: "supported" | "partial" | "unsupported";
+  sources: ContextQuestionSource[];
+  suggested_questions: string[];
+};
+
 export type ApprovalDecision = {
   approval_id: string;
   recommendation_id: string;
@@ -300,6 +319,11 @@ export const workbenchApi = {
   listEquipment: () => requestJson<Equipment[]>("/equipment"),
   listProcessSignals: () => requestJson<ProcessSignal[]>("/process-signals"),
   listBatches: () => requestJson<Batch[]>("/batches"),
+  askContextQuestion: (request: ContextQuestionRequest) =>
+    requestJson<ContextQuestionResponse>("/context/questions", {
+      body: JSON.stringify(request),
+      method: "POST",
+    }),
   listDetections: () => requestJson<Detection[]>("/sentinel/detections"),
   getDetection: (detectionId: string) =>
     requestJson<Detection>(`/sentinel/detections/${encodeURIComponent(detectionId)}`),
@@ -361,7 +385,7 @@ function postDecision(
 }
 
 async function requestJson<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const response = await fetch(`${getRequestApiBaseUrl()}${path}`, {
     ...init,
     cache: "no-store",
     headers: {

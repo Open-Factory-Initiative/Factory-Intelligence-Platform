@@ -10,7 +10,6 @@ import {
   ApiClientError,
   type RcaCapaDraft,
   formatApiError,
-  getApiBaseUrl,
   workbenchApi,
 } from "../../lib/api-client";
 import { DraftCopyButton } from "./draft-copy-button";
@@ -31,22 +30,21 @@ export default async function RcaCapaDraftPage({
 
   return (
     <section className="content-panel">
-      <span className="demo-label">Demo-generated draft</span>
+      <span className="demo-label">Investigation draft</span>
       <div>
         <h1>RCA/CAPA Draft</h1>
         <p className="lead">
-          Preview investigation-ready RCA/CAPA draft language for the selected
-          external-source Process Sentinel detection. Draft content is
-          human-review required and is not automatically submitted to QMS or MES
-          systems.
+          Review RCA/CAPA draft language generated from the selected case,
+          linked evidence, and recommendation history. Draft content requires
+          human review before QMS or MES submission.
         </p>
       </div>
       {!result.ok && result.notFound ? (
         <MissingDataPanel
-          nextStep="Open a current runtime detection and use its RCA/CAPA draft link, or check Demo-Factory and the FIP Docker Compose stack if the event store was reset."
+          nextStep="Open a current operational case and use its RCA/CAPA draft link, or check service health if the event store was reset."
           text={
             <>
-              The local FIP API did not return an RCA/CAPA draft for{" "}
+              The manufacturing data service did not return an RCA/CAPA draft for{" "}
               <code>{result.detectionId}</code>. Open a current runtime detection
               and use its RCA/CAPA draft link.
             </>
@@ -57,18 +55,18 @@ export default async function RcaCapaDraftPage({
       {!result.ok && !result.notFound ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && !result.draft ? (
         <EmptyState
-          nextStep="Start Demo-Factory, then start the FIP Docker Compose stack and open the draft from a current detection detail page."
-          text="The local API is reachable, but no external-source detection is available for draft preview yet."
+          nextStep="Verify the validation data source and open the draft from a current case detail page."
+          text="The manufacturing data service is reachable, but no current case is available for draft preview yet."
           title="No detection available for draft preview"
         />
       ) : null}
       {result.ok && result.draft ? (
         <div className="data-stack">
           <div className="decision-note">
-            This RCA/CAPA draft is generated from runtime detection, evidence,
-            and recommendation state. It is advisory decision support for human
-            review only; it is not a validated production record and it does not
-            submit anything to QMS or MES.
+            This draft is generated from case evidence and recommendation
+            state. It is advisory content for human review and is not a
+            validated production record until reviewed, approved, and submitted
+            through the appropriate quality workflow.
           </div>
           <article className="data-card rca-draft-card">
             <div className="draft-heading">
@@ -95,13 +93,13 @@ export default async function RcaCapaDraftPage({
               <div>
                 <dt>System submission</dt>
                 <dd>
-                  <StatusBadge tone="draft" value="Not submitted to QMS" />
+                  <StatusBadge tone="draft" value="Not submitted" />
                 </dd>
               </div>
               <div>
                 <dt>Source</dt>
                 <dd>
-                  <StatusBadge tone="info" value="External-source event store" />
+                  <StatusBadge tone="info" value="Current operational state" />
                 </dd>
               </div>
             </dl>
@@ -142,7 +140,7 @@ export default async function RcaCapaDraftPage({
                 className="secondary-action"
                 href={`/detections/${result.draft.detection_id}`}
               >
-                Open detection
+                Review case
               </Link>
             </article>
             <article className="data-card compact">
@@ -161,11 +159,6 @@ export default async function RcaCapaDraftPage({
           </section>
         </div>
       ) : null}
-      <div className="api-panel">
-        <p>
-          Configured API target: <code>{getApiBaseUrl()}</code>
-        </p>
-      </div>
     </section>
   );
 }
@@ -206,7 +199,7 @@ function formatDraftForCopy(draft: RcaCapaDraft): string {
     "",
     `Detection ID: ${draft.detection_id}`,
     "Human review required: yes",
-    "Demo-generated draft; not submitted to QMS/MES.",
+    "Investigation draft; not submitted to QMS/MES.",
     "",
     "Problem statement",
     draft.problem_statement,

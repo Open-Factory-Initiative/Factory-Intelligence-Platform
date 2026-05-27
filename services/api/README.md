@@ -35,6 +35,7 @@ The API currently exposes:
 - Health and event query endpoints.
 - Read-only domain context endpoints for sites, areas, equipment, process
   signals, batches, quality results, deviations, alerts, and investigations.
+- `POST /context/questions` for deterministic browser-safe context answers.
 - Local connection profile CRUD endpoints for OPC-UA, MQTT, and BACnet
   definitions.
 - Process Sentinel detections, evidence, recommendations, and RCA/CAPA draft
@@ -87,6 +88,22 @@ or reading configured BACnet objects.
 
 Adapter polling, live protocol sessions, tag browsing, and ingestion workers are
 tracked as separate follow-up work.
+
+## Context Question API
+
+`POST /context/questions` accepts a single `question` string and returns a
+deterministic answer with `confidence`, source links, and optional suggested
+questions. V1 uses keyword intent matching over existing API data only:
+
+- Current site, area, line, asset, batch, work order, and product context.
+- Active Process Sentinel detection count and highest-priority detection.
+- Evidence summaries explaining why the primary detection was flagged.
+- Pending recommendation count and recommendation status.
+- Browser-safe API, source, connector, storage, and connection profile health.
+
+Unsupported questions return `confidence: "unsupported"` and example questions
+instead of guessing. The endpoint does not call an LLM, AI SDK, model gateway,
+RAG index, external provider, or hidden data source.
 
 ## Governed Recommendation Audit Reads
 

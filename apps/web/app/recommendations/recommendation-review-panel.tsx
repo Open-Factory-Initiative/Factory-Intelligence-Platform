@@ -104,11 +104,11 @@ export function RecommendationReviewPanel({
         onSubmit={handleSubmit}
       >
         <p className="form-help" id="decision-form-help">
-          Enter a reviewer and decision reason before approving, rejecting, or
-          deferring this external-source recommendation.
+          Enter a reviewer name and decision reason before recording a
+          disposition.
         </p>
         <div>
-          <label htmlFor="reviewer">Reviewer name</label>
+          <label htmlFor="reviewer">Reviewer Name</label>
           <input
             aria-describedby="decision-form-help"
             id="reviewer"
@@ -138,7 +138,7 @@ export function RecommendationReviewPanel({
             onClick={() => submitDecision("approve")}
             type="button"
           >
-            {submittingAction === "approve" ? "Approving..." : "Approve"}
+            {submittingAction === "approve" ? "Approving..." : "Approve recommendation"}
           </button>
           <button
             aria-describedby="decision-submit-status"
@@ -177,7 +177,7 @@ export function RecommendationReviewPanel({
       ) : null}
       {decisionResult !== null ? (
         <div className="decision-result" role="status">
-          <strong>Demo audit feedback: {formatEnum(decisionResult.decision)}</strong>
+          <strong>Disposition recorded: {formatEnum(decisionResult.decision)}</strong>
           <span>Recommendation ID: {decisionResult.recommendation_id}</span>
           <span>
             Reviewer: {decisionResult.reviewer}
@@ -195,8 +195,8 @@ export function RecommendationReviewPanel({
             />
           </span>
           <span>
-            This is a demo audit trail from the decision response, not a
-            validated production audit record or electronic signature.
+            This disposition record is not a validated production audit record
+            or electronic signature.
           </span>
         </div>
       ) : null}

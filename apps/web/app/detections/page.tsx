@@ -4,7 +4,6 @@ import { ApiErrorPanel, EmptyState, StatusBadge } from "../components/demo-state
 import {
   type Detection,
   formatApiError,
-  getApiBaseUrl,
   workbenchApi,
 } from "../../lib/api-client";
 
@@ -18,16 +17,15 @@ export default async function DetectionsPage() {
       <div>
         <h1>Detections</h1>
         <p className="lead">
-          Process Sentinel detections from the current external-source event
-          store. Open a detection to inspect the current summary and routing
-          context.
+          Process Sentinel cases generated from monitored process signals and
+          linked evidence.
         </p>
       </div>
       {!result.ok ? <ApiErrorPanel message={result.message} /> : null}
       {result.ok && result.detections.length === 0 ? (
         <EmptyState
-          nextStep="Start Demo-Factory, then start the FIP Docker Compose stack and check curl http://localhost:8000/health."
-          text="No Process Sentinel detections are available for the current external-source event store yet."
+          nextStep="Verify the validation data source and service health, then refresh this page."
+          text="No Process Sentinel cases are available for the current operational state yet."
           title="No detections returned"
         />
       ) : null}
@@ -75,27 +73,35 @@ export default async function DetectionsPage() {
                     <dt>Related assets</dt>
                     <dd>{formatAssets(detection.related_asset_ids)}</dd>
                   </div>
+                  <div>
+                    <dt>Evidence count</dt>
+                    <dd>{result.evidenceCounts[detection.detection_id] ?? 0}</dd>
+                  </div>
                 </dl>
               </div>
               <Link className="secondary-action" href={`/detections/${detection.detection_id}`}>
-                Open detection
+                Review case
               </Link>
             </article>
           ))}
         </div>
       ) : null}
-      <div className="api-panel">
-        <p>
-          Configured API target: <code>{getApiBaseUrl()}</code>
-        </p>
-      </div>
     </section>
   );
 }
 
 async function loadDetections() {
   try {
-    return { detections: await workbenchApi.listDetections(), ok: true as const };
+    const detections = await workbenchApi.listDetections();
+    const evidenceCounts = Object.fromEntries(
+      await Promise.all(
+        detections.map(async (detection) => [
+          detection.detection_id,
+          (await workbenchApi.listDetectionEvidence(detection.detection_id)).length,
+        ]),
+      ),
+    );
+    return { detections, evidenceCounts, ok: true as const };
   } catch (error) {
     return { message: formatApiError(error), ok: false as const };
   }

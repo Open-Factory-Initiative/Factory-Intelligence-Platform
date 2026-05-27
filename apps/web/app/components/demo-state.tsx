@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import type { HealthResponse } from "../../lib/api-client";
 import { getApiBaseUrl } from "../../lib/api-client";
+import { productCopy } from "../../lib/product-copy";
 
 type ApiErrorPanelProps = {
   apiBaseUrl?: string;
@@ -46,30 +47,31 @@ export function ApiConnectionBanner({
   health,
 }: ApiConnectionBannerProps) {
   return (
-    <section className="api-connection-banner" aria-label="Local API connection state">
+    <section className="api-connection-banner" aria-label="Integration connection state">
       <div>
-        <strong>Local API connected</strong>
+        <strong>Integration details</strong>
         <span>
-          Workbench data is coming from the configured FIP API target for the
-          external-source runtime.
+          Operational views are reading from the configured manufacturing data
+          service. Technical endpoint details are shown here for integration
+          support.
         </span>
       </div>
       <dl className="api-connection-details">
         <div>
-          <dt>API target</dt>
+          <dt>{productCopy.integrationEndpointLabel}</dt>
           <dd>{apiBaseUrl}</dd>
         </div>
         <div>
-          <dt>Health</dt>
+          <dt>Data health</dt>
           <dd>{health?.status ?? "Not checked"}</dd>
         </div>
         <div>
-          <dt>Source</dt>
-          <dd>{health?.source_mode ?? "External source expected"}</dd>
+          <dt>Data source</dt>
+          <dd>{productCopy.dataSourceLabel}</dd>
         </div>
         <div>
-          <dt>Connector mode</dt>
-          <dd>{health?.connector_mode ?? "Read-only runtime expected"}</dd>
+          <dt>Writeback policy</dt>
+          <dd>{productCopy.writebackPolicyDetail}</dd>
         </div>
       </dl>
     </section>
@@ -84,13 +86,14 @@ export function ApiErrorPanel({
     <div className="state-panel error-panel" role="alert">
       <strong>API connection issue</strong>
       <span>
-        The Workbench could not reach the local FIP API at <code>{apiBaseUrl}</code>.
+        The Workbench could not reach the configured manufacturing data service.
       </span>
       <span>
-        Start Demo-Factory, then start the FIP Docker Compose stack. Check{" "}
-        <code>curl http://localhost:8000/health</code>, then refresh this page.
-        If the API is using a different port, restart the Workbench with{" "}
-        <code>NEXT_PUBLIC_API_BASE_URL</code> set to that target.
+        Verify the validation data source, service health, and integration
+        endpoint configuration, then refresh this page.
+      </span>
+      <span>
+        Integration endpoint: <code>{apiBaseUrl}</code>
       </span>
       <span>Details: {message}</span>
     </div>
@@ -117,12 +120,12 @@ export function MissingDataPanel({ nextStep, text, title }: MissingDataPanelProp
   );
 }
 
-export function LoadingState({ title = "Loading local demo data" }: LoadingStateProps) {
+export function LoadingState({ title = "Loading operational data" }: LoadingStateProps) {
   return (
     <section className="content-panel loading-panel" aria-busy="true">
       <div className="state-panel" role="status">
         <strong>{title}</strong>
-        <span>Connecting to the local FIP API runtime.</span>
+        <span>Connecting to the configured manufacturing data service.</span>
       </div>
     </section>
   );

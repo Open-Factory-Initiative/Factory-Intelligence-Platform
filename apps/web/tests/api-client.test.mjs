@@ -19,6 +19,7 @@ const requiredEndpoints = [
   "/equipment",
   "/process-signals",
   "/batches",
+  "/context/questions",
   "/sentinel/detections",
   "/sentinel/detections/${encodeURIComponent(detectionId)}",
   "/sentinel/detections/${encodeURIComponent(detectionId)}/evidence",
@@ -50,6 +51,10 @@ test("typed workbench API client covers demo endpoints", () => {
   assert.match(client, /listEquipment/);
   assert.match(client, /listProcessSignals/);
   assert.match(client, /listBatches/);
+  assert.match(client, /askContextQuestion/);
+  assert.match(client, /export type ContextQuestionResponse/);
+  assert.match(client, /confidence: "supported" \| "partial" \| "unsupported"/);
+  assert.match(client, /sources: ContextQuestionSource\[\]/);
   assert.match(client, /listDetections/);
   assert.match(client, /getDetection/);
   assert.match(client, /listDetectionEvidence/);
