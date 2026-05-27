@@ -22,6 +22,66 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-27 - Scheduled Process Sentinel worker
+
+### What changed
+
+Added a scheduled Process Sentinel worker entrypoint and wired the FIP Compose
+`sentinel-worker` service to run it directly.
+
+### Why it matters
+
+The Docker runtime can now run Process Sentinel repeatedly against stored
+external-source FactoryEvents without relying on manual `make demo-*` commands.
+The worker still produces advisory detections and recommendations only.
+
+### How it works
+
+`process_sentinel.worker` builds the configured event store and Sentinel state
+store, then loops over the existing deterministic `run_sentinel` rules. Each
+run logs the input event count plus detection, evidence, and recommendation
+counts. Empty event stores produce an empty saved state, and transient storage
+errors are logged and retried on the next interval.
+
+### How to run it
+
+```bash
+PYTHONPATH=packages/factory-events:services/simulator:services/ingestion:services/process-sentinel:services/api \
+FACTORY_STORAGE_BACKEND=jsonl \
+FACTORY_EVENTS_STORE=.local/storage/events.jsonl \
+SENTINEL_STATE_DIR=.local/storage/sentinel \
+python -m process_sentinel.worker --once
+```
+
+For Compose, use:
+
+```bash
+SENTINEL_RUN_INTERVAL_SECONDS=60 make compose-up
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/process-sentinel/tests/test_worker.py
+make test-unit
+make test-integration
+make lint
+make typecheck
+```
+
+### Key files
+
+- `services/process-sentinel/process_sentinel/worker.py`
+- `services/process-sentinel/tests/test_worker.py`
+- `infra/docker/docker-compose.yml`
+- `services/process-sentinel/README.md`
+- `docs/runtime/DOCKER_COMPOSE.md`
+
+### What to learn next
+
+Add the Compose smoke test that verifies connector ingestion, Sentinel output,
+API health, and Workbench rendering in one end-to-end path.
+
 ## 2026-05-27 - Connector worker runtime
 
 ### What changed

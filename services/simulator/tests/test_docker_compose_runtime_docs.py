@@ -107,7 +107,9 @@ def test_docker_compose_runtime_defines_fip_services_without_simulator() -> None
         "DEMO_FACTORY_MQTT_ENDPOINT",
         "DEMO_FACTORY_BACNET_ENDPOINT",
         "freeopcua/server/",
+        "CONNECTOR_POLL_INTERVAL_SECONDS",
         "CONNECTOR_INTERVAL_SECONDS",
+        "SENTINEL_RUN_INTERVAL_SECONDS",
         "SENTINEL_INTERVAL_SECONDS",
         "healthcheck:",
     ]

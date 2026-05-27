@@ -43,6 +43,30 @@ Sentinel should use `FACTORY_STORAGE_BACKEND=postgres` and
 so detections, evidence, recommendations, approval decisions, and audit events
 are persisted in the shared Postgres store.
 
+## Scheduled Worker Runtime
+
+The scheduled Process Sentinel worker entrypoint is:
+
+```bash
+python -m process_sentinel.worker
+```
+
+It reads FactoryEvents from the configured runtime event store, runs the
+current advisory Process Sentinel rules, and writes detections, evidence items,
+recommendations, and supporting state through the configured Sentinel state
+store. The run interval is controlled by `SENTINEL_RUN_INTERVAL_SECONDS`, with
+`SENTINEL_INTERVAL_SECONDS` retained as a backwards-compatible fallback.
+
+For a one-shot local worker run against JSONL state:
+
+```bash
+PYTHONPATH=packages/factory-events:services/simulator:services/ingestion:services/process-sentinel:services/api \
+FACTORY_STORAGE_BACKEND=jsonl \
+FACTORY_EVENTS_STORE=.local/storage/events.jsonl \
+SENTINEL_STATE_DIR=.local/storage/sentinel \
+python -m process_sentinel.worker --once
+```
+
 ## Focused Development
 
 From the repository root:

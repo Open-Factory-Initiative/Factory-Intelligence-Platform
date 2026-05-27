@@ -6,8 +6,8 @@ from pathlib import Path
 
 from factory_ingestion.storage import event_store_from_config
 
-from process_sentinel.rules import run_sentinel
 from process_sentinel.storage import sentinel_store_from_config
+from process_sentinel.worker import run_sentinel_once
 
 
 def main() -> None:
@@ -22,23 +22,24 @@ def main() -> None:
     parser.add_argument("--database-url", default=os.getenv("DATABASE_URL"))
     args = parser.parse_args()
 
-    events = event_store_from_config(
+    events_store = event_store_from_config(
         events_store_path=args.events_store,
         database_url=args.database_url,
         storage_backend=args.storage_backend,
-    ).list_events()
-    result = run_sentinel(events)
-    sentinel_store_from_config(
+    )
+    sentinel_store = sentinel_store_from_config(
         state_dir=args.state_dir,
         database_url=args.database_url,
         storage_backend=args.storage_backend,
-    ).save_run_result(result)
+    )
+    summary = run_sentinel_once(events_store=events_store, sentinel_store=sentinel_store)
 
     print(
         "sentinel complete: "
-        f"detections={len(result.detections)} "
-        f"evidence={len(result.evidence_items)} "
-        f"recommendations={len(result.recommendations)} "
+        f"events={summary.event_count} "
+        f"detections={summary.detection_count} "
+        f"evidence={summary.evidence_count} "
+        f"recommendations={summary.recommendation_count} "
         f"storage_backend={args.storage_backend}"
     )
 

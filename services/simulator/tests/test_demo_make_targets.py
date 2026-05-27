@@ -62,7 +62,7 @@ def test_demo_make_targets_reset_generate_ingest_and_run_sentinel(
     sentinel_output = run_make("demo-sentinel-run", variables)
 
     assert (demo_state_dir / "detections.json").exists()
-    assert "sentinel complete: detections=1 evidence=2 recommendations=1" in (
+    assert "sentinel complete: events=70 detections=1 evidence=2 recommendations=1" in (
         sentinel_output
     )
     assert "Next: make api" in sentinel_output

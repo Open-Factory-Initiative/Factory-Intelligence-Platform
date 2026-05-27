@@ -134,6 +134,7 @@ DEMO_FACTORY_MQTT_ENDPOINT=mqtt://host.docker.internal:1883
 DEMO_FACTORY_BACNET_ENDPOINT=host.docker.internal:47808
 CONNECTOR_POLL_INTERVAL_SECONDS=30
 CONNECTOR_INTERVAL_SECONDS=30
+SENTINEL_RUN_INTERVAL_SECONDS=60
 ```
 
 If connection profiles are missing in the API, load the checked-in fixture

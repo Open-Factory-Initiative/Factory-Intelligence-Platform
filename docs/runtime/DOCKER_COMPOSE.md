@@ -57,7 +57,8 @@ The default Compose services use explicit runtime variables:
 | `DEMO_FACTORY_BACNET_ENDPOINT` | `host.docker.internal:47808` | Demo-Factory BACnet source endpoint |
 | `CONNECTOR_POLL_INTERVAL_SECONDS` | `30` | Connector worker poll interval |
 | `CONNECTOR_INTERVAL_SECONDS` | `30` | Backwards-compatible connector interval fallback |
-| `SENTINEL_INTERVAL_SECONDS` | `60` | Process Sentinel worker schedule interval |
+| `SENTINEL_RUN_INTERVAL_SECONDS` | `60` | Process Sentinel worker run interval |
+| `SENTINEL_INTERVAL_SECONDS` | `60` | Backwards-compatible Sentinel interval fallback |
 
 ## Start Demo-Factory
 
@@ -114,6 +115,18 @@ That worker loads enabled connection profiles from
 BACnet adapters, and writes normalized FactoryEvents through the configured
 event store backend. Source unavailability is logged and retried on the next
 poll instead of crashing the whole Compose stack unnecessarily.
+
+The `sentinel-worker` service runs:
+
+```bash
+python -m process_sentinel.worker
+```
+
+That worker reads FactoryEvents from the configured event store, runs the
+current Process Sentinel advisory rules, and writes detections, evidence, and
+recommendations through the configured Sentinel state store. Each run logs the
+event, detection, evidence, and recommendation counts. Transient storage errors
+are logged and retried on the next interval.
 
 Equivalent Makefile wrappers are available:
 
