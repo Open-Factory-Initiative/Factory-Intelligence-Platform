@@ -2,6 +2,11 @@
 
 FastAPI shell for the Factory Intelligence Platform MVP.
 
+For the Docker Compose runtime, start Demo-Factory first and then start FIP
+using `docs/runtime/DOCKER_COMPOSE.md`. Use
+`docs/runtime/TROUBLESHOOTING.md` for Docker daemon, port, Postgres, connector,
+API, and Workbench failures.
+
 The API currently exposes:
 
 - Health and event query endpoints.

@@ -39,6 +39,8 @@ https://github.com/Open-Factory-Initiative/Factory-Intelligence-Platform
 - `docs/GOVERNED_ACTIONS.md` — recommendation and approval model
 - `docs/API_DESIGN.md` — initial API shape
 - `docs/TESTING.md` — unit/integration/contract/e2e strategy
+- `docs/runtime/DOCKER_COMPOSE.md` — Docker Compose runtime guide
+- `docs/runtime/TROUBLESHOOTING.md` — local runtime troubleshooting guide
 - `docs/DEVELOPMENT.md` — local development workflow
 - `docs/DOCUMENTATION.md` — documentation standards
 - `docs/OBSERVABILITY.md` — logging/metrics/traceability direction

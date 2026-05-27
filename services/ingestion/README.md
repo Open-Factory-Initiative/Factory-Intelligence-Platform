@@ -20,6 +20,10 @@ Demo-Factory owns local source simulation. The ingestion service should treat
 protocol readings as external source data that has already passed through a
 read-only adapter boundary.
 
+Use `docs/runtime/DOCKER_COMPOSE.md` for startup, shutdown, rebuild, logs,
+health-check, and reset commands. Use `docs/runtime/TROUBLESHOOTING.md` for
+Docker daemon, port conflict, Postgres, connector, API, and Workbench failures.
+
 ## Safety Boundary
 
 Ingestion is a validation and persistence boundary. It must not perform

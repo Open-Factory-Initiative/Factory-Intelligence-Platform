@@ -113,6 +113,10 @@ curl http://localhost:8000/health
 docker compose -f infra/docker/docker-compose.yml down
 ```
 
+Use `docker compose down` for normal shutdown. Use
+`docker compose -f infra/docker/docker-compose.yml down -v` only when you
+intentionally want to delete FIP named volumes, such as local Postgres data.
+
 Some Compose services are still landing in follow-up issues. Until then,
 contributors can run the API and Workbench directly for focused development:
 
@@ -134,6 +138,10 @@ http://127.0.0.1:3000
 
 - `docs/DEMO_RUNBOOK.md` - current Docker/Demo-Factory runtime direction and
   transition notes.
+- `docs/runtime/DOCKER_COMPOSE.md` - detailed Docker Compose startup,
+  shutdown, rebuild, logs, health-check, and reset commands.
+- `docs/runtime/TROUBLESHOOTING.md` - Docker daemon, port, Postgres,
+  connector, API, and Workbench troubleshooting.
 - `docs/demo/OPERATIONS_WORKBENCH_DEMO_RUNBOOK.md` - Workbench runtime notes
   for the operator console.
 - `docs/demo/MANUFACTURER_DEMO_RUNBOOK.md` - manufacturer discussion framing.
@@ -149,6 +157,7 @@ http://127.0.0.1:3000
 Run these before opening a pull request:
 
 ```bash
+docker compose -f infra/docker/docker-compose.yml config
 make lint
 make typecheck
 make test

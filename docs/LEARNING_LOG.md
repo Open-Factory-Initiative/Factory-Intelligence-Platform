@@ -22,6 +22,67 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - Docker Compose runtime documentation
+
+### What changed
+
+Added `docs/runtime/DOCKER_COMPOSE.md` and
+`docs/runtime/TROUBLESHOOTING.md` as the detailed local runtime references for
+running FIP alongside the separate Demo-Factory source stack.
+
+### Why it matters
+
+Contributors now have one place for startup, shutdown, rebuild, logs,
+health-check, reset, expected URL, and troubleshooting commands while the
+Dockerized runtime epic lands service by service.
+
+### How it works
+
+The runtime docs keep the dependency order explicit: start Demo-Factory first,
+then start FIP. Demo-Factory provides local development source fixtures, while
+FIP consumes those sources through read-only connectors, normalizes readings
+into FactoryEvents, and exposes API and Workbench views over platform state.
+
+### How to run it
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml up --build
+docker compose -f infra/docker/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml logs -f
+curl http://localhost:8000/health
+docker compose -f infra/docker/docker-compose.yml down
+```
+
+Use `docker compose -f infra/docker/docker-compose.yml down -v` only when
+intentionally deleting FIP named volumes such as local Postgres data.
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/simulator/tests/test_docker_compose_runtime_docs.py
+docker compose -f infra/docker/docker-compose.yml config
+make test
+make lint
+make typecheck
+cd apps/web && npm test
+```
+
+### Key files
+
+- `docs/runtime/DOCKER_COMPOSE.md`
+- `docs/runtime/TROUBLESHOOTING.md`
+- `services/simulator/tests/test_docker_compose_runtime_docs.py`
+
+### What to learn next
+
+Use these runtime docs as the command baseline while adding Postgres-backed
+storage, service images, connector workers, scheduled Sentinel execution, and
+Compose smoke tests in the remaining Dockerized runtime issues.
+
 ## 2026-05-26 - Runtime documentation direction cleanup
 
 ### What changed

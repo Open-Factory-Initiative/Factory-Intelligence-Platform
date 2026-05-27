@@ -86,6 +86,39 @@ state. It is retained for compatibility while the Compose smoke path is being
 introduced. Prefer the Docker/Demo-Factory runtime path for new documentation
 and issue work.
 
+## Docker Compose Runtime Checks
+
+Detailed runtime commands live in `docs/runtime/DOCKER_COMPOSE.md`, with
+troubleshooting in `docs/runtime/TROUBLESHOOTING.md`.
+
+Validate the FIP Compose file without starting containers:
+
+```bash
+docker compose -f infra/docker/docker-compose.yml config
+```
+
+Start Demo-Factory before FIP when validating the local runtime:
+
+```bash
+cd ../Demo-Factory
+docker compose up -d --build
+```
+
+Start, inspect, and stop FIP:
+
+```bash
+cd ../Factory-Intelligence-Platform
+docker compose -f infra/docker/docker-compose.yml up --build
+docker compose -f infra/docker/docker-compose.yml ps
+docker compose -f infra/docker/docker-compose.yml logs -f
+curl http://localhost:8000/health
+docker compose -f infra/docker/docker-compose.yml down
+```
+
+Use `docker compose down` for normal shutdown. Use
+`docker compose -f infra/docker/docker-compose.yml down -v` only when a test or
+manual reset intentionally deletes FIP named volumes.
+
 ## Backend Testing
 
 Current tools:

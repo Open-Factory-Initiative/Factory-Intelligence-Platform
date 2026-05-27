@@ -58,6 +58,10 @@ git checkout -b feat/read-only-runtime-slice
 The current direction is a Docker Compose runtime that consumes external
 Demo-Factory protocol data through read-only connectors.
 
+Use `docs/runtime/DOCKER_COMPOSE.md` as the detailed runtime guide and
+`docs/runtime/TROUBLESHOOTING.md` for Docker daemon, port conflict, Postgres,
+connector, API, and Workbench failures.
+
 Start Demo-Factory separately from a sibling checkout:
 
 ```bash
@@ -75,6 +79,10 @@ docker compose -f infra/docker/docker-compose.yml logs -f
 curl http://localhost:8000/health
 docker compose -f infra/docker/docker-compose.yml down
 ```
+
+Use `docker compose down` for normal shutdown. Use
+`docker compose -f infra/docker/docker-compose.yml down -v` only when you
+intentionally want to delete FIP named volumes such as local Postgres data.
 
 Some Compose services are still landing through the Dockerized runtime epic. For
 focused API or Workbench development before the full composed stack is
