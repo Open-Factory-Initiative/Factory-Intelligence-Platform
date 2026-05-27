@@ -5,12 +5,16 @@ from pathlib import Path
 from typing import Literal
 
 from factory_events import ProtocolConnectionProfile
-from factory_ingestion.storage import JsonlEventStore
+from factory_ingestion.storage import EventStore, event_store_from_config
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from process_sentinel.storage import InvalidRecommendationTransitionError, SentinelStateStore
+from process_sentinel.storage import (
+    InvalidRecommendationTransitionError,
+    SentinelStore,
+    sentinel_store_from_config,
+)
 from pydantic import BaseModel, Field
 
 from factory_api.connection_profiles import (
@@ -62,6 +66,8 @@ def create_app(
     sentinel_state_dir: Path | None = None,
     connection_profiles_store_path: Path | None = None,
     domain_data: DomainData | None = None,
+    storage_backend: str | None = None,
+    database_url: str | None = None,
 ) -> FastAPI:
     resolved_events_store = events_store_path or Path(
         os.getenv("FACTORY_EVENTS_STORE", ".local/storage/events.jsonl")
@@ -73,6 +79,10 @@ def create_app(
         os.getenv("FACTORY_CONNECTION_PROFILES_STORE", ".local/storage/connection_profiles.json")
     )
     resolved_domain_data = domain_data or build_demo_domain_data()
+    resolved_storage_backend = (
+        storage_backend or os.getenv("FACTORY_STORAGE_BACKEND", "jsonl")
+    ).strip().lower()
+    resolved_database_url = database_url or os.getenv("DATABASE_URL")
 
     app = FastAPI(
         title="Factory Intelligence Platform API",
@@ -122,11 +132,19 @@ def create_app(
             },
         )
 
-    def event_store() -> JsonlEventStore:
-        return JsonlEventStore(resolved_events_store)
+    def event_store() -> EventStore:
+        return event_store_from_config(
+            events_store_path=resolved_events_store,
+            database_url=resolved_database_url,
+            storage_backend=resolved_storage_backend,
+        )
 
-    def sentinel_store() -> SentinelStateStore:
-        return SentinelStateStore(resolved_state_dir)
+    def sentinel_store() -> SentinelStore:
+        return sentinel_store_from_config(
+            state_dir=resolved_state_dir,
+            database_url=resolved_database_url,
+            storage_backend=resolved_storage_backend,
+        )
 
     def connection_profile_store() -> ConnectionProfileStore:
         return ConnectionProfileStore(resolved_connection_profiles_store)
@@ -139,6 +157,7 @@ def create_app(
         return {
             "status": "ok",
             "simulator_backed": True,
+            "storage_backend": resolved_storage_backend,
             "events_store": str(resolved_events_store),
             "sentinel_state_dir": str(resolved_state_dir),
             "connection_profiles_store": str(resolved_connection_profiles_store),

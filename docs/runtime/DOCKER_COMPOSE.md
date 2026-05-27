@@ -33,6 +33,16 @@ Then start FIP. FIP should consume Demo-Factory protocol data through read-only
 connectors, normalize readings into FactoryEvents, and expose API and
 Workbench views over platform state.
 
+Docker services should use Postgres-backed runtime state by default:
+
+```env
+FACTORY_STORAGE_BACKEND=postgres
+DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence
+```
+
+Use `FACTORY_STORAGE_BACKEND=jsonl` only for focused local tests or direct
+development loops that intentionally avoid Postgres.
+
 ## Start Demo-Factory
 
 From a sibling checkout:

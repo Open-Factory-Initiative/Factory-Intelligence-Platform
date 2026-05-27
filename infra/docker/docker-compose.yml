@@ -1,3 +1,7 @@
+x-fip-runtime-environment: &fip-runtime-environment
+  FACTORY_STORAGE_BACKEND: postgres
+  DATABASE_URL: postgresql://postgres:postgres@postgres:5432/factory_intelligence
+
 services:
   postgres:
     image: postgres:16

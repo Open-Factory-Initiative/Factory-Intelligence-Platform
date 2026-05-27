@@ -22,6 +22,69 @@ This file should be updated by Codex after each meaningful change.
 ### What to learn next
 ```
 
+## 2026-05-26 - Postgres-backed runtime storage
+
+### What changed
+
+Added configuration-based runtime storage selection for JSONL or Postgres,
+completed Postgres event reads, added Postgres-backed Process Sentinel state
+storage, and expanded the Postgres schema for evidence, recommendation,
+approval, and audit state.
+
+### Why it matters
+
+The Dockerized runtime needs the API, connector workers, and Process Sentinel
+workers to share durable state. JSONL remains useful for lightweight tests, but
+Docker services now have a clear `FACTORY_STORAGE_BACKEND=postgres` path.
+
+### How it works
+
+`FACTORY_STORAGE_BACKEND=jsonl` keeps the existing file-backed behavior.
+`FACTORY_STORAGE_BACKEND=postgres` uses `DATABASE_URL` to create
+`PostgresEventStore` and `PostgresSentinelStateStore` instances. Events are
+stored in `factory_events`, while detections, evidence, recommendations,
+approval decisions, and audit events are stored in the runtime tables defined
+by `services/ingestion/schema.sql`.
+
+### How to run it
+
+For Docker services:
+
+```env
+FACTORY_STORAGE_BACKEND=postgres
+DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence
+```
+
+For direct local tests without Postgres:
+
+```env
+FACTORY_STORAGE_BACKEND=jsonl
+```
+
+### How to test it
+
+```bash
+.venv/bin/python -m pytest services/ingestion/tests/test_postgres_event_store.py services/process-sentinel/tests/test_postgres_state_store.py services/api/tests/test_postgres_runtime_api.py
+FACTORY_TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/factory_intelligence .venv/bin/python -m pytest services/ingestion/tests/test_postgres_event_store.py services/process-sentinel/tests/test_postgres_state_store.py services/api/tests/test_postgres_runtime_api.py
+make test
+make test-integration
+docker compose -f infra/docker/docker-compose.yml config
+```
+
+### Key files
+
+- `services/ingestion/factory_ingestion/storage.py`
+- `services/process-sentinel/process_sentinel/storage.py`
+- `services/api/factory_api/main.py`
+- `services/ingestion/schema.sql`
+- `infra/docker/docker-compose.yml`
+
+### What to learn next
+
+Wire the Docker API, connector worker, and Sentinel worker services to these
+Postgres-backed stores so Compose can exercise the shared runtime state
+end-to-end.
+
 ## 2026-05-26 - Docker Compose runtime documentation
 
 ### What changed

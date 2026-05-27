@@ -154,12 +154,18 @@ Recommended pattern:
 
 ```env
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/factory_intelligence
+FACTORY_STORAGE_BACKEND=jsonl
 MQTT_BROKER_URL=mqtt://localhost:1883
 APP_ENV=development
 LOG_LEVEL=info
 FACTORY_EVENTS_STORE=.local/storage/events.jsonl
 SENTINEL_STATE_DIR=.local/storage/sentinel
 ```
+
+Use `FACTORY_STORAGE_BACKEND=postgres` with
+`DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence`
+inside Docker Compose services. Keep `FACTORY_STORAGE_BACKEND=jsonl` for
+lightweight local tests and direct development loops that do not need Postgres.
 
 Do not commit real secrets.
 

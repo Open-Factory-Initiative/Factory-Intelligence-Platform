@@ -24,6 +24,12 @@ Use `docs/runtime/DOCKER_COMPOSE.md` for startup, shutdown, rebuild, logs,
 health-check, and reset commands. Use `docs/runtime/TROUBLESHOOTING.md` for
 Docker daemon, port conflict, Postgres, connector, API, and Workbench failures.
 
+Use `FACTORY_STORAGE_BACKEND=postgres` and
+`DATABASE_URL=postgresql://postgres:postgres@postgres:5432/factory_intelligence`
+inside Docker services so connector workers, the API, and Process Sentinel
+share durable state. Use `FACTORY_STORAGE_BACKEND=jsonl` for focused local
+tests that intentionally avoid Postgres.
+
 ## Safety Boundary
 
 Ingestion is a validation and persistence boundary. It must not perform

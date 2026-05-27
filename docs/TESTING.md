@@ -119,6 +119,14 @@ Use `docker compose down` for normal shutdown. Use
 `docker compose -f infra/docker/docker-compose.yml down -v` only when a test or
 manual reset intentionally deletes FIP named volumes.
 
+Postgres runtime integration tests are guarded so regular local and CI runs do
+not mutate a developer database accidentally. To run them, provide an isolated
+test database URL:
+
+```bash
+FACTORY_TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/factory_intelligence .venv/bin/python -m pytest services/ingestion/tests/test_postgres_event_store.py services/process-sentinel/tests/test_postgres_state_store.py services/api/tests/test_postgres_runtime_api.py
+```
+
 ## Backend Testing
 
 Current tools:
