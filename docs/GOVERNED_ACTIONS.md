@@ -69,7 +69,7 @@ Every recommendation must include:
 
 ## MVP Review API
 
-The simulator-backed demo exposes a human review workflow through the API:
+The local MVP API exposes a human review workflow for governed recommendations:
 
 ```text
 GET /recommendations
@@ -127,9 +127,9 @@ Audit events can be read from:
 GET /recommendations/{recommendation_id}/audit
 ```
 
-These endpoints expose the local simulator-backed decision and audit records for
-demo review. They are not validated production audit records, electronic
-signatures, or compliance exports.
+These endpoints expose local decision and audit records for demo review. They
+are not validated production audit records, electronic signatures, or
+compliance exports.
 
 ## Approval States
 

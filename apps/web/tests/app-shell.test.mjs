@@ -505,10 +505,10 @@ test("operations workbench docs link to the demo runbook", async () => {
   assert.match(rootReadme, /docs\/demo\/OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
   assert.match(appReadme, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
   assert.match(manufacturerRunbook, /OPERATIONS_WORKBENCH_DEMO_RUNBOOK\.md/);
-  assert.match(operationsRunbook, /simulator-backed demo data/);
-  assert.match(operationsRunbook, /BATCH-DEMO-1007/);
+  assert.match(operationsRunbook, /external Demo-Factory protocol data/);
+  assert.match(operationsRunbook, /read-only connector worker/);
   assert.match(operationsRunbook, /governed recommendation/);
-  assert.match(operationsRunbook, /not production data/);
+  assert.match(operationsRunbook, /Do not claim production readiness/);
 });
 
 test("demo polish keeps pages readable without raw JSON panels", () => {

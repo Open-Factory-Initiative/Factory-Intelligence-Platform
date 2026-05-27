@@ -1,9 +1,9 @@
 # Process Sentinel
 
-Explainable drift detection for the simulator-backed MVP.
+Explainable drift detection for FactoryEvents.
 
 Process Sentinel reads accepted unified factory events and creates local,
-queryable demo state:
+queryable MVP state:
 
 - `detections.json`
 - `evidence.json`
@@ -16,7 +16,24 @@ The API exposes those outputs through:
 - `/sentinel/detections/{detection_id}/evidence`
 - `/recommendations`
 
-## Run
+## Current Runtime Direction
+
+The Dockerized runtime direction is:
+
+```text
+Demo-Factory protocols
+-> FIP read-only connector worker
+-> FactoryEvent ingestion and storage
+-> Process Sentinel worker
+-> FastAPI API
+-> Next.js Workbench
+```
+
+Process Sentinel should consume normalized FactoryEvents from storage. It should
+not know whether those events originated from Demo-Factory fixtures, legacy
+generated local fixtures, or future read-only connectors.
+
+## Focused Development
 
 From the repository root:
 
@@ -33,7 +50,7 @@ python -m process_sentinel.cli --events-store .local/storage/events.jsonl --stat
 ## MVP Detection Assumptions
 
 The MVP rules are deterministic and explainable. They are designed for local
-simulator-backed development, not production release decisions.
+development and reviewable behavior, not production release decisions.
 
 - `normal` should not produce drift findings or high-severity false positives.
 - `gradual_drift` should produce a medium-severity quality drift detection when
@@ -42,7 +59,7 @@ simulator-backed development, not production release decisions.
 - `sudden_excursion` should produce a high-severity process excursion detection
   when `filler_nozzle_pressure` exceeds the MVP control limit of `2.6`.
 - Findings include evidence items with `source_event_ids` so contributors can
-  trace each finding back to simulator events.
+  trace each finding back to accepted FactoryEvents.
 - Evidence items also carry severity, relevance score, and related asset,
   batch, and work order IDs derived from their source events.
 - Process Sentinel recommendations remain advisory and require human review.
@@ -53,5 +70,5 @@ simulator-backed development, not production release decisions.
 
 - The rules use fixed MVP thresholds instead of learned limits.
 - The local state store is JSON file based for development.
-- The demo API makes findings queryable, but this is not a validated production
+- The API makes findings queryable, but this is not a validated production
   audit trail.

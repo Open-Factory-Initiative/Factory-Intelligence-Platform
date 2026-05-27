@@ -20,7 +20,7 @@ https://github.com/Open-Factory-Initiative/Factory-Intelligence-Platform
 - `GOVERNANCE.md` — governance model
 - `ROADMAP.md` — phased project roadmap
 - `CHANGELOG.md` — changelog starter
-- `Makefile` — placeholder command interface
+- `Makefile` — local command interface
 - `.env.example` — environment variable template
 - `.editorconfig` — editor defaults
 - `.gitignore` — ignore rules
@@ -79,9 +79,9 @@ https://github.com/Open-Factory-Initiative/Factory-Intelligence-Platform
 
 - `packages/factory-events/` — shared factory event schemas and contract tests
 - `packages/test-fixtures/` — valid, invalid, and drift scenario fixtures
-- `services/simulator/` — deterministic simulator scenario generator
+- `services/simulator/` — legacy local fixture code, not the default runtime path
 - `services/ingestion/` — event validation, dead-letter handling, and storage schema
 - `services/process-sentinel/` — drift rules, evidence, recommendations, and state store
 - `services/api/` — FastAPI API over MVP state
-- `apps/web/` — placeholder for the future web workbench
+- `apps/web/` — Next.js Operations Workbench
 - `infra/docker/` — local PostgreSQL Docker Compose config

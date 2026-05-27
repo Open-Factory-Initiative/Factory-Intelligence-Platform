@@ -32,11 +32,11 @@ Use Codex to build small, tested, documented vertical slices.
 Use this first:
 
 ```text
-Read AGENTS.md, PLANS.md, CODE_REVIEW.md, docs/START_HERE_FOR_CODEX.md, docs/ARCHITECTURE.md, docs/MVP_SCOPE.md, docs/DOMAIN_MODEL.md, docs/DATA_CONTRACTS.md, and docs/TESTING.md.
+Read AGENTS.md, PLANS.md, CODE_REVIEW.md, docs/START_HERE_FOR_CODEX.md, docs/ARCHITECTURE.md, docs/MVP_SCOPE.md, docs/DOMAIN_MODEL.md, docs/DATA_CONTRACTS.md, docs/CONNECTOR_SAFETY_MODEL.md, and docs/TESTING.md.
 
 Do not write code yet.
 
-Inspect the current repository. Create a practical implementation plan for the first MVP skeleton of the Factory Intelligence Platform. The plan should include the proposed repo structure, service boundaries, initial development commands, initial tests, and documentation updates. Keep the first implementation focused on a simulator-backed Process Sentinel workflow, not the full long-term platform.
+Inspect the current repository. Create a practical implementation plan for the next issue. Keep the current runtime direction centered on Docker Compose, external Demo-Factory protocol sources, read-only connectors, FactoryEvent normalization, Process Sentinel, the API, and the Workbench.
 ```
 
 ## Suggested Reasoning Levels
@@ -57,21 +57,21 @@ Build in this order:
 1. Repository skeleton
 2. Local development environment
 3. Shared factory event schemas
-4. Synthetic factory simulator
-5. Ingestion worker
-6. API service
-7. Process Sentinel drift rules
-8. Evidence timeline
-9. Governed recommendation queue
+4. Read-only connector profiles and diagnostics
+5. External Demo-Factory protocol fixtures
+6. Connector ingestion worker
+7. Postgres-backed event storage
+8. Process Sentinel worker
+9. API service
 10. Web UI
-11. RCA/CAPA draft export
-12. Tests and documentation hardening
+11. Compose smoke tests
+12. Documentation hardening
 
 ## What Not To Build First
 
 Avoid these until the MVP works:
 
-- Real plant connectors
+- Real plant write connectors
 - Direct industrial writeback
 - Complex agent frameworks
 - Multi-tenant auth

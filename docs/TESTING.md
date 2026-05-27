@@ -74,29 +74,17 @@ make typecheck
 ```
 
 `make test-e2e` runs the local Operations Workbench Playwright smoke test. The
-test starts the FastAPI demo API and Next.js Workbench, prepares deterministic
-demo state with `make demo`, and walks the manufacturer demo path in a browser:
-overview, detections, detection detail, evidence timeline, recommendation
-review, approve/reject/defer decision feedback, and RCA/CAPA draft preview.
+current test still exercises the direct local API and Workbench path while the
+Dockerized runtime smoke path is being introduced under #241.
 
 The Playwright smoke test is local-only for now. CI integration is intentionally
 tracked separately in #165 so this issue can keep the first browser workflow
 reliable before hardening it for GitHub Actions.
 
-`make demo-api-smoke` is a backend-only smoke test for the deterministic demo
-path. Run it after:
-
-```bash
-make demo-reset
-make demo-data
-make demo-ingest
-make demo-sentinel-run
-make demo-api-smoke
-```
-
-It verifies the generated demo event store, detection endpoint, evidence
-endpoint, recommendation endpoint, decision endpoint, and RCA/CAPA draft
-endpoint without requiring the browser UI.
+`make demo-api-smoke` is a legacy backend-only smoke test for generated local
+state. It is retained for compatibility while the Compose smoke path is being
+introduced. Prefer the Docker/Demo-Factory runtime path for new documentation
+and issue work.
 
 ## Backend Testing
 
@@ -155,13 +143,14 @@ cd apps/web
 npm run test:e2e
 ```
 
-If the demo state cannot be prepared, the smoke test fails with the captured
-`make demo` output so the missing simulator, ingestion, Sentinel, or API step is
-visible in the failure log.
+If local state cannot be prepared, the smoke test fails with captured setup
+output so the missing ingestion, Sentinel, or API step is visible in the
+failure log.
 
-## Simulator Testing
+## External Source And Legacy Fixture Testing
 
-The simulator must be deterministic for tests.
+Demo-Factory protocol fixtures and any retained legacy generated-data fixtures
+must be deterministic for tests.
 
 Requirements:
 

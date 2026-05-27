@@ -19,7 +19,7 @@ Recommended pattern:
 1. `00-repo-inspection-and-plan.md`
 2. `01-repository-foundation.md`
 3. `02-shared-event-contracts.md`
-4. `03-synthetic-factory-simulator.md`
+4. `03-synthetic-factory-simulator.md` - now covers external source runtime fixtures
 5. `04-ingestion-service.md`
 6. `05-api-service.md`
 7. `06-process-sentinel.md`

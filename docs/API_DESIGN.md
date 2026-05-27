@@ -56,8 +56,8 @@ GET /investigations
 GET /investigations/{investigation_id}
 ```
 
-The current domain endpoints are read-only and return simulator/demo context for
-the first Process Sentinel MVP. Investigation detail responses include linked
+The current domain endpoints are read-only and return local demo context for the
+first Process Sentinel MVP. Investigation detail responses include linked
 deviation, alert, quality result, and process signal records.
 
 ### Process Sentinel
