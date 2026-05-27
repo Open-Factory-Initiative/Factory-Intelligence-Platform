@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import json
+import sys
+import types
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -15,6 +17,7 @@ from factory_ingestion.mqtt_read_only_adapter import (
     MqttMessage,
     MqttReadOnlyAdapterError,
     MqttUnmappedTopicError,
+    PahoMqttMessageSource,
     build_events_from_sparkplug_json,
     load_enabled_mqtt_profiles,
     run_mqtt_read_only_adapter,
@@ -345,6 +348,74 @@ def test_mqtt_adapter_reports_broker_unavailable_with_redacted_endpoint(
     assert "offline.local" in str(exc_info.value)
     assert "secret-password" not in str(exc_info.value)
     assert "<redacted>" in str(exc_info.value)
+
+
+def test_paho_source_subscribes_configured_topic_filters_only(monkeypatch) -> None:
+    profile = ProtocolConnectionProfile.model_validate(
+        _mqtt_profile_data(
+            endpoint="mqtt://broker.local:1883",
+            mqtt={
+                **_load_fixture("mqtt_connection_profile.json")["mqtt"],
+                "topic_filters": ["spBv1.0/OFI/DDATA/#", "ofi/site/+/telemetry"],
+                "qos": 1,
+                "use_tls": False,
+            },
+        )
+    )
+    created_clients: list[FakePahoClient] = []
+
+    class CallbackAPIVersion:
+        VERSION2 = object()
+
+    class FakePahoClient:
+        def __init__(self, _callback_api_version, *, client_id: str) -> None:
+            self.client_id = client_id
+            self.on_message = None
+            self.connect_calls: list[tuple[str, int, int]] = []
+            self.subscribe_calls: list[tuple[str, int]] = []
+            self.loop_started = False
+            self.disconnected = False
+            created_clients.append(self)
+
+        def connect(self, host: str, port: int, keepalive: int) -> None:
+            self.connect_calls.append((host, port, keepalive))
+
+        def subscribe(self, topic_filter: str, *, qos: int) -> None:
+            self.subscribe_calls.append((topic_filter, qos))
+
+        def loop_start(self) -> None:
+            self.loop_started = True
+
+        def loop_stop(self) -> None:
+            self.loop_started = False
+
+        def disconnect(self) -> None:
+            self.disconnected = True
+
+    paho_module = types.ModuleType("paho")
+    mqtt_package = types.ModuleType("paho.mqtt")
+    client_module = types.ModuleType("paho.mqtt.client")
+    client_module.CallbackAPIVersion = CallbackAPIVersion
+    client_module.Client = FakePahoClient
+    paho_module.mqtt = mqtt_package
+    mqtt_package.client = client_module
+    monkeypatch.setitem(sys.modules, "paho", paho_module)
+    monkeypatch.setitem(sys.modules, "paho.mqtt", mqtt_package)
+    monkeypatch.setitem(sys.modules, "paho.mqtt.client", client_module)
+    monkeypatch.setattr("factory_ingestion.mqtt_read_only_adapter.time.sleep", lambda _: None)
+
+    messages = asyncio.run(PahoMqttMessageSource().read_configured_messages(profile))
+
+    assert messages == []
+    assert len(created_clients) == 1
+    client = created_clients[0]
+    assert client.client_id == "ofi-fip-packaging-readonly"
+    assert client.connect_calls == [("broker.local", 1883, 30)]
+    assert client.subscribe_calls == [
+        ("spBv1.0/OFI/DDATA/#", 1),
+        ("ofi/site/+/telemetry", 1),
+    ]
+    assert client.disconnected is True
 
 
 def test_mqtt_adapter_has_no_publish_or_writeback_surface() -> None:

@@ -1,12 +1,15 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import re
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Literal, Protocol
+from urllib.parse import urlparse
 
 from factory_events import (
     EventContext,
@@ -91,6 +94,85 @@ class UnconfiguredMqttMessageSource:
         raise MqttBrokerUnavailableError(msg)
 
 
+@dataclass(frozen=True)
+class PahoMqttMessageSource:
+    min_read_window_seconds: float = 0.2
+
+    async def read_configured_messages(
+        self,
+        profile: ProtocolConnectionProfile,
+    ) -> Sequence[MqttMessage]:
+        return await asyncio.to_thread(self._read_sync, profile)
+
+    def _read_sync(self, profile: ProtocolConnectionProfile) -> list[MqttMessage]:
+        if profile.mqtt is None:
+            msg = f"MQTT profile {profile.id} is missing its mqtt config block."
+            raise MqttBrokerUnavailableError(msg)
+
+        try:
+            import paho.mqtt.client as mqtt
+        except ImportError as exc:
+            msg = "paho-mqtt is required to read configured MQTT topic filters"
+            raise MqttBrokerUnavailableError(msg) from exc
+
+        endpoint = urlparse(profile.endpoint)
+        if endpoint.scheme not in {"mqtt", "mqtts"} or endpoint.hostname is None:
+            msg = f"unsupported MQTT endpoint for profile {profile.id}: {profile.endpoint}"
+            raise MqttBrokerUnavailableError(msg)
+
+        messages: list[MqttMessage] = []
+
+        def on_message(_client, _userdata, message) -> None:
+            messages.append(
+                MqttMessage(
+                    topic=str(message.topic),
+                    payload=bytes(message.payload),
+                    qos=int(message.qos),
+                    retained=bool(message.retain),
+                )
+            )
+
+        client = mqtt.Client(
+            mqtt.CallbackAPIVersion.VERSION2,
+            client_id=profile.mqtt.client_id,
+        )
+        client.on_message = on_message
+        if endpoint.username is not None:
+            client.username_pw_set(endpoint.username, endpoint.password)
+        if profile.mqtt.use_tls or endpoint.scheme == "mqtts":
+            client.tls_set()
+
+        port = endpoint.port or (8883 if endpoint.scheme == "mqtts" else 1883)
+        read_window_seconds = max(
+            self.min_read_window_seconds,
+            float(profile.acquisition.subscription_interval_seconds or 1.0),
+        )
+
+        connected = False
+        loop_started = False
+        try:
+            client.connect(endpoint.hostname, port, keepalive=30)
+            connected = True
+            for topic_filter in profile.mqtt.topic_filters:
+                client.subscribe(topic_filter, qos=profile.mqtt.qos)
+            client.loop_start()
+            loop_started = True
+            time.sleep(read_window_seconds)
+        except OSError as exc:
+            msg = (
+                f"unable to read MQTT broker {_redact_endpoint(profile.endpoint)} "
+                f"for profile {profile.id}: {exc}"
+            )
+            raise MqttBrokerUnavailableError(msg) from exc
+        finally:
+            if loop_started:
+                client.loop_stop()
+            if connected:
+                client.disconnect()
+
+        return messages
+
+
 def load_enabled_mqtt_profiles(profile_store_path: Path) -> list[ProtocolConnectionProfile]:
     if not profile_store_path.exists():
         return []
@@ -130,7 +212,7 @@ async def run_mqtt_read_only_adapter(
         raise ValueError(msg)
 
     profiles = load_enabled_mqtt_profiles(profile_store_path)
-    source = message_source or UnconfiguredMqttMessageSource()
+    source = message_source or PahoMqttMessageSource()
     defaults = context_defaults or MqttEventContextDefaults()
     event_timestamp = timestamp or datetime.now(UTC)
     messages_read = 0
@@ -349,8 +431,9 @@ def _numeric_metric_value(value: Any, topic: str, metric_name: str) -> float:
 def _quality(value: Any) -> Literal["good", "uncertain", "bad"]:
     if value is None:
         return "good"
-    if value in ("good", "uncertain", "bad"):
-        return value
+    normalized = str(value).strip().lower()
+    if normalized in ("good", "uncertain", "bad"):
+        return normalized
     msg = f"MQTT metric quality must be one of good, uncertain, or bad: {value}"
     raise MqttMalformedPayloadError(msg)
 
